@@ -1,6 +1,7 @@
 package pe.clinicacardenas.payment;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import pe.clinicacardenas.common.JsonText;
+import tools.jackson.databind.JsonNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -189,9 +190,9 @@ public class OnlineChargeService {
         }
         // El link sandbox solo sirve con las llaves antiguas (TEST-…). Con las credenciales de prueba nuevas (APP_USR-…)
         // Mercado Pago pide el init_point normal: el ambiente de prueba lo da la credencial, no el link.
-        String url = mp.legacyTestKeys() && pref.hasNonNull("sandbox_init_point") ? pref.get("sandbox_init_point").asText() : pref.path("init_point").asText();
+        String url = mp.legacyTestKeys() && pref.hasNonNull("sandbox_init_point") ? JsonText.text(pref.get("sandbox_init_point")) : JsonText.text(pref.path("init_point"));
         jdbc.update("update online_charges set preference_id = ?, checkout_url = ?, updated_at = ? where id = ?",
-                pref.path("id").asText(), url, Dates.now(), id);
+                JsonText.text(pref.path("id")), url, Dates.now(), id);
         audit.register(COBRO_EN_LINEA, id, "CREAR", p.getFullName() + " · S/ " + amount.toPlainString() + " · " + desc);
         return view(id);
     }
@@ -218,7 +219,7 @@ public class OnlineChargeService {
                 JsonNode found = mp.searchByReference(reference(id)).path("results");
                 JsonNode best = null;
                 for (JsonNode pay : found) {
-                    if (APPROVED.equals(pay.path(STATUS).asText())) { best = pay; break; }
+                    if (APPROVED.equals(JsonText.text(pay.path(STATUS)))) { best = pay; break; }
                     if (best == null) best = pay;
                 }
                 if (best != null) apply(best);
@@ -274,15 +275,15 @@ public class OnlineChargeService {
 
     /** Aplica el estado de un pago de Mercado Pago a su cobro. Idempotente. */
     void apply(JsonNode pay) {
-        String ref = pay.path("external_reference").asText("");
+        String ref = JsonText.text(pay.path("external_reference"), "");
         if (!ref.startsWith("CC-")) return;
         long id;
         try { id = Long.parseLong(ref.substring(3)); } catch (NumberFormatException e) { return; }
-        String mpId = pay.path("id").asText();
-        String st = pay.path(STATUS).asText();
-        String detail = pay.path("status_detail").asText(null);
-        String methodId = pay.path("payment_method_id").asText("");
-        String typeId = pay.path("payment_type_id").asText("");
+        String mpId = JsonText.text(pay.path("id"));
+        String st = JsonText.text(pay.path(STATUS));
+        String detail = JsonText.text(pay.path("status_detail"), null);
+        String methodId = JsonText.text(pay.path("payment_method_id"), "");
+        String typeId = JsonText.text(pay.path("payment_type_id"), "");
         BigDecimal paidAmount = pay.path("transaction_amount").decimalValue();
         java.util.concurrent.atomic.AtomicReference<Long> newPayment = new java.util.concurrent.atomic.AtomicReference<>();
 

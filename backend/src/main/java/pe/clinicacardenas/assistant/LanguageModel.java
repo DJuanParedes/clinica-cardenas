@@ -1,7 +1,8 @@
 package pe.clinicacardenas.assistant;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import pe.clinicacardenas.common.JsonText;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -109,7 +110,7 @@ public class LanguageModel {
         if (res.statusCode() / 100 != 2) throw new IllegalStateException("HTTP " + res.statusCode() + " " + res.body().substring(0, Math.min(200, res.body().length())));
         JsonNode content = json.readTree(res.body()).path(CONTENT);
         StringBuilder sb = new StringBuilder();
-        for (JsonNode c : content) if ("text".equals(c.path("type").asText())) sb.append(c.path("text").asText());
+        for (JsonNode c : content) if ("text".equals(JsonText.text(c.path("type")))) sb.append(JsonText.text(c.path("text")));
         return sb.toString();
     }
 
@@ -129,7 +130,7 @@ public class LanguageModel {
         if (!apiKey.isBlank()) b.header("Authorization", "Bearer " + apiKey);
         HttpResponse<String> res = http.send(b.build(), HttpResponse.BodyHandlers.ofString());
         if (res.statusCode() / 100 != 2) throw new IllegalStateException("HTTP " + res.statusCode() + " " + res.body().substring(0, Math.min(200, res.body().length())));
-        return json.readTree(res.body()).path("choices").path(0).path("message").path(CONTENT).asText();
+        return JsonText.text(json.readTree(res.body()).path("choices").path(0).path("message").path(CONTENT));
     }
 
     private static String defaultModel(String provider) {
