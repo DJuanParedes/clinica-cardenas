@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -106,6 +106,7 @@ type Mode = 'login' | 'activar' | 'codigo';
       </div>
     </ng-template>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .terms { display: flex; flex-direction: column; gap: 4px; }
     :host { display: block; min-height: 100vh; background: #e9f3f8; }

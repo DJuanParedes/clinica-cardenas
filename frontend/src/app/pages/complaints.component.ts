@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -97,6 +97,7 @@ import { OnlyDirective } from '../shared/only.directive';
       </div>
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .cfg { display: grid; grid-template-columns: 160px 1fr auto; gap: 12px; align-items: end; margin-bottom: 14px; }

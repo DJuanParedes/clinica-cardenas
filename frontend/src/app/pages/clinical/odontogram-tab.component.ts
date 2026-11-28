@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Api } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { ToastService } from '../../core/toast.service';
@@ -11,6 +11,7 @@ import { IconComponent } from '../../shared/icon.component';
 @Component({
     selector: 'app-odontogram-tab',
     imports: [OdontogramComponent, IconComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <section class="panel">
       <div class="panel-head">

@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Account, Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
@@ -71,6 +71,7 @@ import { IconComponent } from '../shared/icon.component';
       </div>
     }
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 18px; }
     .fig { display: flex; flex-direction: column; padding: 16px 20px; border-right: 1px solid var(--line); }

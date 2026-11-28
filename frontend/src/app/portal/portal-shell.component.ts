@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { PortalAuth } from '../core/portal-auth.service';
 import { IconComponent } from '../shared/icon.component';
@@ -28,6 +28,7 @@ import { LogoComponent } from '../shared/logo.component';
       </nav>
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     :host { display: block; min-height: 100vh; background: #e9f3f8; }
     .app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--porcelain); display: flex; flex-direction: column; box-shadow: 0 0 40px rgba(14, 42, 59, .08); }

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { apiError, isoDate } from '../core/format';
@@ -47,6 +47,7 @@ import { OnlyDirective } from './only.directive';
       </div>
     </app-modal>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .kinds { display: flex; flex-wrap: wrap; gap: 6px; }
     .kinds button { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: var(--step--1); cursor: pointer; }

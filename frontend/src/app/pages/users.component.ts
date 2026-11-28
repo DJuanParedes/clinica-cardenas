@@ -1,5 +1,5 @@
 import { DeleteButtonComponent } from '../shared/delete-button.component';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
@@ -226,7 +226,7 @@ const PERMISSIONS: { role: string; can: string }[] = [
       </ng-container>
     </app-modal>
 
-    <app-modal [open]="scheduleOpen" title="Horario de atención" [subtitle]="editing?.fullName" [width]="640" (close)="scheduleOpen = false">
+    <app-modal [open]="scheduleOpen" title="Horario de atención" [subtitle]="$safeNavigationMigration(editing?.fullName)" [width]="640" (close)="scheduleOpen = false">
       <div class="sched">
         @for (day of days; track $index; let di = $index) {
           <div class="srow">
@@ -251,6 +251,7 @@ const PERMISSIONS: { role: string; can: string }[] = [
       </ng-container>
     </app-modal>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .role-preview { margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: #f8fbfc; }
     .role-preview summary { cursor: pointer; font-weight: 700; font-size: 13px; }

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Api } from '../core/api.service';
 import { dateTime, soles } from '../core/format';
 
@@ -34,6 +34,7 @@ import { dateTime, soles } from '../core/format';
       <p class="muted small foot">También puedes pagar en la clínica en efectivo, tarjeta, Yape o Plin.</p>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .bal { background: #fff; border: 1px solid var(--line); border-top: 5px solid var(--orange); border-radius: 20px; padding: 18px 20px; }
     .bal.ok { border-top-color: var(--green); }

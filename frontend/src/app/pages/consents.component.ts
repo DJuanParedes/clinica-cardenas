@@ -1,5 +1,5 @@
 import { DeleteButtonComponent } from '../shared/delete-button.component';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -70,6 +70,7 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .st { margin-bottom: 12px; }
     .ed { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: start; }

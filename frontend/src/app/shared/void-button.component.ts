@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ModalComponent } from './modal.component';
 import { OnlyDirective } from './only.directive';
@@ -7,6 +7,7 @@ import { OnlyDirective } from './only.directive';
 @Component({
     selector: 'app-void-button',
     imports: [FormsModule, ModalComponent, OnlyDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
     <button class="btn sm ghost" type="button" (click)="open = true; reason = ''" [title]="'Anular ' + what">Anular</button>
     <app-modal [open]="open" [title]="'Anular ' + what" subtitle="No se borra: quedará tachado, con el motivo, quién y cuándo." (close)="open = false">

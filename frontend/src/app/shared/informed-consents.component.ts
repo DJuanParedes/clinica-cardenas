@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import qrcode from 'qrcode-generator';
@@ -66,7 +66,7 @@ import { OnlyDirective } from './only.directive';
       <div modal-actions><button class="btn" type="button" (click)="sendOpen = false">Cancelar</button><button class="btn primary" type="submit" form="icf" [disabled]="busy">{{ f.channel === 'PRESENCIAL' ? 'Preparar para firmar' : 'Enviar' }}</button></div>
     </app-modal>
 
-    <app-modal [open]="!!shown" title="Firmar el consentimiento" [subtitle]="shown?.title" [width]="460" (close)="shown = null">
+    <app-modal [open]="!!shown" title="Firmar el consentimiento" [subtitle]="$safeNavigationMigration(shown?.title)" [width]="460" (close)="shown = null">
       @if (shown) {
         <div class="qr" [innerHTML]="qr(shown.url)"></div>
         <p class="small center">Escanéalo con la tablet o el celular del paciente, o ábrelo aquí:</p>
@@ -74,6 +74,7 @@ import { OnlyDirective } from './only.directive';
       }
     </app-modal>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .qr { width: 220px; margin: 0 auto; } .center { text-align: center; } .center-row { justify-content: center; gap: 8px; }
     .nowrap { white-space: nowrap; } .err { color: var(--gum); font-size: 12.5px; }

@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../../core/api.service';
 import { DeleteButtonComponent } from '../../shared/delete-button.component';
@@ -35,7 +35,7 @@ const blankTooth = (): Tooth => ({ missing: false, implant: false, mobility: 0, 
         <div class="row wrap">
           @if (!editing) {
             @if (exams.length) {
-              <select class="input" [ngModel]="current?.id" (ngModelChange)="open($event)" aria-label="Examen">
+              <select class="input" [ngModel]="$safeNavigationMigration(current?.id)" (ngModelChange)="open($event)" aria-label="Examen">
                 @for (x of exams; track x.id) { <option [ngValue]="x.id">{{ date(x.examDate) }} · IP {{ x.plaqueIndex }}% · SAS {{ x.bleedingIndex }}%</option> }
               </select>
               @if (current && isToday(current.createdAt)) { <button class="btn" type="button" (click)="edit()"><app-icon name="edit" [size]="15" /> Corregir</button> }
@@ -135,6 +135,7 @@ const blankTooth = (): Tooth => ({ missing: false, implant: false, mobility: 0, 
       }
     </section>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 8px; }
     .kpi { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; }

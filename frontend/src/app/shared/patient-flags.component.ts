@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
@@ -41,6 +41,7 @@ import { OnlyDirective } from './only.directive';
       </ul>
     </app-modal>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .flags { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; margin-bottom: 8px; background: var(--bg, #f4f8fa); }
     .chip { display: inline-flex; align-items: center; gap: 4px; max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

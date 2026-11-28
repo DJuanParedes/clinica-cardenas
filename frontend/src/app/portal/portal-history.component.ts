@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Api } from '../core/api.service';
 import { ToastService } from '../core/toast.service';
 import { apiError, dateTime, saveBlob, shortDate, soles } from '../core/format';
@@ -103,6 +103,7 @@ import { IconComponent } from '../shared/icon.component';
       }
     }
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .seg { display: flex; gap: 4px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 4px; margin-bottom: 14px; overflow-x: auto; }
     .seg button { flex: 1; border: 0; background: none; padding: 9px 10px; border-radius: 10px; font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; color: var(--ink-2); }

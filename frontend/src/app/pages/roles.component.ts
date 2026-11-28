@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ModalComponent } from '../shared/modal.component';
 import { Api, PermissionMatrix } from '../core/api.service';
@@ -159,6 +159,7 @@ interface Group { name: string; perms: { code: string; label: string; group: str
       </ng-container>
     </app-modal>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .matrix { overflow-x: auto; }
     .matrix .table { min-width: 860px; }

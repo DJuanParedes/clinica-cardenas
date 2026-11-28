@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../../core/api.service';
 import { ToastService } from '../../core/toast.service';
@@ -174,6 +174,7 @@ const FIELDS: { key: keyof ClinicalHistory; label: string; hint?: string }[] = [
       </app-modal>
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .alerts { margin-bottom: 16px; align-items: center; }
     .layout { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }

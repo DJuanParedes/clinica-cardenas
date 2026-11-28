@@ -1,5 +1,5 @@
 import { DeleteButtonComponent } from '../shared/delete-button.component';
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, CommissionRule } from '../core/api.service';
@@ -335,6 +335,7 @@ type Tab = 'reglas' | 'calcular' | 'liquidaciones';
       </ng-container>
     </app-modal>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .cats { display: flex; flex-wrap: wrap; gap: 6px; }
     .cat { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff;

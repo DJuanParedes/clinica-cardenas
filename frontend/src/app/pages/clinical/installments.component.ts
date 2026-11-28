@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, Installments } from '../../core/api.service';
 import { ToastService } from '../../core/toast.service';
@@ -43,6 +43,7 @@ const TONE: Record<string, string> = { PAGADA: 'green', PENDIENTE: 'grey', VENCI
       }
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .inst { padding: 14px 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
     h4 { font-size: 14px; }

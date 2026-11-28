@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { PortalAuth } from '../core/portal-auth.service';
@@ -56,6 +56,7 @@ import { OnlyDirective } from '../shared/only.directive';
       <p class="muted small foot">Para instalar la app, abre el menú del navegador y elige "Agregar a la pantalla de inicio".</p>
     }
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .edit { align-self: flex-start; margin-top: 6px; } .err { color: var(--gum); font-size: 12.5px; } .field { display: grid; gap: 4px; }
     .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }

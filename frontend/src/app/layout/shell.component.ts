@@ -1,4 +1,4 @@
-import { HostListener, Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import { HostListener, Component, OnDestroy, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from '../core/auth.service';
@@ -121,6 +121,7 @@ const NAV: NavGroup[] = [
       </main>
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .shell { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100vh; }
     .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px;

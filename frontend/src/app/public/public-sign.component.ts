@@ -1,4 +1,4 @@
-import { AfterViewChecked, Component, ElementRef, Input, OnInit, ViewChild, inject } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, Input, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { apiError, dateTime } from '../core/format';
@@ -49,6 +49,7 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </main>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [PUBLIC_STYLES + `
     .doc { white-space: pre-wrap; font-size: 15px; line-height: 1.55; max-height: 55vh; overflow: auto; }
     .pad { width: 100%; height: auto; aspect-ratio: 640 / 220; border: 2px dashed var(--line, #cbd5e1); border-radius: 14px; background: #fff; touch-action: none; }

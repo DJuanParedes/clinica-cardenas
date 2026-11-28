@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -69,7 +69,7 @@ const RECALL: Record<string, string> = { LIMPIEZA: 'Limpieza (6 meses)', ORTODON
               <tbody>
                 @for (w of pageOf(filterRows(wait, qWait), pgWait); track w.entry.id) {
                   <tr>
-                    <td><a class="strong" [routerLink]="['/pacientes', w.patient?.id]">{{ w.patient?.fullName }}</a><div class="muted small tabular">{{ w.patient?.phone }}</div></td>
+                    <td><a class="strong" [routerLink]="['/pacientes', $safeNavigationMigration(w.patient?.id)]">{{ w.patient?.fullName }}</a><div class="muted small tabular">{{ w.patient?.phone }}</div></td>
                     <td>{{ w.entry.reason }}<div class="muted small">{{ w.dentist || 'Cualquier odontólogo' }}@if (w.entry.preference) { · {{ w.entry.preference }} }</div></td>
                     <td>@if (w.entry.status === 'AVISADA') { <span class="tag blue">Avisado {{ dt(w.entry.notifiedAt) }}</span> } @else { <span class="tag amber">Esperando</span> }</td>
                     <td class="muted small">desde {{ date(w.entry.createdAt) }}</td>
@@ -106,7 +106,7 @@ const RECALL: Record<string, string> = { LIMPIEZA: 'Limpieza (6 meses)', ORTODON
             <section class="panel big">
               <span class="muted small">Últimos 90 días</span>
               <span class="score tabular">{{ sat?.total ? (+sat.average).toFixed(1) : '—' }}</span>
-              <span class="stars" aria-hidden="true">{{ stars(sat?.average) }}</span>
+              <span class="stars" aria-hidden="true">{{ stars($safeNavigationMigration(sat?.average)) }}</span>
               <span class="muted small">{{ sat?.total || 0 }} encuestas respondidas desde la app</span>
             </section>
             <section class="panel">
@@ -159,6 +159,7 @@ const RECALL: Record<string, string> = { LIMPIEZA: 'Limpieza (6 meses)', ORTODON
       </ng-container>
     </app-modal>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .page { display: flex; flex-direction: column; gap: 16px; }
     .count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: var(--orange); color: #fff; font-size: 11.5px; font-weight: 800; }

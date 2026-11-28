@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Api } from '../core/api.service';
 import { PortalAuth } from '../core/portal-auth.service';
 import { IconComponent } from '../shared/icon.component';
@@ -41,6 +41,7 @@ import { IconComponent } from '../shared/icon.component';
       <p class="small muted legal">Precios en soles, incluyen IGV. Válidos hasta la fecha indicada o hasta agotar cupos, según las condiciones de cada campaña.</p>
     }
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .head h1 { margin: 0; font-size: 24px; }
     .head p { margin: 2px 0 16px; }

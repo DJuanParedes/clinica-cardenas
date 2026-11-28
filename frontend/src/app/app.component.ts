@@ -1,4 +1,4 @@
-import { Component, NgZone, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, NgZone, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ToastService } from './core/toast.service';
 import { DeleteDialogComponent } from './shared/delete-dialog.component';
@@ -19,6 +19,7 @@ import { DeleteDialogComponent } from './shared/delete-dialog.component';
       }
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .toasts { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 1000; max-width: min(420px, calc(100vw - 40px)); }
     .toast { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 10px;

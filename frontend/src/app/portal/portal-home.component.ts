@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api, PortalAppointment } from '../core/api.service';
 import { PortalAuth } from '../core/portal-auth.service';
@@ -61,6 +61,7 @@ import { IconComponent } from '../shared/icon.component';
       <p class="muted small foot">Te enviaremos un recordatorio un día antes de cada cita y un aviso si tu cita cambia. Puedes elegir el canal en Perfil.</p>
     }
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .dimg { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; margin-right: 8px; vertical-align: middle; border: 2px solid #fff; }
     .next { background: linear-gradient(160deg, #00b0e0, #0679ac); color: #fff; border-radius: 22px; padding: 20px 20px 16px; box-shadow: 0 14px 30px -14px rgba(6, 121, 172, .7); position: relative; overflow: hidden; }

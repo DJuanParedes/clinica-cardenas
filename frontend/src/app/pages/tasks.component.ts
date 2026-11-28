@@ -1,5 +1,5 @@
 import { DeleteButtonComponent } from '../shared/delete-button.component';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -78,7 +78,7 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </div>
     <app-task-form [open]="formOpen" [task]="edit" [askPatient]="!edit" (close)="formOpen = false" (saved)="formOpen = false; load()" />
-    <app-modal [open]="!!closing" [title]="closeMode === 'HECHA' ? 'Marcar como hecha' : 'Cancelar tarea'" [subtitle]="closing?.title" [width]="460" (close)="closing = null">
+    <app-modal [open]="!!closing" [title]="closeMode === 'HECHA' ? 'Marcar como hecha' : 'Cancelar tarea'" [subtitle]="$safeNavigationMigration(closing?.title)" [width]="460" (close)="closing = null">
       <div class="field"><label for="rs">{{ closeMode === 'HECHA' ? '¿Qué pasó? (opcional)' : '¿Por qué se cancela?' }}</label>
         <textarea id="rs" class="input" rows="2" [(ngModel)]="result" maxlength="500" placeholder="Ej.: Contestó y agendó para el lunes" appOnly="text"></textarea></div>
       @if (closing?.patient && closeMode === 'HECHA') { <p class="muted small">¿Hay que volver a llamar? Crea otra tarea después de cerrarla.</p> }
@@ -88,6 +88,7 @@ import { OnlyDirective } from '../shared/only.directive';
       </div>
     </app-modal>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
     @media (max-width: 800px) { .kpis { grid-template-columns: repeat(2, 1fr); } }

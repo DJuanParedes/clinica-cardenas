@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Account, Api, Obligation, OnlineCharge, OnlineConfig, Payment, PaymentInvoice } from '../core/api.service';
@@ -32,7 +32,7 @@ import { OnlyDirective } from '../shared/only.directive';
             <dt>Fecha</dt><dd>{{ dt(done.paidAt) }} · cobrado por {{ done.cashier }}</dd>
           </dl>
           <div class="amount"><span>Importe recibido</span><strong class="tabular">{{ money(done.amount) }}</strong></div>
-          <div class="after muted">Saldo pendiente del paciente después del pago: <strong class="tabular">{{ money(acc?.balance) }}</strong>
+          <div class="after muted">Saldo pendiente del paciente después del pago: <strong class="tabular">{{ money($safeNavigationMigration(acc?.balance)) }}</strong>
             @if (acc && acc.inFavor > 0) { · saldo a favor {{ money(acc.inFavor) }} }</div>
           @if (invoice) {
             <div class="inv-ok"><app-icon name="receipt" [size]="18" /> <span>Boleta electrónica <strong>{{ invoice.invoice }}</strong> emitida
@@ -185,6 +185,7 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
     .side { position: sticky; top: 18px; }

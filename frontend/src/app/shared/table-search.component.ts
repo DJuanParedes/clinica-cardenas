@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IconComponent } from './icon.component';
 
@@ -14,6 +14,7 @@ import { OnlyDirective } from './only.directive';
       @if (total != null) { <span class="muted small">{{ shown }} de {{ total }}</span> }
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .ts { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
     .ts app-icon { position: absolute; left: 26px; color: var(--ink-3); pointer-events: none; }

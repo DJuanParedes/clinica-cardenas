@@ -1,5 +1,5 @@
 import { DeleteButtonComponent } from '../shared/delete-button.component';
-import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -175,7 +175,7 @@ interface Column { dentist: Dentist; blocks: Block[]; appts: Appointment[]; }
       }
     </div>
 
-    <app-modal [open]="!!sel" [title]="sel?.patient?.fullName" [subtitle]="sel ? hhmm(sel.startAt) + ' – ' + hhmm(sel.endAt) + ' · ' + sel.dentist.fullName : ''" (close)="sel = null">
+    <app-modal [open]="!!sel" [title]="$safeNavigationMigration(sel?.patient?.fullName)" [subtitle]="sel ? hhmm(sel.startAt) + ' – ' + hhmm(sel.endAt) + ' · ' + sel.dentist.fullName : ''" (close)="sel = null">
       @if (sel) {
         <div class="stack">
           <div class="row wrap">
@@ -257,6 +257,7 @@ interface Column { dentist: Dentist; blocks: Block[]; appts: Appointment[]; }
       }
     </app-modal>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .webtag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; background: #efe7ff; color: #5b3fb0; font-size: 10.5px; font-weight: 800; vertical-align: middle; }
     .vsel { margin-right: 6px; }

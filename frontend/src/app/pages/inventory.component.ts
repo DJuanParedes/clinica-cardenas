@@ -1,7 +1,7 @@
 import { DeleteButtonComponent } from '../shared/delete-button.component';
 import { InventoryCostsComponent } from './inventory-costs.component';
 import { AuthService } from '../core/auth.service';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, InventoryItem } from '../core/api.service';
 import { ToastService } from '../core/toast.service';
@@ -318,7 +318,7 @@ const MOVE_LABEL: Record<string, string> = { ENTRADA: 'Entrada', SALIDA: 'Salida
     </app-modal>
 
     <app-modal [open]="!!moveFor" [title]="(move.kind === 'ENTRADA' ? 'Entrada de ' : move.kind === 'SALIDA' ? 'Salida de ' : 'Ajuste de ') + (moveFor?.name || '')"
-               [subtitle]="'Stock actual: ' + n(moveFor?.stock) + ' ' + (moveFor?.unit || '')" (close)="moveFor = null">
+               [subtitle]="'Stock actual: ' + n($safeNavigationMigration(moveFor?.stock)) + ' ' + (moveFor?.unit || '')" (close)="moveFor = null">
       <form class="stack" (ngSubmit)="saveMove()">
         <div class="seg">
           @for (k of ['ENTRADA', 'SALIDA', 'AJUSTE']; track k) { <button type="button" [class.on]="move.kind === k" (click)="move.kind = k">{{ moveLabel(k) }}</button> }
@@ -407,7 +407,7 @@ const MOVE_LABEL: Record<string, string> = { ENTRADA: 'Entrada', SALIDA: 'Salida
             } @empty { <tr><td class="muted">Este procedimiento no descuenta materiales.</td></tr> }
           </tbody>
         </table>
-        <button class="btn sm" type="button" (click)="rows.push({ itemId: items[0]?.id, quantity: 1 })"><app-icon name="plus" [size]="14" /> Agregar material</button>
+        <button class="btn sm" type="button" (click)="rows.push({ itemId: $safeNavigationMigration(items[0]?.id), quantity: 1 })"><app-icon name="plus" [size]="14" /> Agregar material</button>
       </div>
       <ng-container modal-actions>
         <button class="btn" type="button" (click)="suppliesOpen = false">Cerrar</button>
@@ -415,6 +415,7 @@ const MOVE_LABEL: Record<string, string> = { ENTRADA: 'Entrada', SALIDA: 'Salida
       </ng-container>
     </app-modal>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .prod { display: flex; align-items: center; gap: 12px; }
     .ph { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 10px; }

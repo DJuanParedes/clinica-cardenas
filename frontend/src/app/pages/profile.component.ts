@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -57,6 +57,7 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .narrow { max-width: 980px; }
     .hero { display: flex; gap: 16px; align-items: center; padding: 18px; margin-bottom: 14px; }

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 // @ts-ignore: la librería se instala al compilar; su tipado no es necesario aquí
@@ -79,6 +79,7 @@ import { OnlyDirective } from '../shared/only.directive';
       </section>
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .page { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
     .box { padding: 22px; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }

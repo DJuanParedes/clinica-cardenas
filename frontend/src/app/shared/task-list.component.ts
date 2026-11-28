@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { apiError, shortDate } from '../core/format';
@@ -41,7 +41,7 @@ import { OnlyDirective } from './only.directive';
     </section>
     <app-task-form [open]="formOpen" [task]="edit" [patientId]="patientId" [leadId]="leadId" [subtitle]="subtitle" [defaultTitle]="defaultTitle"
       (close)="formOpen = false" (saved)="formOpen = false; load()" />
-    <app-modal [open]="!!closing" [title]="closeMode === 'HECHA' ? 'Marcar como hecha' : 'Cancelar tarea'" [subtitle]="closing?.title" [width]="460" (close)="closing = null">
+    <app-modal [open]="!!closing" [title]="closeMode === 'HECHA' ? 'Marcar como hecha' : 'Cancelar tarea'" [subtitle]="$safeNavigationMigration(closing?.title)" [width]="460" (close)="closing = null">
       <div class="field"><label for="rs">{{ closeMode === 'HECHA' ? '¿Qué pasó? (opcional)' : '¿Por qué se cancela?' }}</label>
         <textarea id="rs" class="input" rows="2" [(ngModel)]="result" maxlength="500" placeholder="Ej.: Contestó, agenda el lunes" appOnly="text"></textarea></div>
       <div modal-actions>
@@ -50,6 +50,7 @@ import { OnlyDirective } from './only.directive';
       </div>
     </app-modal>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .list { display: grid; }
     .t { display: flex; gap: 10px; align-items: flex-start; padding: 10px 18px; border-bottom: 1px solid var(--line); }

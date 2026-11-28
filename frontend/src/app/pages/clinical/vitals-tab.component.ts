@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
@@ -76,6 +76,7 @@ interface Vital {
       }
     </section>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     :host { display: grid; gap: 16px; }
     .vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }

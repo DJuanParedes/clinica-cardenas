@@ -1,5 +1,5 @@
 import { DeleteButtonComponent } from '../shared/delete-button.component';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
@@ -151,6 +151,7 @@ import { OnlyDirective } from '../shared/only.directive';
       </ng-container>
     </app-modal>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
     .tabs button { border: 0; background: none; padding: 10px 14px; font: inherit; cursor: pointer; color: var(--ink-2); border-bottom: 2px solid transparent; }

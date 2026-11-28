@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { apiError, longDay } from '../core/format';
@@ -31,6 +31,7 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </main>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [PUBLIC_STYLES + `
     .stars { display: flex; justify-content: center; gap: 6px; }
     .stars button { font-size: 42px; line-height: 1; background: none; border: 0; color: #d3dde2; cursor: pointer; padding: 0 2px; }

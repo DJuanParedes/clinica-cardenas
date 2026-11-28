@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, PatientFile } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
@@ -144,6 +144,7 @@ const TEMPLATES: Record<string, { title: string; body: string }> = {
       @if (viewUrl) { <img class="full" [src]="viewUrl" [alt]="viewing?.title || ''" /> }
     </app-modal>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .head { margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
     .filters { flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }

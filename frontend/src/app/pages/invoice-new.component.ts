@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, RucInfo } from '../core/api.service';
@@ -173,6 +173,7 @@ const BOLETA_LIMIT = 700;
       </div>
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`.payer { margin-top: 8px; padding: 6px 10px; background: #fff7e6; border-radius: 6px; } .payer a { cursor: pointer; text-decoration: underline; }
 
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }

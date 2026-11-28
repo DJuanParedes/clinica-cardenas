@@ -1,5 +1,5 @@
 import { DeleteButtonComponent } from '../shared/delete-button.component';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -111,7 +111,7 @@ import { OnlyDirective } from '../shared/only.directive';
     </app-modal>
 
     <!-- ficha del lead -->
-    <app-modal [open]="!!lead" [title]="lead?.fullName" [subtitle]="(lead?.stageLabel || '') + ' · ' + (lead?.sourceLabel || '') + (lead?.phone ? ' · ' + lead?.phone : '')" [width]="820" (close)="closeLead()">
+    <app-modal [open]="!!lead" [title]="$safeNavigationMigration(lead?.fullName)" [subtitle]="(lead?.stageLabel || '') + ' · ' + (lead?.sourceLabel || '') + (lead?.phone ? ' · ' + $safeNavigationMigration(lead?.phone) : '')" [width]="820" (close)="closeLead()">
       @if (lead) {
         <div class="stages">
           @for (s of opts?.stages || []; track s.code) {
@@ -164,6 +164,7 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </app-modal>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .page.wide { max-width: none; }
     .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }

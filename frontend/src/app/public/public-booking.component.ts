@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -107,6 +107,7 @@ import { OnlyDirective } from '../shared/only.directive';
     </main>
     <app-legal-modal [open]="legalOpen" code="PRIVACIDAD" [who]="(p.firstName + ' ' + p.lastName).trim()" (accepted)="p.dataConsent = true; legalOpen = false" (closed)="legalOpen = false" />
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [PUBLIC_STYLES + `.lrb a { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--teal-strong); }`]
 })
 export class PublicBookingComponent implements OnInit {

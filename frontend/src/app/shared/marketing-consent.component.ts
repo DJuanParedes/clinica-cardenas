@@ -1,4 +1,4 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
@@ -35,6 +35,7 @@ import { CLINIC, esc, openPrintWindow, paragraphs, writePrintDoc } from '../core
     </section>
     <app-legal-modal [open]="legal" code="PUBLICIDAD" [who]="patient?.fullName || ''" (accepted)="legal = false; set(true)" (closed)="legal = false" />
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`.row { gap: 8px; align-items: center; } .ok-line { color: var(--green, #1a7f4b); margin-top: 8px; } .disabled { opacity: .6; pointer-events: none; }`]
 })
 export class MarketingConsentComponent {

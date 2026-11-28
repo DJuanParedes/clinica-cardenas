@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api.service';
@@ -100,6 +100,7 @@ interface AnamRecord { id: number; templateId: number; templateName: string; que
       </section>
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .layout { grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); align-items: start; }
     @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }

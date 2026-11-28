@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -114,6 +114,7 @@ import { OnlyDirective } from '../shared/only.directive';
       <p class="foot"><a routerLink="/reservar">Reservar una cita</a></p>
     </main>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [PUBLIC_STYLES + `
     .top .lr { margin-left: auto; }
     .mode { display: flex; gap: 6px; margin: 6px 0 12px; }

@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -86,6 +86,7 @@ import { AuthService } from '../core/auth.service';
       @if (seriesOpen) { <app-series-admin /> }
     </app-modal>
 `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; padding: 14px 16px; margin-bottom: 16px; }
     .filters .grow { min-width: 220px; }

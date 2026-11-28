@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api, AssistantSettings, AssistantTest, ConversationDetail, ConversationMessage, ConversationThread, FaqItem } from '../core/api.service';
@@ -210,6 +210,7 @@ const INTENT_LABEL: Record<string, string> = {
       </section>
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .bot { display: flex; gap: 18px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 14px; }
     .bot-t { font-weight: 800; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { ToastService } from '../core/toast.service';
@@ -62,6 +62,7 @@ const TITLES: Record<string, string> = {
       }
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .acts { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }.search { max-width: 260px; } .empty { text-align: center; padding: 40px; color: var(--muted); }`]
 })

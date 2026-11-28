@@ -1,4 +1,4 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, effect, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, DeletePreview } from '../core/api.service';
 import { DeleteService } from '../core/delete.service';
@@ -68,6 +68,7 @@ import { OnlyDirective } from './only.directive';
       </section>
     }
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .backdrop { position: fixed; inset: 0; background: rgba(15, 43, 49, .5); z-index: 400; }
     .dlg { position: fixed; z-index: 401; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100vw - 24px));

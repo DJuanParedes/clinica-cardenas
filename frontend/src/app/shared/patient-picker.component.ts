@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subject, Subscription, debounceTime, distinctUntilChanged, switchMap, of, catchError } from 'rxjs';
@@ -50,6 +50,7 @@ import { OnlyDirective } from './only.directive';
       }
     }
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .picked { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #bfdcd8; background: var(--teal-soft); border-radius: var(--radius); }
     .results { margin-top: 6px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); max-height: 300px; overflow: auto; }

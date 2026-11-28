@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -87,7 +87,7 @@ import { OnlyDirective } from '../shared/only.directive';
               <div class="grid cols-2">
                 <label class="field">Fondo inicial (sencillo con que se abrió)<input class="input tabular" type="number" min="0" step="0.1" [(ngModel)]="openingFloat" appOnly="decimal" /></label>
                 <div class="field"><span class="label">Efectivo esperado</span><b class="big tabular">{{ money(expectedCash) }}</b>
-                  <span class="muted small">fondo {{ money(openingFloat) }} + cobros {{ money(line('EFECTIVO')?.income) }} − egresos {{ money(line('EFECTIVO')?.outgo) }}</span></div>
+                  <span class="muted small">fondo {{ money(openingFloat) }} + cobros {{ money($safeNavigationMigration(line('EFECTIVO')?.income)) }} − egresos {{ money($safeNavigationMigration(line('EFECTIVO')?.outgo)) }}</span></div>
               </div>
               <details [open]="useDenoms" (toggle)="useDenoms = $any($event.target).open">
                 <summary>Contar por billetes y monedas</summary>
@@ -150,6 +150,7 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
     .layout .span { grid-column: 1 / -1; }

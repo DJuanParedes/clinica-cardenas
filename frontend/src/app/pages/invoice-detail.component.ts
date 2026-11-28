@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../core/auth.service';
@@ -121,7 +121,7 @@ import { OnlyDirective } from '../shared/only.directive';
                   }
                 }
                 @if (d.invoice.status === 'RECHAZADO') {
-                  <a class="btn block" routerLink="/comprobantes/nuevo" [queryParams]="{ paciente: d.patient?.id }">Emitir comprobante corregido</a>
+                  <a class="btn block" routerLink="/comprobantes/nuevo" [queryParams]="{ paciente: $safeNavigationMigration(d.patient?.id) }">Emitir comprobante corregido</a>
                 }
                 <div class="row wrap">
                   <button type="button" class="btn sm" (click)="print()"><app-icon name="print" [size]="15" /> Imprimir</button>
@@ -174,6 +174,7 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .nc { border: 1px solid #f0c9c4; border-radius: 8px; padding: 10px; margin: 8px 0; }
     .danger-outline { color: #b42318; border-color: #f0c9c4; }

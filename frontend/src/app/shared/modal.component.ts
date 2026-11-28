@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { IconComponent } from './icon.component';
 
 @Component({
@@ -20,6 +20,7 @@ import { IconComponent } from './icon.component';
       </section>
     }
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .backdrop { position: fixed; inset: 0; background: rgba(15, 43, 49, .42); z-index: 200; animation: fade .15s; }
     .modal { position: fixed; z-index: 201; left: 50%; top: 50%; transform: translate(-50%, -50%);

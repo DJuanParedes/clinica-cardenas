@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { ToastService } from '../core/toast.service';
@@ -44,6 +44,7 @@ import { DeleteButtonComponent } from './delete-button.component';
       <input class="input sm" [(ngModel)]="nw.series" maxlength="4" appOnly="alnum" placeholder="B002" />
       <button class="btn sm primary" type="button" (click)="save(nw, true)" [disabled]="nw.series.length !== 4">Crear serie</button>
     </div>`,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`.row.add { display: flex; gap: 8px; margin-top: 12px; align-items: center; } .input.sm { width: 110px; }`]
 })
 export class SeriesAdminComponent implements OnInit {

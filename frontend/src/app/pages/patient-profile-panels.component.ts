@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api, PatientProfile, PatientRelation } from '../core/api.service';
@@ -205,6 +205,7 @@ export const REL_LABEL: Record<string, string> = {
       </div>
     </app-modal>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     :host { display: contents; }
     .chip { margin: 0 6px 6px 0; }

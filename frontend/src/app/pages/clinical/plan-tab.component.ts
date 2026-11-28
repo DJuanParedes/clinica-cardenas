@@ -1,5 +1,5 @@
 import { DeleteButtonComponent } from '../../shared/delete-button.component';
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
@@ -212,6 +212,7 @@ interface DraftItem { procedureId: number | null; tooth: number | null; price: n
       </ng-container>
     </app-modal>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .use .input { min-width: 0; }
     .use .qty { width: 84px; display: inline-block; }

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DeleteService } from '../core/delete.service';
 import { IconComponent } from './icon.component';
 
@@ -14,6 +14,7 @@ import { IconComponent } from './icon.component';
       </button>
     }
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`:host { display: contents; } button { gap: 6px; }`]
 })
 export class DeleteButtonComponent {

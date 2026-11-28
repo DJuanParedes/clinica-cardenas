@@ -4,7 +4,7 @@ import { OrthoTabComponent } from './clinical/ortho-tab.component';
 import { InformedConsentsComponent } from '../shared/informed-consents.component';
 import { TaskListComponent } from '../shared/task-list.component';
 import { MarketingConsentComponent } from '../shared/marketing-consent.component';
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, NotificationItem } from '../core/api.service';
@@ -272,6 +272,7 @@ type Tab = 'resumen' | 'historia' | 'odontograma' | 'periodontograma' | 'plan' |
       }
     </div>
   `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
     .reqform { display: grid; grid-template-columns: 2fr 1.3fr 2fr 1fr auto; gap: 6px; margin-bottom: 6px; }
     .reqrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--line); } .reqrow:last-child { border-bottom: 0; }
