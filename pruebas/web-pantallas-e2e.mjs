@@ -17,7 +17,7 @@ const PASS = process.env.E2E_PASS || 'Clinica2026';
 const STAFF = ['/inicio', '/agenda', '/citas/nueva', '/pacientes', '/pacientes/nuevo', '/reportes/anual', '/ortodoncia',
   '/consentimientos', '/reclamos', '/tareas', '/marketing', '/embudo', '/comunicacion', '/laboratorio',
   '/configuracion/anamnesis', '/caja', '/caja/cobro', '/caja/cierre', '/caja/reporte', '/comprobantes',
-  '/comprobantes/nuevo', '/insumos', '/catalogo', '/perfil', '/mis-ganancias', '/comisiones', '/reportes',
+  '/comprobantes/nuevo', '/insumos', '/catalogo', '/perfil', '/comisiones', '/reportes',
   '/notificaciones', '/usuarios', '/papelera', '/roles', '/inventario', '/mensajes', '/seguimiento', '/seguridad'];
 const PUBLIC = ['/login', '/recuperar', '/reservar', '/registro', '/libro-reclamaciones', '/app/ingresar'];
 
@@ -67,18 +67,31 @@ results.push({ ok: true, path: 'login', detail: 'sesión iniciada como ' + USER 
 
 for (const p of STAFF) await visit(p, { staff: true });
 
-// Ficha de un paciente y detalle de un comprobante (los primeros de cada lista)
-async function firstLink(listPath, re) {
-  await page.goto(BASE + listPath, { waitUntil: 'networkidle' });
-  const hrefs = await page.$$eval('a[href]', (as) => as.map((a) => a.getAttribute('href')));
-  return hrefs.find((h) => re.test(h || ''));
+// Ficha de un paciente y detalle de un comprobante (los primeros que devuelve la API)
+async function firstId(path) {
+  return page.evaluate(async (u) => {
+    const raw = sessionStorage.getItem('cc.token');
+    const r = await fetch(u, { headers: { Authorization: 'Bearer ' + JSON.parse(raw) } });
+    const b = await r.json();
+    const list = Array.isArray(b) ? b : (b.content || b.items || []);
+    return list.length ? list[0].id : null;
+  }, path);
 }
-const pat = await firstLink('/pacientes', /^\/pacientes\/\d+$/);
-if (pat) { await visit(pat, { staff: true }); await visit(pat + '/editar', { staff: true }); }
-else results.push({ ok: false, path: '/pacientes/:id', detail: 'no se encontró ningún paciente en la lista' });
-const inv = await firstLink('/comprobantes', /^\/comprobantes\/\d+$/);
-if (inv) await visit(inv, { staff: true });
-else results.push({ ok: true, path: '/comprobantes/:id', detail: 'sin comprobantes todavía (omitido)' });
+const pat = await firstId('/api/patients?page=0&size=1');
+if (pat) { await visit('/pacientes/' + pat, { staff: true }); await visit(`/pacientes/${pat}/editar`, { staff: true }); }
+else results.push({ ok: false, path: '/pacientes/:id', detail: 'la API no devolvió pacientes' });
+const inv = await firstId('/api/billing/invoices');
+if (inv) await visit('/comprobantes/' + inv, { staff: true });
+else results.push({ ok: false, path: '/comprobantes/:id', detail: 'la API no devolvió comprobantes' });
+
+// «Mis ganancias» es solo del odontólogo: se entra con su usuario
+await page.evaluate(() => sessionStorage.clear());
+await page.goto(BASE + '/login', { waitUntil: 'networkidle' });
+await page.fill('#u', process.env.E2E_DENTIST || 'dra.cardenas');
+await page.fill('#p', PASS);
+await page.click('button[type=submit]');
+await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 20000 });
+await visit('/mis-ganancias', { staff: true });
 
 await browser.close();
 const failed = results.filter((r) => !r.ok);
