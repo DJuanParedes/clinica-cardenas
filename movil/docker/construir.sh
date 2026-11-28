@@ -8,7 +8,7 @@ echo "== Compilando app Clínica Cárdenas ($(date)) ==" | tee -a "$LOG"
 rsync -a --delete --exclude build --exclude .gradle --exclude .kotlin /src/ /work/ 2>&1 | tee -a "$LOG"
 cd /work
 echo "sdk.dir=$ANDROID_HOME" > local.properties
-# Gradle del sistema (8.10.2) para no descargar el wrapper otra vez
+# Gradle del sistema (8.14.8) para no descargar el wrapper otra vez
 gradle --no-daemon --console=plain :composeApp:assembleDebug 2>&1 | tee -a "$LOG"
 RC=${PIPESTATUS[0]}
 if [ $RC -ne 0 ]; then

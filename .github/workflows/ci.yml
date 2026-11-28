@@ -105,8 +105,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.8'
-      - name: Imagen Docker para compilar el APK en Windows (construir-apk.bat)
-        run: docker build -q -t clinica-apk movil/docker
       - name: Compilar APK de prueba
         working-directory: movil
         run: gradle --no-daemon --console=plain :composeApp:assembleDebug
@@ -120,6 +118,8 @@ jobs:
             movil/composeApp/build/outputs/apk/release/*.apk
             movil/composeApp/build/outputs/bundle/release/*.aab
           if-no-files-found: error
+      - name: Imagen Docker para compilar el APK en Windows (construir-apk.bat)
+        run: set -o pipefail; docker build --progress=plain -t clinica-apk movil/docker 2>&1 | tail -25
       - name: Pruebas del código común y cobertura (Kover)
         working-directory: movil
         run: gradle --no-daemon --console=plain :composeApp:testDebugUnitTest :composeApp:koverXmlReportDebug
