@@ -36,8 +36,8 @@ object Fmt {
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
         val diff = date.toEpochDays() - today.toEpochDays()
         return when (diff) {
-            0 -> "Hoy"
-            1 -> "Mañana"
+            0L -> "Hoy"
+            1L -> "Mañana"
             else -> longDate(date)
         }
     }

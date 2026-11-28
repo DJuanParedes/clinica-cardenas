@@ -41,7 +41,7 @@ Sincronización (`SyncAppointmentsUseCase`): **sube primero y baja después**; m
 
 ## Compilar y probar
 
-Requisitos: JDK 17+, Android SDK 36 (o Android Studio). En la carpeta `movil`:
+Requisitos: JDK 17+, Android SDK 37 (o Android Studio). En la carpeta `movil`:
 
 ```bash
 ./gradlew :composeApp:assembleDebug            # APK de desarrollo

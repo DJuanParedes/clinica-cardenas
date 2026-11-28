@@ -22,7 +22,8 @@ kotlin {
         }
     }
 
-    listOf(iosX64(), iosArm64(), iosSimulatorArm64()).forEach { target ->
+    // Compose Multiplatform 1.12 ya no publica para simuladores Intel (iosX64): iPhone y simulador Apple Silicon.
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.framework {
             baseName = "ComposeApp"
             isStatic = true
