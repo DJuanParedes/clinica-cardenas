@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -10,10 +10,9 @@ import { PUBLIC_STYLES } from './public-styles';
 import { OnlyDirective } from '../shared/only.directive';
 /** v2.6: enlace público para reservar cita sin cuenta (Instagram, Google, WhatsApp). */
 @Component({
-  selector: 'app-public-booking',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, RouterLink, LogoComponent, LegalModalComponent],
-  template: `
+    selector: 'app-public-booking',
+    imports: [OnlyDirective, FormsModule, RouterLink, LogoComponent, LegalModalComponent],
+    template: `
     <header class="top"><app-logo [size]="44" /><div><div class="name">{{ o?.clinic?.name || 'Clínica Dental' }}</div><div class="addr">{{ o?.clinic?.address }}</div></div></header>
     <main>
       @if (!o) { <div class="card"><div class="skeleton" style="height: 200px"></div></div> }
@@ -108,7 +107,8 @@ import { OnlyDirective } from '../shared/only.directive';
     </main>
     <app-legal-modal [open]="legalOpen" code="PRIVACIDAD" [who]="(p.firstName + ' ' + p.lastName).trim()" (accepted)="p.dataConsent = true; legalOpen = false" (closed)="legalOpen = false" />
   `,
-  styles: [PUBLIC_STYLES + `.lrb a { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--teal-strong); }`],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [PUBLIC_STYLES + `.lrb a { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--teal-strong); }`]
 })
 export class PublicBookingComponent implements OnInit {
   private api = inject(Api);

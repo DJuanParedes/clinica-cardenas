@@ -3,7 +3,7 @@ package pe.clinicacardenas.pacientes.platform
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 
 /**
  * Estado de la app (primer plano o segundo plano) y última vez que el usuario tocó la pantalla.

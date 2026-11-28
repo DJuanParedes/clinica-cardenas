@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { ToastService } from '../core/toast.service';
@@ -19,10 +19,9 @@ const TITLES: Record<string, string> = {
 
 /** v2.11: todo lo que el administrador eliminó, con quién, cuándo, por qué y una copia descargable. */
 @Component({
-  selector: 'app-trash',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, IconComponent],
-  template: `
+    selector: 'app-trash',
+    imports: [OnlyDirective, FormsModule, IconComponent],
+    template: `
     <div class="page">
       <div class="page-head">
         <div>
@@ -63,8 +62,9 @@ const TITLES: Record<string, string> = {
       }
     </div>
   `,
-  styles: [`
-    .acts { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }.search { max-width: 260px; } .empty { text-align: center; padding: 40px; color: var(--muted); }`],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
+    .acts { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }.search { max-width: 260px; } .empty { text-align: center; padding: 40px; color: var(--muted); }`]
 })
 export class TrashComponent implements OnInit {
   private api = inject(Api);

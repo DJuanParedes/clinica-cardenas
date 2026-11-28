@@ -1,13 +1,12 @@
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DeleteService } from '../core/delete.service';
 import { IconComponent } from './icon.component';
 
 /** v2.11: botón Eliminar. Solo aparece para quien tiene ELIMINAR_REGISTROS (el administrador). */
 @Component({
-  selector: 'app-delete-button',
-  standalone: true,
-  imports: [IconComponent],
-  template: `
+    selector: 'app-delete-button',
+    imports: [IconComponent],
+    template: `
     @if (svc.allowed) {
       <button type="button" class="btn danger" [class.sm]="small" [class.ghost]="ghost" (click)="ask($event)"
               [attr.title]="'Eliminar ' + (what || 'registro').toLowerCase()" [attr.aria-label]="'Eliminar ' + (what || 'registro').toLowerCase()">
@@ -15,7 +14,8 @@ import { IconComponent } from './icon.component';
       </button>
     }
   `,
-  styles: [`:host { display: contents; } button { gap: 6px; }`],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`:host { display: contents; } button { gap: 6px; }`]
 })
 export class DeleteButtonComponent {
   svc = inject(DeleteService);

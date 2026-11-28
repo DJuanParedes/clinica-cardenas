@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -9,10 +9,9 @@ import { TableSearchComponent } from '../shared/table-search.component';
 
 /** Vista del odontólogo: cuánto gana por tratamiento, por día y por mes, en soles. */
 @Component({
-  selector: 'app-my-earnings',
-  standalone: true,
-  imports: [FormsModule, RouterLink, IconComponent, PagerComponent, TableSearchComponent],
-  template: `
+    selector: 'app-my-earnings',
+    imports: [FormsModule, RouterLink, IconComponent, PagerComponent, TableSearchComponent],
+    template: `
     <div class="page">
       <div class="page-head">
         <div><h1>Mis ganancias</h1><p class="sub">Lo que ganas por cada tratamiento que realizas, según tus reglas de comisión. Solo ves lo tuyo.</p></div>
@@ -85,7 +84,8 @@ import { TableSearchComponent } from '../shared/table-search.component';
       }
     </div>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .filters { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; margin-bottom: 14px; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
     .kpi { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
@@ -97,7 +97,7 @@ import { TableSearchComponent } from '../shared/table-search.component';
     .bar span { display: block; height: 100%; background: var(--teal); border-radius: 6px; }
     .pad { padding: 8px 0; }
     @media (max-width: 900px) { .grid.two { grid-template-columns: 1fr; } }
-  `],
+  `]
 })
 export class MyEarningsComponent implements OnInit {
   filterRows = filterRows;

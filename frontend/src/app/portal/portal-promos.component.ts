@@ -1,14 +1,13 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Api } from '../core/api.service';
 import { PortalAuth } from '../core/portal-auth.service';
 import { IconComponent } from '../shared/icon.component';
 
 /** Módulo Promociones del portal: campañas vigentes con precio antes/ahora, vigencia y condiciones (Ley 29571). */
 @Component({
-  selector: 'app-portal-promos',
-  standalone: true,
-  imports: [IconComponent],
-  template: `
+    selector: 'app-portal-promos',
+    imports: [IconComponent],
+    template: `
     <header class="head">
       <h1>Promociones</h1>
       <p class="muted">Campañas vigentes de la clínica</p>
@@ -42,7 +41,8 @@ import { IconComponent } from '../shared/icon.component';
       <p class="small muted legal">Precios en soles, incluyen IGV. Válidos hasta la fecha indicada o hasta agotar cupos, según las condiciones de cada campaña.</p>
     }
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .head h1 { margin: 0; font-size: 24px; }
     .head p { margin: 2px 0 16px; }
     .list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
@@ -56,7 +56,7 @@ import { IconComponent } from '../shared/icon.component';
     .card .btn { justify-self: start; margin-top: 4px; }
     .empty { background: #fff; border-radius: 20px; padding: 32px; text-align: center; color: #64748b; }
     .legal { margin-top: 16px; }
-  `],
+  `]
 })
 export class PortalPromosComponent implements OnInit {
   private api = inject(Api);

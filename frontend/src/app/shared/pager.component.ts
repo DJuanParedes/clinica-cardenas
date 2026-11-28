@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 
 /** Paginación de listas en pantalla: muestra de 10 en 10 (o el tamaño indicado) con anterior / siguiente. */
 @Component({
@@ -18,6 +18,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
       </nav>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .pager { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; border-top: 1px solid var(--line); }
     .btns { display: flex; align-items: center; gap: 6px; }

@@ -53,7 +53,8 @@ async function v210(BASE) {
     const item = plan.b.items[0];
     const sup = (await j('GET', `/api/plan-items/${item.id}/supplies`, null, ad)).b;
     const gl = sup.catalog.find((c) => c.name.startsWith('Guantes'));
-    const r = await j('PATCH', `/api/plan-items/${item.id}`, { status: 'REALIZADO', supplies: [{ itemId: gl.itemId, quantity: 2 }] }, ad);
+    await j('POST', `/api/plans/${plan.b.plan.id}/accept`, { via: 'PRESENCIAL' }, ad);
+    const r = await j('POST', `/api/plans/${plan.b.plan.id}/evolutions`, { itemId: item.id, notes: 'Profilaxis (prueba 2.10)', markDone: true, supplies: [{ itemId: gl.itemId, quantity: 2 }] }, ad);
     const after = (await j('GET', `/api/plan-items/${item.id}/supplies`, null, ad)).b.catalog.find((c) => c.itemId === gl.itemId);
     expect(r.s === 200 && Number(gl.stock) - Number(after.stock) === Math.min(2, Number(gl.stock)), `stock ${gl.stock} → ${after.stock}`);
   });

@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -6,10 +6,9 @@ import { apiError, dateTime, downloadCsv, isoDate, soles } from '../core/format'
 
 /** v2.8: kardex valorizado de un material y consumo de materiales por servicio, paciente y material. */
 @Component({
-  selector: 'app-inventory-costs',
-  standalone: true,
-  imports: [FormsModule, RouterLink],
-  template: `
+    selector: 'app-inventory-costs',
+    imports: [FormsModule, RouterLink],
+    template: `
     <div class="bar">
       <label class="field"><span class="small strong">Desde</span><input class="input" type="date" [(ngModel)]="from" (change)="load()" /></label>
       <label class="field"><span class="small strong">Hasta</span><input class="input" type="date" [(ngModel)]="to" (change)="load()" /></label>
@@ -85,7 +84,8 @@ import { apiError, dateTime, downloadCsv, isoDate, soles } from '../core/format'
       </div>
     }
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 14px 0; }
     .bar .field { display: grid; gap: 4px; } .bar .grow { flex: 1; min-width: 220px; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -99,7 +99,7 @@ import { apiError, dateTime, downloadCsv, isoDate, soles } from '../core/format'
     .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
     @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
     .err { color: var(--gum); }
-  `],
+  `]
 })
 export class InventoryCostsComponent implements OnChanges {
   @Input() view: 'kardex' | 'consumo' = 'kardex';

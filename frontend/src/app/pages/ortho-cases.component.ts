@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -6,10 +6,9 @@ import { dateTime, shortDate } from '../core/format';
 
 /** v2.8: pacientes en tratamiento de ortodoncia, con su último control y si están atrasados. */
 @Component({
-  selector: 'app-ortho-cases',
-  standalone: true,
-  imports: [FormsModule, RouterLink],
-  template: `
+    selector: 'app-ortho-cases',
+    imports: [FormsModule, RouterLink],
+    template: `
     <div class="page">
       <header class="page-head"><div><h1>Ortodoncia</h1><p class="muted">Pacientes en tratamiento o en retención. Los atrasados no tienen cita y ya pasó la fecha de su próximo control.</p></div>
         <select class="input auto" [(ngModel)]="dentistId" (ngModelChange)="load()" aria-label="Odontólogo"><option [ngValue]="null">Todos los odontólogos</option>@for (d of dentists; track d.id) { <option [ngValue]="d.id">{{ d.fullName }}</option> }</select></header>
@@ -35,7 +34,8 @@ import { dateTime, shortDate } from '../core/format';
       </section>
     </div>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .page-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; } .auto { width: auto; }
     .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
     .kpis div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: grid; }
@@ -44,7 +44,7 @@ import { dateTime, shortDate } from '../core/format';
     .bar { height: 5px; width: 90px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 3px; }
     .bar span { display: block; height: 100%; background: var(--teal); }
     .num { text-align: right; }
-  `],
+  `]
 })
 export class OrthoCasesComponent implements OnInit {
   private api = inject(Api);

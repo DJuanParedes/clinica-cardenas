@@ -2,7 +2,8 @@
 
 package pe.clinicacardenas.pacientes.platform
 
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
+import kotlinx.datetime.number
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import platform.Foundation.NSDateComponents
@@ -46,7 +47,7 @@ class IosPlatformActions : PlatformActions {
         fun stamp(ms: Long): String {
             val t = Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.UTC)
             fun p(n: Int) = n.toString().padStart(2, '0')
-            return "${t.year}${p(t.monthNumber)}${p(t.dayOfMonth)}T${p(t.hour)}${p(t.minute)}00Z"
+            return "${t.year}${p(t.month.number)}${p(t.day)}T${p(t.hour)}${p(t.minute)}00Z"
         }
         fun enc(s: String) = s.encodeToByteArray().joinToString("") { b ->
             val c = b.toInt() and 0xFF
@@ -67,8 +68,8 @@ class IosPlatformActions : PlatformActions {
                 val t = Instant.fromEpochMilliseconds(r.atEpochMillis).toLocalDateTime(TimeZone.currentSystemDefault())
                 val date = NSDateComponents().apply {
                     year = t.year.toLong()
-                    month = t.monthNumber.toLong()
-                    day = t.dayOfMonth.toLong()
+                    month = t.month.number.toLong()
+                    day = t.day.toLong()
                     hour = t.hour.toLong()
                     minute = t.minute.toLong()
                 }

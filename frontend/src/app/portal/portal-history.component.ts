@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Api } from '../core/api.service';
 import { ToastService } from '../core/toast.service';
 import { apiError, dateTime, saveBlob, shortDate, soles } from '../core/format';
@@ -6,10 +6,9 @@ import { IconComponent } from '../shared/icon.component';
 
 /** Mi historia: tratamientos (qué se hizo y cuándo), pagos, ficha, documentos firmados y archivos que pide la clínica. */
 @Component({
-  selector: 'app-portal-history',
-  standalone: true,
-  imports: [IconComponent],
-  template: `
+    selector: 'app-portal-history',
+    imports: [IconComponent],
+    template: `
     <nav class="seg">
       <button type="button" [class.on]="tab === 't'" (click)="tab = 't'">Tratamientos</button>
       <button type="button" [class.on]="tab === 'p'" (click)="tab = 'p'">Pagos</button>
@@ -104,7 +103,8 @@ import { IconComponent } from '../shared/icon.component';
       }
     }
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .seg { display: flex; gap: 4px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 4px; margin-bottom: 14px; overflow-x: auto; }
     .seg button { flex: 1; border: 0; background: none; padding: 9px 10px; border-radius: 10px; font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; color: var(--ink-2); }
     .seg button.on { background: var(--brand-soft); color: var(--teal-strong); font-weight: 700; }
@@ -123,7 +123,7 @@ import { IconComponent } from '../shared/icon.component';
     .kv { display: grid; grid-template-columns: 130px 1fr; gap: 8px; font-size: 14px; } .kv span:first-child { color: var(--muted); }
     .req { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); } .req:last-child { border-bottom: 0; }
     .grow { flex: 1; min-width: 0; } .row { display: flex; gap: 8px; align-items: center; } .spread { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-  `],
+  `]
 })
 export class PortalHistoryComponent implements OnInit {
   private api = inject(Api);

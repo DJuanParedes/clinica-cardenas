@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { apiError, shortDate } from '../core/format';
@@ -9,10 +9,9 @@ import { TaskFormComponent } from './task-form.component';
 import { OnlyDirective } from './only.directive';
 /** v2.7: tareas de un paciente o de un lead, para su ficha. */
 @Component({
-  selector: 'app-task-list',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, ModalComponent, TaskFormComponent],
-  template: `
+    selector: 'app-task-list',
+    imports: [OnlyDirective, FormsModule, ModalComponent, TaskFormComponent],
+    template: `
     <section class="panel">
       <div class="panel-head"><h3>Tareas{{ pending.length ? ' · ' + pending.length + ' pendiente' + (pending.length > 1 ? 's' : '') : '' }}</h3>
         <button class="btn sm" type="button" (click)="edit = null; formOpen = true">+ Tarea</button></div>
@@ -42,7 +41,7 @@ import { OnlyDirective } from './only.directive';
     </section>
     <app-task-form [open]="formOpen" [task]="edit" [patientId]="patientId" [leadId]="leadId" [subtitle]="subtitle" [defaultTitle]="defaultTitle"
       (close)="formOpen = false" (saved)="formOpen = false; load()" />
-    <app-modal [open]="!!closing" [title]="closeMode === 'HECHA' ? 'Marcar como hecha' : 'Cancelar tarea'" [subtitle]="closing?.title" [width]="460" (close)="closing = null">
+    <app-modal [open]="!!closing" [title]="closeMode === 'HECHA' ? 'Marcar como hecha' : 'Cancelar tarea'" [subtitle]="$safeNavigationMigration(closing?.title)" [width]="460" (close)="closing = null">
       <div class="field"><label for="rs">{{ closeMode === 'HECHA' ? '¿Qué pasó? (opcional)' : '¿Por qué se cancela?' }}</label>
         <textarea id="rs" class="input" rows="2" [(ngModel)]="result" maxlength="500" placeholder="Ej.: Contestó, agenda el lunes" appOnly="text"></textarea></div>
       <div modal-actions>
@@ -51,7 +50,8 @@ import { OnlyDirective } from './only.directive';
       </div>
     </app-modal>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .list { display: grid; }
     .t { display: flex; gap: 10px; align-items: flex-start; padding: 10px 18px; border-bottom: 1px solid var(--line); }
     .t:last-child { border-bottom: 0; }
@@ -64,7 +64,7 @@ import { OnlyDirective } from './only.directive';
     .notes { color: var(--ink-2); margin-top: 2px; }
     .link { background: none; border: 0; color: var(--teal-strong); font: inherit; font-size: 12.5px; cursor: pointer; padding: 0; }
     .pad { padding: 10px 18px; }
-  `],
+  `]
 })
 export class TaskListComponent implements OnChanges {
   @Input() patientId: number | null = null;

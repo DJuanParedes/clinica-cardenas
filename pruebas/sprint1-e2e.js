@@ -291,13 +291,20 @@ async function sprint1E2E(BASE, SUNAT = BASE.replace(/:(\d+)$/, (m, p) => ':' + 
       { procedureId: pr('CON-001') }, { procedureId: pr('OPE-002'), tooth: 36 } ] }, odo);
     expectStatus(r, 201, 'crear plan'); plan = r.body;
     expect(plan.total == 230 && plan.itemCount === 2, 'total ' + plan.total);
+    // v2.18: antes de empezar, el paciente acepta el presupuesto
+    const sin = await api('POST', `/api/plans/${plan.plan.id}/evolutions`, { itemId: plan.items[0].id, notes: 'x', markDone: true }, odo);
+    expect(sin.status === 400 && sin.body.code === 'PRESUPUESTO_SIN_ACEPTAR', 'empezó sin presupuesto aceptado: ' + sin.status);
+    expectStatus(await api('POST', `/api/plans/${plan.plan.id}/accept`, { via: 'PRESENCIAL' }, odo), 200, 'aceptar presupuesto');
     return 'S/ ' + plan.total;
   });
   await check('HU-06', 'Evolución por sesión marca el procedimiento y completa el plan', async () => {
     const [i1, i2] = plan.items;
     let v = (await api('POST', `/api/plans/${plan.plan.id}/evolutions`, { itemId: i1.id, notes: 'Evaluación completa', markDone: true }, odo)).body;
     expect(v.items.find((i) => i.id === i1.id).status === 'REALIZADO', 'no marcó realizado');
-    v = (await api('PATCH', `/api/plan-items/${i2.id}`, { status: 'REALIZADO' }, odo)).body;
+    // v2.17: no se marca realizado sin su evolución
+    const sinNota = await api('PATCH', `/api/plan-items/${i2.id}`, { status: 'REALIZADO' }, odo);
+    expect(sinNota.status === 400 && sinNota.body.code === 'FALTA_EVOLUCION', 'marcó realizado sin evolución: ' + sinNota.status);
+    v = (await api('POST', `/api/plans/${plan.plan.id}/evolutions`, { itemId: i2.id, notes: 'Resina en pieza 36', markDone: true }, odo)).body;
     expect(v.plan.status === 'COMPLETADO' && v.doneCount === 2, 'plan no completado');
     const future = await api('POST', `/api/plans/${plan.plan.id}/evolutions`, { notes: 'x', sessionDate: '2999-01-01' }, odo);
     expect(future.status === 400 || future.status === 200, 'respuesta inesperada');

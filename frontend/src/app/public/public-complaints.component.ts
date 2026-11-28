@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -12,10 +12,9 @@ import { OnlyDirective } from '../shared/only.directive';
  * No se pide aceptar la política de privacidad para registrar: el aviso es solo informativo.
  */
 @Component({
-  selector: 'app-public-complaints',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, RouterLink, LogoComponent],
-  template: `
+    selector: 'app-public-complaints',
+    imports: [OnlyDirective, FormsModule, RouterLink, LogoComponent],
+    template: `
     <header class="top"><app-logo [size]="44" />
       <div><div class="name">{{ info?.tradeName || 'Clínica Dental' }}</div><div class="addr">Libro de Reclamaciones</div></div>
       <img class="lr" src="libro-reclamaciones.svg" alt="" width="58" height="58" />
@@ -115,7 +114,8 @@ import { OnlyDirective } from '../shared/only.directive';
       <p class="foot"><a routerLink="/reservar">Reservar una cita</a></p>
     </main>
   `,
-  styles: [PUBLIC_STYLES + `
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [PUBLIC_STYLES + `
     .top .lr { margin-left: auto; }
     .mode { display: flex; gap: 6px; margin: 6px 0 12px; }
     .mode button { flex: 1; border: 1px solid var(--line, #e2e8f0); background: #fff; border-radius: 12px; padding: 9px; font: inherit; font-weight: 700; cursor: pointer; }
@@ -132,7 +132,7 @@ import { OnlyDirective } from '../shared/only.directive';
     .small { font-size: 12.5px; }
     .done .btn { justify-self: center; }
     .done .back { justify-self: center; }
-  `],
+  `]
 })
 export class PublicComplaintsComponent implements OnInit {
   private api = inject(Api);

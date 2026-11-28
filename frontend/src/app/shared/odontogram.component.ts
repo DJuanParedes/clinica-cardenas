@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy } from '@angular/core';
 import { OdontogramEntry } from '../core/models';
 
 type Pos = 'top' | 'right' | 'bottom' | 'left' | 'center';
@@ -176,6 +176,7 @@ const MID_GAP = 22;
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .odo { display: flex; flex-direction: column; gap: 14px; }
     .palette { display: flex; flex-direction: column; gap: 10px; padding: 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); }

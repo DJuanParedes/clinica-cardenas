@@ -1,6 +1,6 @@
 package pe.clinicacardenas.admin;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -498,7 +498,7 @@ public class DeletionService {
         }
         Map<String, Object> data;
         try {
-            data = json.readValue((String) rec.get("data"), new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
+            data = json.readValue((String) rec.get("data"), new tools.jackson.core.type.TypeReference<Map<String, Object>>() {});
         } catch (Exception e) {
             throw ApiException.badRequest("COPIA_ILEGIBLE", "La copia guardada no se puede leer.");
         }

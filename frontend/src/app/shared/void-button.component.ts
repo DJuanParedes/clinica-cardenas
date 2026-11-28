@@ -1,14 +1,14 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ModalComponent } from './modal.component';
 import { OnlyDirective } from './only.directive';
 
 /** Botón "Anular" que pide el motivo. Para registros clínicos que no se borran (NTS 139-MINSA). */
 @Component({
-  selector: 'app-void-button',
-  standalone: true,
-  imports: [FormsModule, ModalComponent, OnlyDirective],
-  template: `
+    selector: 'app-void-button',
+    imports: [FormsModule, ModalComponent, OnlyDirective],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    template: `
     <button class="btn sm ghost" type="button" (click)="open = true; reason = ''" [title]="'Anular ' + what">Anular</button>
     <app-modal [open]="open" [title]="'Anular ' + what" subtitle="No se borra: quedará tachado, con el motivo, quién y cuándo." (close)="open = false">
       <div class="field"><label for="vr">Motivo de la anulación</label>
@@ -17,7 +17,7 @@ import { OnlyDirective } from './only.directive';
         <button class="btn" type="button" (click)="open = false">Cancelar</button>
         <button class="btn danger" type="button" [disabled]="busy || reason.trim().length < 5" (click)="confirm.emit(reason.trim()); open = false">Anular</button>
       </ng-container>
-    </app-modal>`,
+    </app-modal>`
 })
 export class VoidButtonComponent {
   @Input() what = 'registro';

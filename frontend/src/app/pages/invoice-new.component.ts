@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, RucInfo } from '../core/api.service';
@@ -16,10 +16,9 @@ const BOLETA_LIMIT = 700;
 
 /** HU-10: generar comprobante por los servicios prestados. */
 @Component({
-  selector: 'app-invoice-new',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, PatientPickerComponent],
-  template: `
+    selector: 'app-invoice-new',
+    imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, PatientPickerComponent],
+    template: `
     <div class="page">
       <a class="back" routerLink="/comprobantes"><app-icon name="chevronLeft" [size]="16" /> Comprobantes</a>
       <div class="page-head">
@@ -174,7 +173,8 @@ const BOLETA_LIMIT = 700;
       </div>
     </div>
   `,
-  styles: [`.payer { margin-top: 8px; padding: 6px 10px; background: #fff7e6; border-radius: 6px; } .payer a { cursor: pointer; text-decoration: underline; }
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`.payer { margin-top: 8px; padding: 6px 10px; background: #fff7e6; border-radius: 6px; } .payer a { cursor: pointer; text-decoration: underline; }
 
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
     .stack-l { display: flex; flex-direction: column; gap: 16px; }
@@ -197,7 +197,7 @@ const BOLETA_LIMIT = 700;
     .tot .t { font-size: var(--step-2); font-weight: 700; color: var(--ink); padding-top: 8px; border-top: 1px solid var(--line); }
     .send { margin: 6px 0 14px; }
     @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } .totals { position: static; } .addproc { width: 100%; } }
-  `],
+  `]
 })
 export class InvoiceNewComponent implements OnInit {
   private api = inject(Api);

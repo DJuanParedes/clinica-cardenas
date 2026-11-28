@@ -94,7 +94,9 @@ async function completoE2E(BASE, NOTIF = BASE.replace(/:(\d+)$/, (m, p) => ':' +
   const pid = (c) => procs.find((p) => p.code === c).id;
   const plan = (await api('POST', `/api/patients/${pat.id}/plans`, { title: 'Plan E2E', items: [{ procedureId: pid('CON-001') }, { procedureId: pid('OPE-002'), tooth: 36 }] }, odo)).body;
   const [item1, item2] = plan.items;
-  await api('PATCH', `/api/plan-items/${item1.id}`, { status: 'REALIZADO' }, odo);
+  // v2.17/v2.18: presupuesto aceptado y evolución registrada antes de marcar realizado
+  await api('POST', `/api/plans/${plan.plan.id}/accept`, { via: 'PRESENCIAL' }, odo);
+  await api('POST', `/api/plans/${plan.plan.id}/evolutions`, { itemId: item1.id, notes: 'Evaluación (E2E)', markDone: true }, odo);
 
   // ---------------------------------------------------------------- HU-13 / HU-14 caja
   await check('HU-14', 'Saldo pendiente: cargos de lo realizado y obligaciones', async () => {
@@ -190,7 +192,7 @@ async function completoE2E(BASE, NOTIF = BASE.replace(/:(\d+)$/, (m, p) => ':' +
   });
   let calc;
   await check('HU-17', 'Cálculo por odontólogo y período con la regla vigente', async () => {
-    await api('PATCH', `/api/plan-items/${item2.id}`, { status: 'REALIZADO' }, odo);
+    await api('POST', `/api/plans/${plan.plan.id}/evolutions`, { itemId: item2.id, notes: 'Resina (E2E)', markDone: true }, odo);
     const r = await api('GET', `/api/commissions/calculate?dentistId=${dra}&from=${today}&to=${today}`, undefined, admin);
     expectStatus(r, 200, 'calcular'); calc = r.body;
     const l1 = calc.lines.find((l) => l.treatmentItemId === item1.id), l2 = calc.lines.find((l) => l.treatmentItemId === item2.id);
@@ -262,9 +264,10 @@ async function completoE2E(BASE, NOTIF = BASE.replace(/:(\d+)$/, (m, p) => ':' +
   let pacToken;
   await check('HU-22', 'Activar la cuenta con código y fecha de nacimiento', async () => {
     const wrong = await api('POST', '/api/portal/auth/code', { docType: 'DNI', docNumber: dni, birthDate: '1980-01-01' });
-    expect(wrong.status === 400 && wrong.body.fields && wrong.body.fields.birthDate && !wrong.body.demoCode, 'fecha incorrecta: debe avisar que no coincide');
+    // v2.19.3: un solo mensaje para documento inexistente o fecha distinta (no revela quién es paciente)
+    expect(wrong.status === 400 && wrong.body.code === 'DATOS_NO_COINCIDEN' && !wrong.body.demoCode, 'fecha incorrecta: debe avisar que no coincide');
     const noDoc = await api('POST', '/api/portal/auth/code', { docType: 'DNI', docNumber: '11111111', birthDate: birth });
-    expect(noDoc.status === 400 && noDoc.body.fields && noDoc.body.fields.docNumber, 'documento inexistente: debe avisar');
+    expect(noDoc.status === 400 && noDoc.body.code === 'DATOS_NO_COINCIDEN', 'documento inexistente: debe avisar');
     const c = await api('POST', '/api/portal/auth/code', { docType: 'DNI', docNumber: dni, birthDate: birth });
     expect(c.status === 200 && /^\d{6}$/.test(c.body.demoCode || ''), 'sin código');
     expectStatus(await api('POST', '/api/portal/auth/activate', { docType: 'DNI', docNumber: dni, code: '000000', password: 'MiClave2026' }), 400, 'código incorrecto');

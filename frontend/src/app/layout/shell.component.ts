@@ -1,4 +1,4 @@
-import { HostListener, Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import { HostListener, Component, OnDestroy, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from '../core/auth.service';
@@ -52,10 +52,9 @@ const NAV: NavGroup[] = [
 ];
 
 @Component({
-  selector: 'app-shell',
-  standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, LogoComponent],
-  template: `
+    selector: 'app-shell',
+    imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, LogoComponent],
+    template: `
     <div class="shell" [class.nav-open]="navOpen">
       <aside class="side">
         <a class="brand" routerLink="/inicio" aria-label="Clínica Dental Cárdenas, ir al inicio">
@@ -122,7 +121,8 @@ const NAV: NavGroup[] = [
       </main>
     </div>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .shell { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100vh; }
     .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px;
       background: var(--surface); border-right: 1px solid var(--line); padding: 18px 14px 14px; overflow-y: auto; overflow-x: hidden; }
@@ -166,7 +166,7 @@ const NAV: NavGroup[] = [
       .tb { font-family: var(--font-display); font-weight: 800; }
     }
     @media print { .side, .topbar { display: none !important; } .shell { display: block; } }
-  `],
+  `]
 })
 export class ShellComponent implements OnDestroy {
   auth = inject(AuthService);

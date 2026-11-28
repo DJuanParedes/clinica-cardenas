@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -14,10 +14,9 @@ const WEEK = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
 /** HU-07 programar cita según disponibilidad · HU-08 reprogramar. */
 @Component({
-  selector: 'app-appointment-new',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, PatientPickerComponent],
-  template: `
+    selector: 'app-appointment-new',
+    imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, PatientPickerComponent],
+    template: `
     <div class="page">
       <a class="back" routerLink="/agenda"><app-icon name="chevronLeft" [size]="16" /> Agenda</a>
       <div class="page-head">
@@ -157,7 +156,8 @@ const WEEK = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
       </div>
     </div>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
     .cat { display: flex; align-items: flex-start; gap: 8px; text-align: left; padding: 9px 11px; border: 1px solid var(--line); border-radius: 12px;
       background: #fff; font: inherit; cursor: pointer; min-width: 0; }
@@ -200,7 +200,7 @@ const WEEK = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
     .sum .big { font-size: var(--step-2); font-weight: 600; }
     .was { margin-bottom: 12px; }
     @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } .summary { position: static; } }
-  `],
+  `]
 })
 export class AppointmentNewComponent implements OnInit {
   private api = inject(Api);

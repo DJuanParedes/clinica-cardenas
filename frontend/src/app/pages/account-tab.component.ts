@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Account, Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
@@ -7,10 +7,9 @@ import { IconComponent } from '../shared/icon.component';
 
 /** HU-14: saldo pendiente del paciente con el detalle de cargos y pagos. */
 @Component({
-  selector: 'app-account-tab',
-  standalone: true,
-  imports: [RouterLink, IconComponent],
-  template: `
+    selector: 'app-account-tab',
+    imports: [RouterLink, IconComponent],
+    template: `
     @if (!a) {
       <div class="skeleton" style="height: 300px"></div>
     } @else {
@@ -72,7 +71,8 @@ import { IconComponent } from '../shared/icon.component';
       </div>
     }
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 18px; }
     .fig { display: flex; flex-direction: column; padding: 16px 20px; border-right: 1px solid var(--line); }
     .fig:last-child { border-right: 0; }
@@ -85,7 +85,7 @@ import { IconComponent } from '../shared/icon.component';
     .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px; align-items: start; }
     .nowrap { white-space: nowrap; }
     @media (max-width: 1000px) { .two { grid-template-columns: 1fr; } .figures { grid-template-columns: 1fr 1fr; } }
-  `],
+  `]
 })
 export class AccountTabComponent implements OnChanges {
   private api = inject(Api);

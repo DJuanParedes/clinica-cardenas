@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ModalComponent } from '../shared/modal.component';
 import { Api, PermissionMatrix } from '../core/api.service';
@@ -12,10 +12,9 @@ interface Group { name: string; perms: { code: string; label: string; group: str
 
 /** HU-26: asignar permisos a cada rol. Se aplica en el servidor en la siguiente petición del usuario. */
 @Component({
-  selector: 'app-roles',
-  standalone: true,
-  imports: [OnlyDirective, IconComponent, FormsModule, ModalComponent],
-  template: `
+    selector: 'app-roles',
+    imports: [OnlyDirective, IconComponent, FormsModule, ModalComponent],
+    template: `
     <div class="page wide">
       <div class="page-head">
         <div>
@@ -160,7 +159,8 @@ interface Group { name: string; perms: { code: string; label: string; group: str
       </ng-container>
     </app-modal>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .matrix { overflow-x: auto; }
     .matrix .table { min-width: 860px; }
     .pcol { width: 34%; }
@@ -180,7 +180,7 @@ interface Group { name: string; perms: { code: string; label: string; group: str
     .pl { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
     .check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
     .note { display: flex; gap: 6px; align-items: flex-start; margin-top: 12px; max-width: 900px; }
-  `],
+  `]
 })
 export class RolesComponent implements OnInit {
   private api = inject(Api);

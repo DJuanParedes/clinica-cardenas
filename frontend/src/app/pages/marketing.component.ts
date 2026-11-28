@@ -1,5 +1,5 @@
 import { DeleteButtonComponent } from '../shared/delete-button.component';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subject, debounceTime, switchMap, catchError, of } from 'rxjs';
@@ -15,10 +15,9 @@ const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 
 
 /** v2.7: segmentos de pacientes, campañas y cumpleaños. */
 @Component({
-  selector: 'app-marketing',
-  standalone: true,
-  imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, ModalComponent, TaskFormComponent],
-  template: `
+    selector: 'app-marketing',
+    imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, ModalComponent, TaskFormComponent],
+    template: `
     <div class="page">
       <header class="page-head">
         <div><h1>Marketing</h1><p class="muted">Arma grupos de pacientes, crea tareas para llamarlos y envía campañas a quienes aceptaron recibir promociones.</p></div>
@@ -178,7 +177,7 @@ const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 
     </div>
 
     <!-- guardar segmento -->
-    <app-modal [open]="saveOpen" [title]="current ? 'Guardar cambios del segmento' : 'Guardar segmento'" [subtitle]="pv?.description" [width]="480" (close)="saveOpen = false">
+    <app-modal [open]="saveOpen" [title]="current ? 'Guardar cambios del segmento' : 'Guardar segmento'" [subtitle]="$safeNavigationMigration(pv?.description)" [width]="480" (close)="saveOpen = false">
       <div class="grid">
         <div class="field"><label class="req" for="sn">Nombre</label><input id="sn" class="input" [(ngModel)]="segName" maxlength="80" placeholder="Ej.: Ortodoncia sin control hace 6 meses" [class.invalid]="se['name']" appOnly="text" />
           @if (se['name']) { <span class="err">{{ se['name'] }}</span> }</div>
@@ -207,7 +206,7 @@ const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 
     </app-modal>
 
     <!-- editor de campaña -->
-    <app-modal [open]="!!camp" [title]="camp?.id ? 'Campaña: ' + camp?.name : 'Nueva campaña'" [width]="860" (close)="camp = null">
+    <app-modal [open]="!!camp" [title]="camp?.id ? 'Campaña: ' + $safeNavigationMigration(camp?.name) : 'Nueva campaña'" [width]="860" (close)="camp = null">
       @if (camp) {
         <div class="ced">
           <div class="grid">
@@ -244,7 +243,7 @@ const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 
     </app-modal>
 
     <!-- detalle de campaña enviada -->
-    <app-modal [open]="!!detail" [title]="detail?.name" [subtitle]="'Enviada el ' + dt(detail?.sentAt) + ' · ' + (detail?.segmentName || detail?.audience)" [width]="620" (close)="detail = null">
+    <app-modal [open]="!!detail" [title]="$safeNavigationMigration(detail?.name)" [subtitle]="'Enviada el ' + dt($safeNavigationMigration(detail?.sentAt)) + ' · ' + (detail?.segmentName || detail?.audience)" [width]="620" (close)="detail = null">
       @if (detail?.stats; as s) {
         <div class="stats">
           <div><b>{{ detail.recipients }}</b><span>pacientes</span></div>
@@ -258,9 +257,10 @@ const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 
       }
     </app-modal>
 
-    <app-task-form [open]="!!taskFor" [patientId]="taskFor?.id" [subtitle]="taskFor?.fullName" defaultTitle="Saludar por su cumpleaños" (close)="taskFor = null" (saved)="taskFor = null; loadBd()" />
+    <app-task-form [open]="!!taskFor" [patientId]="$safeNavigationMigration(taskFor?.id)" [subtitle]="$safeNavigationMigration(taskFor?.fullName)" defaultTitle="Saludar por su cumpleaños" (close)="taskFor = null" (saved)="taskFor = null; loadBd()" />
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .segs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .seg-card { display: grid; gap: 4px; text-align: left; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font: inherit; cursor: pointer; }
     .seg-card.on { border-color: var(--teal); background: var(--teal-soft); }
@@ -290,7 +290,7 @@ const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
     .stats div { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; }
     .stats b { font-size: 22px; } .stats span { font-size: 12.5px; color: var(--muted); }
-  `],
+  `]
 })
 export class MarketingComponent implements OnInit {
   private api = inject(Api);

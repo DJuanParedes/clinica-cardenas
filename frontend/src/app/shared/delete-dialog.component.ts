@@ -1,4 +1,4 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, effect, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, DeletePreview } from '../core/api.service';
 import { DeleteService } from '../core/delete.service';
@@ -9,10 +9,9 @@ import { IconComponent } from './icon.component';
 import { OnlyDirective } from './only.directive';
 /** v2.11: confirmación de eliminación con todo lo que se borra junto, lo que lo impide y la papelera. */
 @Component({
-  selector: 'app-delete-dialog',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, IconComponent],
-  template: `
+    selector: 'app-delete-dialog',
+    imports: [OnlyDirective, FormsModule, IconComponent],
+    template: `
     @if (svc.current(); as c) {
       <div class="backdrop" (click)="cancel()"></div>
       <section class="dlg" role="dialog" aria-modal="true" aria-labelledby="del-title">
@@ -69,7 +68,8 @@ import { OnlyDirective } from './only.directive';
       </section>
     }
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .backdrop { position: fixed; inset: 0; background: rgba(15, 43, 49, .5); z-index: 400; }
     .dlg { position: fixed; z-index: 401; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100vw - 24px));
       max-height: calc(100vh - 40px); display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius-l); box-shadow: var(--shadow-pop); }
@@ -84,7 +84,7 @@ import { OnlyDirective } from './only.directive';
     .box.soft { background: var(--surface-2); }
     .warn { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; color: #8a5a00; background: #fff6e0; border-radius: 8px; padding: 8px 10px; margin: 0; }
     .err { color: var(--gum); }
-  `],
+  `]
 })
 export class DeleteDialogComponent {
   svc = inject(DeleteService);

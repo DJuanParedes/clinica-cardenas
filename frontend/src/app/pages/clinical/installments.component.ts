@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, Installments } from '../../core/api.service';
 import { ToastService } from '../../core/toast.service';
@@ -10,10 +10,9 @@ const TONE: Record<string, string> = { PAGADA: 'green', PENDIENTE: 'grey', VENCI
 
 /** Pagos en cuotas de un plan de tratamiento (con recordatorio 3 días antes del vencimiento). */
 @Component({
-  selector: 'app-installments',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule],
-  template: `
+    selector: 'app-installments',
+    imports: [OnlyDirective, FormsModule],
+    template: `
     <div class="inst">
       <div class="spread">
         <h4>Pago en cuotas</h4>
@@ -44,7 +43,8 @@ const TONE: Record<string, string> = { PAGADA: 'green', PENDIENTE: 'grey', VENCI
       }
     </div>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .inst { padding: 14px 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
     h4 { font-size: 14px; }
     .list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
@@ -53,7 +53,7 @@ const TONE: Record<string, string> = { PAGADA: 'green', PENDIENTE: 'grey', VENCI
     .form { gap: 8px; flex-wrap: wrap; align-items: center; }
     .input.sm { height: 32px; width: auto; font-size: 13px; }
     input[type=number].sm { width: 70px; }
-  `],
+  `]
 })
 export class InstallmentsComponent implements OnInit {
   private api = inject(Api);

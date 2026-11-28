@@ -7,7 +7,7 @@ import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
-import io.ktor.utils.io.errors.IOException
+import kotlinx.io.IOException
 import kotlinx.coroutines.test.runTest
 import pe.clinicacardenas.pacientes.data.remote.ApiClient
 import pe.clinicacardenas.pacientes.data.remote.ApiException

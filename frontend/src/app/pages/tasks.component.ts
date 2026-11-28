@@ -1,5 +1,5 @@
 import { DeleteButtonComponent } from '../shared/delete-button.component';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -11,10 +11,9 @@ import { TaskFormComponent } from '../shared/task-form.component';
 import { OnlyDirective } from '../shared/only.directive';
 /** v2.7: bandeja de tareas (mías, sin asignar, todas) agrupadas en vencidas, hoy y próximas. */
 @Component({
-  selector: 'app-tasks',
-  standalone: true,
-  imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, ModalComponent, TaskFormComponent],
-  template: `
+    selector: 'app-tasks',
+    imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, ModalComponent, TaskFormComponent],
+    template: `
     <div class="page">
       <header class="page-head">
         <div><h1>Tareas</h1><p class="muted">Llamadas, cobros y recordatorios de pacientes y leads, con responsable y fecha.</p></div>
@@ -79,7 +78,7 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </div>
     <app-task-form [open]="formOpen" [task]="edit" [askPatient]="!edit" (close)="formOpen = false" (saved)="formOpen = false; load()" />
-    <app-modal [open]="!!closing" [title]="closeMode === 'HECHA' ? 'Marcar como hecha' : 'Cancelar tarea'" [subtitle]="closing?.title" [width]="460" (close)="closing = null">
+    <app-modal [open]="!!closing" [title]="closeMode === 'HECHA' ? 'Marcar como hecha' : 'Cancelar tarea'" [subtitle]="$safeNavigationMigration(closing?.title)" [width]="460" (close)="closing = null">
       <div class="field"><label for="rs">{{ closeMode === 'HECHA' ? '¿Qué pasó? (opcional)' : '¿Por qué se cancela?' }}</label>
         <textarea id="rs" class="input" rows="2" [(ngModel)]="result" maxlength="500" placeholder="Ej.: Contestó y agendó para el lunes" appOnly="text"></textarea></div>
       @if (closing?.patient && closeMode === 'HECHA') { <p class="muted small">¿Hay que volver a llamar? Crea otra tarea después de cerrarla.</p> }
@@ -89,7 +88,8 @@ import { OnlyDirective } from '../shared/only.directive';
       </div>
     </app-modal>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
     @media (max-width: 800px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
     .kpi { display: grid; gap: 2px; text-align: left; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font: inherit; cursor: pointer; color: var(--muted); font-size: var(--step--1); }
@@ -108,7 +108,7 @@ import { OnlyDirective } from '../shared/only.directive';
     .meta, .notes { font-size: var(--step--1); color: var(--muted); margin-top: 2px; }
     .notes { color: var(--ink-2); }
     .acts { display: flex; gap: 4px; flex: none; }
-  `],
+  `]
 })
 export class TasksComponent implements OnInit {
   private api = inject(Api);

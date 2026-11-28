@@ -29,7 +29,7 @@ class AppointmentLocalRepositoryImpl(private val store: LocalStore) : Appointmen
 
     override fun observeLastSync(): Flow<Long?> = lastSync.asStateFlow()
 
-    override suspend fun replaceSynced(items: List<Appointment>) = io {
+    override suspend fun replaceSynced(items: List<Appointment>): Unit = io {
         store.db.transaction {
             val pending = q.idsPendientes().executeAsList().toSet()
             q.borrarCitasSincronizadas()
@@ -37,11 +37,11 @@ class AppointmentLocalRepositoryImpl(private val store: LocalStore) : Appointmen
         }
     }
 
-    override suspend fun markConfirmedPending(appointmentId: Long) = io {
+    override suspend fun markConfirmedPending(appointmentId: Long): Unit = io {
         q.marcarCitaPendiente("CONFIRMADA", appointmentId)
     }
 
-    override suspend fun insertProvisional(appointment: Appointment) = io {
+    override suspend fun insertProvisional(appointment: Appointment): Unit = io {
         q.insertarCita(appointment.copy(pending = true).toRow())
     }
 
@@ -56,7 +56,7 @@ class AppointmentLocalRepositoryImpl(private val store: LocalStore) : Appointmen
         q.operacionesListas(now).executeAsList().map { it.toDomain() }
     }
 
-    override suspend fun completeOperation(op: PendingOperation, serverId: Long?) = io {
+    override suspend fun completeOperation(op: PendingOperation, serverId: Long?): Unit = io {
         store.db.transaction {
             q.borrarOperacion(op.id)
             if (serverId != null && op.appointmentId < 0) {
@@ -68,18 +68,18 @@ class AppointmentLocalRepositoryImpl(private val store: LocalStore) : Appointmen
         }
     }
 
-    override suspend fun scheduleRetry(op: PendingOperation, attempts: Int, nextAttemptAt: Long, error: String) = io {
+    override suspend fun scheduleRetry(op: PendingOperation, attempts: Int, nextAttemptAt: Long, error: String): Unit = io {
         q.reprogramarOperacion(attempts.toLong(), nextAttemptAt, error, op.id)
     }
 
-    override suspend fun failOperation(op: PendingOperation, attempts: Int, error: String) = io {
+    override suspend fun failOperation(op: PendingOperation, attempts: Int, error: String): Unit = io {
         store.db.transaction {
             q.fallarOperacion(attempts.toLong(), error, op.id)
             q.marcarErrorCita(error, op.appointmentId)
         }
     }
 
-    override suspend fun reactivate(operationId: Long) = io {
+    override suspend fun reactivate(operationId: Long): Unit = io {
         val op = q.operacion(operationId).executeAsOneOrNull() ?: return@io
         store.db.transaction {
             q.reactivarOperacion(operationId)
@@ -87,7 +87,7 @@ class AppointmentLocalRepositoryImpl(private val store: LocalStore) : Appointmen
         }
     }
 
-    override suspend fun discard(operationId: Long) = io {
+    override suspend fun discard(operationId: Long): Unit = io {
         val op = q.operacion(operationId).executeAsOneOrNull() ?: return@io
         store.db.transaction {
             q.borrarOperacion(operationId)
@@ -95,7 +95,7 @@ class AppointmentLocalRepositoryImpl(private val store: LocalStore) : Appointmen
         }
     }
 
-    override suspend fun setLastSync(at: Long) = io {
+    override suspend fun setLastSync(at: Long): Unit = io {
         store.put(KEY_LAST_SYNC, at.toString())
         lastSync.value = at
     }

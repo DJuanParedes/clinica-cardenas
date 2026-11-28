@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
@@ -9,10 +9,9 @@ import { ModalComponent } from './modal.component';
 import { OnlyDirective } from './only.directive';
 /** v2.8: franja fija arriba de la ficha: alergias, medicación y notas fijadas. Se ve en todas las pestañas. */
 @Component({
-  selector: 'app-patient-flags',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, ModalComponent],
-  template: `
+    selector: 'app-patient-flags',
+    imports: [OnlyDirective, FormsModule, ModalComponent],
+    template: `
     @if (f) {
       <div class="flags" role="region" aria-label="Alertas y notas del paciente">
         @if (f.allergies) { <span class="chip red" [title]="f.allergies">⚠ Alergias: {{ f.allergies }}</span> }
@@ -42,7 +41,8 @@ import { OnlyDirective } from './only.directive';
       </ul>
     </app-modal>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .flags { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; margin-bottom: 8px; background: var(--bg, #f4f8fa); }
     .chip { display: inline-flex; align-items: center; gap: 4px; max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
       border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 12.5px; font-weight: 600; background: var(--surface); cursor: default; }
@@ -57,7 +57,7 @@ import { OnlyDirective } from './only.directive';
     .list li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); }
     .t-AMARILLO { background: #fffbea; } .t-ROJO { background: var(--gum-soft); } .t-AZUL { background: var(--restore-soft); }
     .grow { flex: 1; } .err { color: var(--gum); }
-  `],
+  `]
 })
 export class PatientFlagsComponent implements OnChanges {
   @Input() patientId!: number;

@@ -14,7 +14,7 @@
  *   2000-3999 rechazo (CDR con código de rechazo)
  *   4000+   aceptado con observaciones
  *
- * Sin dependencias externas: Node 20 (http, zlib, crypto).
+ * Sin dependencias externas: Node 24 (http, zlib, crypto).
  */
 const http = require('http');
 const crypto = require('crypto');

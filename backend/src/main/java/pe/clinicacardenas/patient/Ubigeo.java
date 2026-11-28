@@ -1,7 +1,8 @@
 package pe.clinicacardenas.patient;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import pe.clinicacardenas.common.JsonText;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.InputStream;
 import java.util.HashMap;
@@ -19,7 +20,7 @@ public final class Ubigeo {
             for (JsonNode dep : root) {
                 for (JsonNode prov : dep.get(2)) {
                     for (JsonNode dist : prov.get(2)) {
-                        DISTRICTS.put(dist.get(0).asText(), new String[]{dep.get(1).asText(), prov.get(1).asText(), dist.get(1).asText()});
+                        DISTRICTS.put(JsonText.text(dist.get(0)), new String[]{JsonText.text(dep.get(1)), JsonText.text(prov.get(1)), JsonText.text(dist.get(1))});
                     }
                 }
             }
