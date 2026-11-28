@@ -13,6 +13,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  sondeo:
+    name: Sondeo de versiones (temporal)
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mv(){ curl -s "https://repo1.maven.org/maven2/$1/maven-metadata.xml" | grep -oE "<version>[^<]+" | sed 's/<version>//' | grep -viE "alpha|beta|rc|-m[0-9]|snapshot|dev|eap" | sort -V | tail -12 | tr '\n' ' '; }
+          for a in org/springframework/boot/spring-boot-starter-parent io/jsonwebtoken/jjwt-api com/google/zxing/core org/jacoco/jacoco-maven-plugin org/flywaydb/flyway-core com/mysql/mysql-connector-j org/jetbrains/kotlin/kotlin-stdlib io/ktor/ktor-client-core org/jetbrains/compose/compose-gradle-plugin app/cash/sqldelight/gradle-plugin io/insert-koin/koin-core org/jetbrains/kotlinx/kotlinx-coroutines-core org/jetbrains/kotlinx/kotlinx-serialization-json org/jetbrains/kotlinx/kotlinx-datetime org/jetbrains/kotlinx/kover-gradle-plugin; do echo "MVN $a: $(mv $a)"; done
+          g(){ curl -s "https://dl.google.com/dl/android/maven2/$1/maven-metadata.xml" | grep -oE "<version>[^<]+" | sed 's/<version>//' | grep -viE "alpha|beta|rc" | sort -V | tail -8 | tr '\n' ' '; }
+          echo "AGP: $(g com/android/tools/build/gradle)"
+          echo "GRADLE: $(curl -s https://services.gradle.org/versions/current | jq -r .version)"
+          for i in library/alpine library/nginx library/caddy library/mysql library/node library/eclipse-temurin library/maven; do echo "HUB $i: $(curl -s "https://hub.docker.com/v2/repositories/$i/tags?page_size=100&ordering=last_updated" | jq -r '.results[].name' | grep -E '^[0-9]' | grep -vE 'windows|nanoserver' | sort -V | tail -25 | tr '\n' ' ')"; done
+
   backend:
     name: Backend (Spring Boot) · pruebas JUnit
     runs-on: ubuntu-latest
