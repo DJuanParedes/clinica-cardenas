@@ -7,10 +7,9 @@ import { ModalComponent } from './modal.component';
  * (lectura completa antes de consentir, Ley N.° 29733). Emite la versión aceptada.
  */
 @Component({
-  selector: 'app-legal-modal',
-  standalone: true,
-  imports: [ModalComponent],
-  template: `
+    selector: 'app-legal-modal',
+    imports: [ModalComponent],
+    template: `
     <app-modal [open]="open" [title]="doc?.title || 'Política de privacidad'" [subtitle]="doc ? (who ? 'Acepta: ' + who : '') : ''" [width]="760" (close)="closed.emit()">
       @if (doc) {
         <div #box class="legal" (scroll)="onScroll($event)" tabindex="0" aria-label="Texto completo del documento">
@@ -25,12 +24,12 @@ import { ModalComponent } from './modal.component';
       </ng-container>
     </app-modal>
   `,
-  styles: [`
+    styles: [`
     .legal { max-height: 52vh; overflow-y: auto; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2, #f6f8fa); line-height: 1.55; font-size: 14px; }
     .legal p { margin: 0 0 12px; }
     .end { text-align: center; color: var(--muted, #6b7a80); font-size: 12px; }
     .hint { margin-top: 8px; }
-  `],
+  `]
 })
 export class LegalModalComponent implements OnChanges {
   private api = inject(Api);

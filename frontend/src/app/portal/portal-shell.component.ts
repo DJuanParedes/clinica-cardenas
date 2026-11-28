@@ -6,10 +6,9 @@ import { LogoComponent } from '../shared/logo.component';
 
 /** HU-22: marco de la aplicación móvil del paciente (instalable desde el navegador del celular). */
 @Component({
-  selector: 'app-portal-shell',
-  standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, LogoComponent],
-  template: `
+    selector: 'app-portal-shell',
+    imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, LogoComponent],
+    template: `
     <div class="app">
       <header>
         <app-logo [size]="34" />
@@ -29,7 +28,7 @@ import { LogoComponent } from '../shared/logo.component';
       </nav>
     </div>
   `,
-  styles: [`
+    styles: [`
     :host { display: block; min-height: 100vh; background: #e9f3f8; }
     .app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--porcelain); display: flex; flex-direction: column; box-shadow: 0 0 40px rgba(14, 42, 59, .08); }
     header { display: flex; align-items: center; gap: 12px; padding: 16px 18px 14px; background: #fff; border-bottom: 3px solid var(--brand); position: sticky; top: 0; z-index: 5; }
@@ -41,7 +40,7 @@ import { LogoComponent } from '../shared/logo.component';
     nav a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 12px; color: var(--muted); font-size: 10px; font-weight: 700; white-space: nowrap; min-width: 0; }
     nav a:hover { text-decoration: none; background: var(--surface-2); }
     nav a.on { color: var(--teal-strong); background: var(--brand-soft); }
-  `],
+  `]
 })
 export class PortalShellComponent {
   portal = inject(PortalAuth);

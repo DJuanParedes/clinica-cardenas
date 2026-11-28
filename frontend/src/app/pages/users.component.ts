@@ -24,10 +24,9 @@ const PERMISSIONS: { role: string; can: string }[] = [
 
 /** HU-27 crear, editar y desactivar cuentas · HU-25 control de bloqueos. */
 @Component({
-  selector: 'app-users',
-  standalone: true,
-  imports: [OnlyDirective, DeleteButtonComponent, FormsModule, IconComponent, ModalComponent, RouterLink],
-  template: `
+    selector: 'app-users',
+    imports: [OnlyDirective, DeleteButtonComponent, FormsModule, IconComponent, ModalComponent, RouterLink],
+    template: `
     <div class="page">
       <div class="page-head">
         <div>
@@ -252,7 +251,7 @@ const PERMISSIONS: { role: string; can: string }[] = [
       </ng-container>
     </app-modal>
   `,
-  styles: [`
+    styles: [`
     .role-preview { margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: #f8fbfc; }
     .role-preview summary { cursor: pointer; font-weight: 700; font-size: 13px; }
     .role-preview dl { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 10px; margin: 8px 0 0; font-size: 12.5px; }
@@ -280,7 +279,7 @@ const PERMISSIONS: { role: string; can: string }[] = [
     .blk { display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); }
     .t { width: 104px; height: 30px; font-size: 13px; }
     @media (max-width: 1360px) { .layout { grid-template-columns: minmax(0, 1fr); } }
-  `],
+  `]
 })
 export class UsersComponent implements OnInit {
   private api = inject(Api);

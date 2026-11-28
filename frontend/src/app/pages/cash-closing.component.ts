@@ -13,10 +13,9 @@ import { OnlyDirective } from '../shared/only.directive';
  * (con ayuda de billetes y monedas) y anota lo que muestran Yape, Plin, el POS y el banco. Con diferencia, se explica.
  */
 @Component({
-  selector: 'app-cash-closing',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, RouterLink, IconComponent],
-  template: `
+    selector: 'app-cash-closing',
+    imports: [OnlyDirective, FormsModule, RouterLink, IconComponent],
+    template: `
     <div class="page">
       <a class="back" routerLink="/caja"><app-icon name="chevronLeft" [size]="16" /> Caja del día</a>
       <div class="page-head">
@@ -151,7 +150,7 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </div>
   `,
-  styles: [`
+    styles: [`
     .layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
     .layout .span { grid-column: 1 / -1; }
     @media (max-width: 980px) { .layout { grid-template-columns: minmax(0, 1fr); } }
@@ -178,7 +177,7 @@ import { OnlyDirective } from '../shared/only.directive';
     .reopen label { display: grid; gap: 4px; font-size: 13px; }
     .link { background: none; border: 0; color: var(--teal-strong); font: inherit; font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; }
     @media (max-width: 520px) { .om { grid-template-columns: minmax(0, 1fr) 110px; } .om > span:last-child { grid-column: 2; } }
-  `],
+  `]
 })
 export class CashClosingComponent implements OnInit {
   private api = inject(Api);

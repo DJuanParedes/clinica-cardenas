@@ -9,10 +9,9 @@ import { IconComponent } from '../../shared/icon.component';
 
 /** HU-05: diagnóstico gráfico por pieza y cara. */
 @Component({
-  selector: 'app-odontogram-tab',
-  standalone: true,
-  imports: [OdontogramComponent, IconComponent],
-  template: `
+    selector: 'app-odontogram-tab',
+    imports: [OdontogramComponent, IconComponent],
+    template: `
     <section class="panel">
       <div class="panel-head">
         <div>
@@ -42,7 +41,7 @@ import { IconComponent } from '../../shared/icon.component';
         }
       </div>
     </section>
-  `,
+  `
 })
 export class OdontogramTabComponent implements OnInit {
   private api = inject(Api);

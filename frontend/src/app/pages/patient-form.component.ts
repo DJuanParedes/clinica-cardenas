@@ -18,10 +18,9 @@ interface Form {
 
 /** HU-01 registro y HU-03 actualización de datos del paciente. */
 @Component({
-  selector: 'app-patient-form',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, LegalModalComponent],
-  template: `
+    selector: 'app-patient-form',
+    imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, LegalModalComponent],
+    template: `
     <div class="page narrow">
       <a class="back" [routerLink]="id ? ['/pacientes', id] : '/pacientes'"><app-icon name="chevronLeft" [size]="16" /> {{ id ? 'Volver a la ficha' : 'Pacientes' }}</a>
       <div class="page-head">
@@ -257,7 +256,7 @@ interface Form {
       </form>
     </div>
   `,
-  styles: [`
+    styles: [`
     .consent { display: flex; align-items: center; gap: 12px; line-height: 1.45; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
     .consent.ok { background: var(--green-soft); border-color: var(--green); }
     .consent.invalid { border-color: var(--red, #c0392b); }
@@ -271,7 +270,7 @@ interface Form {
     form { display: flex; flex-direction: column; gap: 16px; }
     .dup { margin-bottom: 16px; align-items: center; }
     .formbar { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; padding: 14px 0; background: linear-gradient(transparent, var(--porcelain) 30%); }
-  `],
+  `]
 })
 export class PatientFormComponent implements OnInit {
   private api = inject(Api);

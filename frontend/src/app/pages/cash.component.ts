@@ -14,10 +14,9 @@ import { ModalComponent } from '../shared/modal.component';
 import { OnlyDirective } from '../shared/only.directive';
 /** Caja del día: cobros (HU-13) y egresos (HU-15) del turno. */
 @Component({
-  selector: 'app-cash',
-  standalone: true,
-  imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, IconComponent, ModalComponent, PagerComponent, TableSearchComponent],
-  template: `
+    selector: 'app-cash',
+    imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, IconComponent, ModalComponent, PagerComponent, TableSearchComponent],
+    template: `
     <div class="page">
       <div class="page-head">
         <div>
@@ -176,7 +175,7 @@ import { OnlyDirective } from '../shared/only.directive';
       </ng-container>
     </app-modal>
   `,
-  styles: [`
+    styles: [`
     .hist { gap: 6px; margin-top: 6px; } .hist .input { width: 170px; }
     .figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 18px; }
     .fig { display: flex; flex-direction: column; padding: 18px 22px; border-right: 1px solid var(--line); }
@@ -192,7 +191,7 @@ import { OnlyDirective } from '../shared/only.directive';
     .methods li:last-child { border-bottom: 0; }
     @media (max-width: 1100px) { .board { grid-template-columns: 1fr; } }
     @media (max-width: 720px) { .figures { grid-template-columns: 1fr 1fr; } .fig:nth-child(2) { border-right: 0; } .fig:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
-  `],
+  `]
 })
 export class CashComponent implements OnInit {
   filterRows = filterRows;

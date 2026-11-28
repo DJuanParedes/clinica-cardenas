@@ -10,10 +10,9 @@ import { AnamQuestion, AnamTemplate } from './clinical/anamnesis-tab.component';
 import { OnlyDirective } from '../shared/only.directive';
 /** v2.5: la clínica arma sus propias plantillas de anamnesis (preguntas, secciones, opciones y alertas). */
 @Component({
-  selector: 'app-anamnesis-templates',
-  standalone: true,
-  imports: [OnlyDirective, DeleteButtonComponent, FormsModule, IconComponent],
-  template: `
+    selector: 'app-anamnesis-templates',
+    imports: [OnlyDirective, DeleteButtonComponent, FormsModule, IconComponent],
+    template: `
     <div class="page">
       <div class="page-head">
         <div><h1>Plantillas de anamnesis</h1><p class="sub">Preguntas que el odontólogo llena en la historia clínica. Las marcadas como alerta, si se responden "Sí", aparecen en rojo en la ficha del paciente.</p></div>
@@ -78,7 +77,7 @@ import { OnlyDirective } from '../shared/only.directive';
       </div>
     </div>
   `,
-  styles: [`
+    styles: [`
     .layout { grid-template-columns: minmax(220px, 1fr) minmax(0, 2.4fr); align-items: start; }
     @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
     .list { display: grid; gap: 6px; }
@@ -91,7 +90,7 @@ import { OnlyDirective } from '../shared/only.directive';
     .mv { display: flex; }
     .check { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
     .end { justify-content: flex-end; gap: 8px; margin-top: 12px; align-items: center; }
-  `],
+  `]
 })
 export class AnamnesisTemplatesComponent implements OnInit {
   private api = inject(Api);

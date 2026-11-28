@@ -16,10 +16,9 @@ interface DraftItem { procedureId: number | null; tooth: number | null; price: n
 
 /** HU-06: plan de tratamiento y evolución por sesión. */
 @Component({
-  selector: 'app-plan-tab',
-  standalone: true,
-  imports: [OnlyDirective, DeleteButtonComponent, VoidButtonComponent, FormsModule, IconComponent, ModalComponent, InstallmentsComponent],
-  template: `
+    selector: 'app-plan-tab',
+    imports: [OnlyDirective, DeleteButtonComponent, VoidButtonComponent, FormsModule, IconComponent, ModalComponent, InstallmentsComponent],
+    template: `
     <div class="spread head">
       <p class="muted small">{{ plans.length }} {{ plans.length === 1 ? 'plan' : 'planes' }} · los procedimientos realizados quedan disponibles para facturar en caja.</p>
       @if (canEdit) { <button class="btn primary" type="button" (click)="openNew()"><app-icon name="plus" [size]="16" /> Nuevo plan</button> }
@@ -213,7 +212,7 @@ interface DraftItem { procedureId: number | null; tooth: number | null; price: n
       </ng-container>
     </app-modal>
   `,
-  styles: [`
+    styles: [`
     .use .input { min-width: 0; }
     .use .qty { width: 84px; display: inline-block; }
     .use .gum { color: var(--gum); font-weight: 700; }
@@ -241,7 +240,7 @@ interface DraftItem { procedureId: number | null; tooth: number | null; price: n
     .ihead, .irow { display: grid; grid-template-columns: minmax(0, 1fr) 80px 110px 36px; gap: 8px; align-items: center; }
     .ihead { font-size: 12px; font-weight: 600; color: var(--muted); }
     @media (max-width: 1000px) { .cols { grid-template-columns: 1fr; } .cols > .table { border-right: 0; border-bottom: 1px solid var(--line); } }
-  `],
+  `]
 })
 export class PlanTabComponent implements OnInit {
   private api = inject(Api);

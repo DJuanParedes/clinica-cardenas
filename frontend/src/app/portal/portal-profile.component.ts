@@ -9,10 +9,9 @@ import { IconComponent } from '../shared/icon.component';
 import { OnlyDirective } from '../shared/only.directive';
 /** HU-22 / HU-23: datos del paciente y canal preferido para recordatorios. */
 @Component({
-  selector: 'app-portal-profile',
-  standalone: true,
-  imports: [OnlyDirective, IconComponent, FormsModule],
-  template: `
+    selector: 'app-portal-profile',
+    imports: [OnlyDirective, IconComponent, FormsModule],
+    template: `
     @if (p(); as me) {
       <section class="card">
         <div class="strong big">{{ me.fullName }}</div>
@@ -57,7 +56,7 @@ import { OnlyDirective } from '../shared/only.directive';
       <p class="muted small foot">Para instalar la app, abre el menú del navegador y elige "Agregar a la pantalla de inicio".</p>
     }
   `,
-  styles: [`
+    styles: [`
     .edit { align-self: flex-start; margin-top: 6px; } .err { color: var(--gum); font-size: 12.5px; } .field { display: grid; gap: 4px; }
     .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
     .big { font-size: 18px; font-family: var(--font-display); }
@@ -71,7 +70,7 @@ import { OnlyDirective } from '../shared/only.directive';
     .acts { margin-top: 8px; }
     .out { margin-top: 20px; height: 46px; color: var(--gum); }
     .foot { text-align: center; margin-top: 12px; }
-  `],
+  `]
 })
 export class PortalProfileComponent {
   private api = inject(Api);

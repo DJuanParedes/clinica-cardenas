@@ -4,10 +4,9 @@ import { ToastService } from './core/toast.service';
 import { DeleteDialogComponent } from './shared/delete-dialog.component';
 
 @Component({
-  selector: 'app-root',
-  standalone: true,
-  imports: [RouterOutlet, DeleteDialogComponent],
-  template: `
+    selector: 'app-root',
+    imports: [RouterOutlet, DeleteDialogComponent],
+    template: `
     <router-outlet />
     <app-delete-dialog />
     <div class="toasts" aria-live="polite">
@@ -20,7 +19,7 @@ import { DeleteDialogComponent } from './shared/delete-dialog.component';
       }
     </div>
   `,
-  styles: [`
+    styles: [`
     .toasts { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 1000; max-width: min(420px, calc(100vw - 40px)); }
     .toast { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 10px;
       background: var(--night); color: #eef5f5; box-shadow: var(--shadow-pop); font-size: 14px; animation: rise .18s ease-out; }
@@ -30,7 +29,7 @@ import { DeleteDialogComponent } from './shared/delete-dialog.component';
     .toast .msg { flex: 1; }
     .toast .x { background: none; border: 0; color: #9fb7bb; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 2px; }
     @keyframes rise { from { transform: translateY(8px); opacity: 0; } }
-  `],
+  `]
 })
 export class AppComponent implements OnInit, OnDestroy {
   toast = inject(ToastService);

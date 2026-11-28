@@ -25,10 +25,9 @@ const VAR_HELP: Record<string, string> = {
 
 /** v2.6: comunicación con el paciente: automatizaciones, plantillas, historial de envíos y enlaces públicos. */
 @Component({
-  selector: 'app-communication',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, IconComponent],
-  template: `
+    selector: 'app-communication',
+    imports: [OnlyDirective, FormsModule, IconComponent],
+    template: `
     <div class="page">
       <div class="page-head">
         <div><h1>Comunicación con pacientes</h1><p class="sub">Qué mensajes se envían, cuándo y con qué texto. Los cambios se aplican también a las citas ya programadas.</p></div>
@@ -196,7 +195,7 @@ const VAR_HELP: Record<string, string> = {
       }
     </div>
   `,
-  styles: [`
+    styles: [`
     .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--surface); margin-bottom: 16px; }
     .seg button { border: 0; background: none; padding: 7px 16px; border-radius: 999px; font: inherit; cursor: pointer; }
     .seg button.on { background: var(--teal-soft); color: var(--teal-strong); font-weight: 700; }
@@ -232,7 +231,7 @@ const VAR_HELP: Record<string, string> = {
     .url code { background: var(--surface-2, #f3f6f7); padding: 6px 10px; border-radius: 8px; font-size: 13px; word-break: break-all; }
     .qr { width: 160px; height: 160px; margin: 6px 0; }
     :host ::ng-deep .qr svg { width: 100%; height: 100%; }
-  `],
+  `]
 })
 export class CommunicationComponent implements OnInit {
   private api = inject(Api);

@@ -9,10 +9,9 @@ import { TaskFormComponent } from './task-form.component';
 import { OnlyDirective } from './only.directive';
 /** v2.7: tareas de un paciente o de un lead, para su ficha. */
 @Component({
-  selector: 'app-task-list',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, ModalComponent, TaskFormComponent],
-  template: `
+    selector: 'app-task-list',
+    imports: [OnlyDirective, FormsModule, ModalComponent, TaskFormComponent],
+    template: `
     <section class="panel">
       <div class="panel-head"><h3>Tareas{{ pending.length ? ' · ' + pending.length + ' pendiente' + (pending.length > 1 ? 's' : '') : '' }}</h3>
         <button class="btn sm" type="button" (click)="edit = null; formOpen = true">+ Tarea</button></div>
@@ -51,7 +50,7 @@ import { OnlyDirective } from './only.directive';
       </div>
     </app-modal>
   `,
-  styles: [`
+    styles: [`
     .list { display: grid; }
     .t { display: flex; gap: 10px; align-items: flex-start; padding: 10px 18px; border-bottom: 1px solid var(--line); }
     .t:last-child { border-bottom: 0; }
@@ -64,7 +63,7 @@ import { OnlyDirective } from './only.directive';
     .notes { color: var(--ink-2); margin-top: 2px; }
     .link { background: none; border: 0; color: var(--teal-strong); font: inherit; font-size: 12.5px; cursor: pointer; padding: 0; }
     .pad { padding: 10px 18px; }
-  `],
+  `]
 })
 export class TaskListComponent implements OnChanges {
   @Input() patientId: number | null = null;

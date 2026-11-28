@@ -11,10 +11,9 @@ import { IconComponent } from '../shared/icon.component';
 import { OnlyDirective } from '../shared/only.directive';
 /** HU-02: búsqueda por documento (exacta / prefijo) o por nombre (parcial). */
 @Component({
-  selector: 'app-patients',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, RouterLink, IconComponent],
-  template: `
+    selector: 'app-patients',
+    imports: [OnlyDirective, FormsModule, RouterLink, IconComponent],
+    template: `
     <div class="page">
       <div class="page-head">
         <div>
@@ -124,7 +123,7 @@ import { OnlyDirective } from '../shared/only.directive';
       </section>
     </div>
   `,
-  styles: [`
+    styles: [`
     .mode { margin: 10px 2px 14px; min-height: 20px; }
     .mine { margin-top: 10px; }
     .filters { margin-top: 10px; gap: 8px; }
@@ -134,7 +133,7 @@ import { OnlyDirective } from '../shared/only.directive';
     .task { font-size: var(--step--1); font-weight: 600; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .task.over, .bad { color: var(--gum); }
     .nowrap { white-space: nowrap; }
-  `],
+  `]
 })
 export class PatientsComponent implements OnInit, OnDestroy {
   private api = inject(Api);

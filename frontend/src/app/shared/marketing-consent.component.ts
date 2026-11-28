@@ -9,10 +9,9 @@ import { CLINIC, esc, openPrintWindow, paragraphs, writePrintDoc } from '../core
 
 /** v2.7: consentimiento aparte para recibir promociones (campañas y cumpleaños). */
 @Component({
-  selector: 'app-marketing-consent',
-  standalone: true,
-  imports: [FormsModule, LegalModalComponent],
-  template: `
+    selector: 'app-marketing-consent',
+    imports: [FormsModule, LegalModalComponent],
+    template: `
     <section class="panel">
       <div class="panel-head"><h3>Promociones y novedades</h3>
         <span class="tag plain" [class.green]="state === true" [class.gum]="state === false">{{ state === true ? 'Acepta' : state === false ? 'No acepta' : 'Sin preguntar' }}</span></div>
@@ -36,7 +35,7 @@ import { CLINIC, esc, openPrintWindow, paragraphs, writePrintDoc } from '../core
     </section>
     <app-legal-modal [open]="legal" code="PUBLICIDAD" [who]="patient?.fullName || ''" (accepted)="legal = false; set(true)" (closed)="legal = false" />
   `,
-  styles: [`.row { gap: 8px; align-items: center; } .ok-line { color: var(--green, #1a7f4b); margin-top: 8px; } .disabled { opacity: .6; pointer-events: none; }`],
+    styles: [`.row { gap: 8px; align-items: center; } .ok-line { color: var(--green, #1a7f4b); margin-top: 8px; } .disabled { opacity: .6; pointer-events: none; }`]
 })
 export class MarketingConsentComponent {
   @Input() set patient(p: any) { this._p = p; this.state = p?.marketingConsent ?? null; this.at = p?.marketingConsentAt ?? null; this.loadSigned(); }

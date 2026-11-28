@@ -35,10 +35,9 @@ const INTENT_LABEL: Record<string, string> = {
 
 /** Mensajes de WhatsApp: conversación en los dos sentidos con cualquier paciente, con asistente virtual (RAG + IA). */
 @Component({
-  selector: 'app-messages',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, PatientPickerComponent],
-  template: `
+    selector: 'app-messages',
+    imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, PatientPickerComponent],
+    template: `
     <div class="page">
       <div class="page-head">
         <div>
@@ -211,7 +210,7 @@ const INTENT_LABEL: Record<string, string> = {
       </section>
     </div>
   `,
-  styles: [`
+    styles: [`
     .bot { display: flex; gap: 18px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 14px; }
     .bot-t { font-weight: 800; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
@@ -287,7 +286,7 @@ const INTENT_LABEL: Record<string, string> = {
       .list { max-height: 45vh; border-right: 0; border-bottom: 1px solid var(--line); }
       .conv { min-height: 70vh; }
     }
-  `],
+  `]
 })
 export class MessagesComponent implements OnInit, OnDestroy {
   private api = inject(Api);

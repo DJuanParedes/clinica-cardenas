@@ -13,10 +13,9 @@ import { PatientPickerComponent } from '../shared/patient-picker.component';
 import { OnlyDirective } from '../shared/only.directive';
 /** HU-13: registrar un pago y su medio de pago, eligiendo la obligación que se paga. */
 @Component({
-  selector: 'app-payment-new',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, LogoComponent, PatientPickerComponent],
-  template: `
+    selector: 'app-payment-new',
+    imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, LogoComponent, PatientPickerComponent],
+    template: `
     <div class="page">
       <a class="back no-print" routerLink="/caja"><app-icon name="chevronLeft" [size]="16" /> Caja del día</a>
 
@@ -186,7 +185,7 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </div>
   `,
-  styles: [`
+    styles: [`
     .layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
     .side { position: sticky; top: 18px; }
     tr.sel td { background: var(--brand-soft); }
@@ -214,7 +213,7 @@ import { OnlyDirective } from '../shared/only.directive';
     .kv { grid-template-columns: 130px 1fr; }
     @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } .side { position: static; } }
     @media print { .receipt { border: 0; box-shadow: none; } }
-  `],
+  `]
 })
 export class PaymentNewComponent implements OnInit, OnDestroy {
   private api = inject(Api);

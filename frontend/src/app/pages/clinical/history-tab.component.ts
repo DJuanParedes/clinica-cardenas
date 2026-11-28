@@ -38,10 +38,9 @@ const FIELDS: { key: keyof ClinicalHistory; label: string; hint?: string }[] = [
 
 /** HU-04: historia clínica con antecedentes, alergias y diagnósticos. */
 @Component({
-  selector: 'app-history-tab',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, IconComponent, VoidButtonComponent, ModalComponent],
-  template: `
+    selector: 'app-history-tab',
+    imports: [OnlyDirective, FormsModule, IconComponent, VoidButtonComponent, ModalComponent],
+    template: `
     @if (alerts.length) {
       <div class="notice gum alerts" role="alert">
         <app-icon name="alert" />
@@ -175,7 +174,7 @@ const FIELDS: { key: keyof ClinicalHistory; label: string; hint?: string }[] = [
       </app-modal>
     </div>
   `,
-  styles: [`
+    styles: [`
     .alerts { margin-bottom: 16px; align-items: center; }
     .layout { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
     .kv { grid-template-columns: 170px 1fr; }
@@ -189,7 +188,7 @@ const FIELDS: { key: keyof ClinicalHistory; label: string; hint?: string }[] = [
     .rxrow .span-all { grid-column: 1 / -1; }
     .code { flex: none; height: 22px; padding: 0 7px; border-radius: 5px; background: var(--restore-soft); color: var(--restore); font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; }
     @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
-  `],
+  `]
 })
 export class HistoryTabComponent implements OnInit {
   private api = inject(Api);

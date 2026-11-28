@@ -7,8 +7,8 @@ import { IconComponent } from '../shared/icon.component';
 
 /** Resumen de acciones del paciente; no expone datos de otras historias ni pacientes. */
 @Component({
-  selector: 'app-portal-dashboard', standalone: true, imports: [RouterLink, IconComponent],
-  template: `
+    selector: 'app-portal-dashboard', imports: [RouterLink, IconComponent],
+    template: `
     @if (!loaded) { <div class="skeleton" style="height:260px;border-radius:20px"></div> } @else {
       @if (next) {
         <section class="next"><span>PRÓXIMA CITA</span><strong>{{ longDay(next.startAt) }}</strong><b>{{ hhmm(next.startAt) }}</b>
@@ -27,9 +27,9 @@ import { IconComponent } from '../shared/icon.component';
       </div>
     }
   `,
-  styles: [`
+    styles: [`
     .next{background:linear-gradient(145deg,#0679ac,#00b0e0);color:#fff;border-radius:20px;padding:20px;box-shadow:0 12px 28px -14px #0679ac}.next span{font-size:11px;font-weight:900;letter-spacing:.08em}.next strong,.next b{display:block}.next strong{font-size:20px;margin-top:5px}.next b{font-size:35px;line-height:1.1}.next p{margin:7px 0 14px}.actions{display:flex;gap:8px}.light{background:#fff;color:var(--teal-strong);border-color:#fff}.empty{text-align:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:25px}.empty h2{margin:8px 0 4px}.notice{display:flex;gap:10px;align-items:flex-start;background:#fff4df;border-left:4px solid var(--orange);border-radius:12px;padding:12px;margin-top:12px}.notice p{margin:3px 0 0;font-size:13px}.notice app-icon{color:#a85a00;flex:none}h3{font-size:15px;margin:20px 4px 9px}.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}.quick a{min-height:104px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:9px;color:var(--teal-strong);font-weight:800;font-size:13px}.quick a:hover{text-decoration:none;background:var(--brand-soft)}.quick span{color:var(--ink)}
-  `],
+  `]
 })
 export class PortalDashboardComponent implements OnInit {
   private api = inject(Api); private portal = inject(PortalAuth);

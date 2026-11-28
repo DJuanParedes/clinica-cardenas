@@ -15,10 +15,9 @@ const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 
 
 /** v2.7: segmentos de pacientes, campañas y cumpleaños. */
 @Component({
-  selector: 'app-marketing',
-  standalone: true,
-  imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, ModalComponent, TaskFormComponent],
-  template: `
+    selector: 'app-marketing',
+    imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, ModalComponent, TaskFormComponent],
+    template: `
     <div class="page">
       <header class="page-head">
         <div><h1>Marketing</h1><p class="muted">Arma grupos de pacientes, crea tareas para llamarlos y envía campañas a quienes aceptaron recibir promociones.</p></div>
@@ -260,7 +259,7 @@ const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 
 
     <app-task-form [open]="!!taskFor" [patientId]="taskFor?.id" [subtitle]="taskFor?.fullName" defaultTitle="Saludar por su cumpleaños" (close)="taskFor = null" (saved)="taskFor = null; loadBd()" />
   `,
-  styles: [`
+    styles: [`
     .segs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .seg-card { display: grid; gap: 4px; text-align: left; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font: inherit; cursor: pointer; }
     .seg-card.on { border-color: var(--teal); background: var(--teal-soft); }
@@ -290,7 +289,7 @@ const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
     .stats div { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; }
     .stats b { font-size: 22px; } .stats span { font-size: 12.5px; color: var(--muted); }
-  `],
+  `]
 })
 export class MarketingComponent implements OnInit {
   private api = inject(Api);

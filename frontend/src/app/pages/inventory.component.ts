@@ -16,10 +16,9 @@ const MOVE_LABEL: Record<string, string> = { ENTRADA: 'Entrada', SALIDA: 'Salida
 
 /** Inventario de materiales: stock, mínimos, entradas/salidas y consumo automático por procedimiento. */
 @Component({
-  selector: 'app-inventory',
-  standalone: true,
-  imports: [OnlyDirective, DeleteButtonComponent, FormsModule, IconComponent, ModalComponent, PagerComponent, ProductThumbComponent, InventoryCostsComponent],
-  template: `
+    selector: 'app-inventory',
+    imports: [OnlyDirective, DeleteButtonComponent, FormsModule, IconComponent, ModalComponent, PagerComponent, ProductThumbComponent, InventoryCostsComponent],
+    template: `
     <div class="page">
       <header class="page-head spread">
         <div>
@@ -416,7 +415,7 @@ const MOVE_LABEL: Record<string, string> = { ENTRADA: 'Entrada', SALIDA: 'Salida
       </ng-container>
     </app-modal>
   `,
-  styles: [`
+    styles: [`
     .prod { display: flex; align-items: center; gap: 12px; }
     .ph { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 10px; }
     .photo { display: flex; gap: 16px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 14px; }
@@ -452,7 +451,7 @@ const MOVE_LABEL: Record<string, string> = { ENTRADA: 'Entrada', SALIDA: 'Salida
     .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; align-self: flex-start; }
     .seg button { border: 0; background: var(--surface); padding: 7px 14px; font: inherit; font-size: 13.5px; cursor: pointer; }
     .seg button.on { background: var(--brand); color: #fff; font-weight: 700; }
-  `],
+  `]
 })
 export class InventoryComponent implements OnInit {
   pageOf = pageOf;

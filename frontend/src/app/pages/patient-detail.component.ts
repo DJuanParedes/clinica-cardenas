@@ -30,10 +30,9 @@ import { CLINIC, esc, openPrintWindow, paragraphs, writePrintDoc } from '../core
 type Tab = 'resumen' | 'historia' | 'odontograma' | 'periodontograma' | 'plan' | 'laboratorio' | 'ortodoncia' | 'archivos' | 'cuenta';
 
 @Component({
-  selector: 'app-patient-detail',
-  standalone: true,
-  imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, IconComponent, HistoryTabComponent, OdontogramTabComponent, PlanTabComponent, AccountTabComponent, FilesTabComponent, PatientProfilePanelsComponent, AnamnesisTabComponent, VitalsTabComponent, PeriodontogramTabComponent, LabOrdersComponent, TaskListComponent, MarketingConsentComponent, PatientFlagsComponent, OrthoTabComponent, InformedConsentsComponent],
-  template: `
+    selector: 'app-patient-detail',
+    imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, IconComponent, HistoryTabComponent, OdontogramTabComponent, PlanTabComponent, AccountTabComponent, FilesTabComponent, PatientProfilePanelsComponent, AnamnesisTabComponent, VitalsTabComponent, PeriodontogramTabComponent, LabOrdersComponent, TaskListComponent, MarketingConsentComponent, PatientFlagsComponent, OrthoTabComponent, InformedConsentsComponent],
+    template: `
     <div class="page">
       <a class="back" routerLink="/pacientes"><app-icon name="chevronLeft" [size]="16" /> Pacientes</a>
 
@@ -273,7 +272,7 @@ type Tab = 'resumen' | 'historia' | 'odontograma' | 'periodontograma' | 'plan' |
       }
     </div>
   `,
-  styles: [`
+    styles: [`
     .reqform { display: grid; grid-template-columns: 2fr 1.3fr 2fr 1fr auto; gap: 6px; margin-bottom: 6px; }
     .reqrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--line); } .reqrow:last-child { border-bottom: 0; }
     @media (max-width: 900px) { .reqform { grid-template-columns: 1fr; } }
@@ -306,7 +305,7 @@ type Tab = 'resumen' | 'historia' | 'odontograma' | 'periodontograma' | 'plan' |
     .chan { width: 190px; height: 32px; font-size: 13px; }
     .span-all { grid-column: 1 / -1; }
     @media (max-width: 1000px) { .summary { grid-template-columns: 1fr; } .hero { grid-template-columns: auto minmax(0, 1fr); } .next { grid-column: 1 / -1; border-left: 0; padding: 0; } .hero .actions { justify-content: flex-start; } }
-  `],
+  `]
 })
 export class PatientDetailComponent implements OnChanges {
   private api = inject(Api);

@@ -9,10 +9,9 @@ import { OnlyDirective } from '../../shared/only.directive';
 import { DeleteButtonComponent } from '../../shared/delete-button.component';
 /** v2.8: ortodoncia del paciente: caso, controles y álbumes de fotos por etapa (las fotos son archivos de su ficha). */
 @Component({
-  selector: 'app-ortho-tab',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, ModalComponent, DeleteButtonComponent],
-  template: `
+    selector: 'app-ortho-tab',
+    imports: [OnlyDirective, FormsModule, ModalComponent, DeleteButtonComponent],
+    template: `
     @if (!opts || !cases) { <div class="skeleton" style="height: 200px"></div> }
     @else if (!c) {
       <section class="panel empty">
@@ -167,7 +166,7 @@ import { DeleteButtonComponent } from '../../shared/delete-button.component';
       }
     </app-modal>
   `,
-  styles: [`
+    styles: [`
     .cases { margin-bottom: 10px; }
     .head { margin-bottom: 14px; }
     .hl { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; padding: 14px 18px; }
@@ -205,7 +204,7 @@ import { DeleteButtonComponent } from '../../shared/delete-button.component';
     .mv { margin-top: 10px; gap: 8px; }
     .danger { color: var(--gum); } .pad { padding: 10px 4px; } .nowrap { white-space: nowrap; }
     .err { color: var(--gum); font-size: 12.5px; }
-  `],
+  `]
 })
 export class OrthoTabComponent implements OnChanges, OnDestroy {
   @Input() patientId!: number;

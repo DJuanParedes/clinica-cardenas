@@ -10,10 +10,9 @@ import { PUBLIC_STYLES } from './public-styles';
 import { OnlyDirective } from '../shared/only.directive';
 /** v2.6: prerregistro: el paciente nuevo llena su ficha y antecedentes antes de su primera cita. */
 @Component({
-  selector: 'app-public-register',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, RouterLink, LogoComponent, LegalModalComponent],
-  template: `
+    selector: 'app-public-register',
+    imports: [OnlyDirective, FormsModule, RouterLink, LogoComponent, LegalModalComponent],
+    template: `
     <header class="top"><app-logo [size]="44" /><div><div class="name">{{ f?.clinic?.name || 'Clínica Dental' }}</div><div class="addr">{{ f?.clinic?.address }}</div></div></header>
     <main>
       @if (!f) { <div class="card"><div class="skeleton" style="height: 200px"></div></div> }
@@ -76,7 +75,7 @@ import { OnlyDirective } from '../shared/only.directive';
     </main>
     <app-legal-modal [open]="legalOpen" code="PRIVACIDAD" [who]="minor ? (p.guardianName || 'apoderado') : (p.firstName + ' ' + p.lastName).trim()" (accepted)="p.dataConsent = true; legalOpen = false" (closed)="legalOpen = false" />
   `,
-  styles: [PUBLIC_STYLES + `.opt.yn { cursor: default; } .grow { flex: 1; } h3 { margin: 4px 0 0; font-size: 16px; }`],
+    styles: [PUBLIC_STYLES + `.opt.yn { cursor: default; } .grow { flex: 1; } h3 { margin: 4px 0 0; font-size: 16px; }`]
 })
 export class PublicRegisterComponent implements OnInit {
   private api = inject(Api);

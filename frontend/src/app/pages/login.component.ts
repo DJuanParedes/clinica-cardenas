@@ -11,10 +11,9 @@ import { LogoComponent } from '../shared/logo.component';
 
 import { OnlyDirective } from '../shared/only.directive';
 @Component({
-  selector: 'app-login',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, LogoComponent],
-  template: `
+    selector: 'app-login',
+    imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, LogoComponent],
+    template: `
     <div class="wrap">
       <section class="art" aria-label="Clínica Dental Cárdenas">
         <!-- ondas de la marca: celeste y naranja -->
@@ -105,7 +104,7 @@ import { OnlyDirective } from '../shared/only.directive';
       </section>
     </div>
   `,
-  styles: [`
+    styles: [`
     .lrb { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-size: 13.5px; font-weight: 700; }
     .getapp { display: flex; gap: 14px; align-items: center; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; }
     .getapp .qr { width: 104px; height: 104px; flex: none; background: #fff; }
@@ -145,7 +144,7 @@ import { OnlyDirective } from '../shared/only.directive';
       .art { display: none; }
       .mobile-brand { display: flex; }
     }
-  `],
+  `]
 })
 export class LoginComponent {
   private auth = inject(AuthService);

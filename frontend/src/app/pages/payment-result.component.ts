@@ -3,10 +3,9 @@ import { LogoComponent } from '../shared/logo.component';
 
 /** Página a la que vuelve Mercado Pago después del pago (pública: el paciente puede no tener sesión aquí). */
 @Component({
-  selector: 'app-payment-result',
-  standalone: true,
-  imports: [LogoComponent],
-  template: `
+    selector: 'app-payment-result',
+    imports: [LogoComponent],
+    template: `
     <main class="wrap">
       <section class="card">
         <app-logo [size]="56" />
@@ -25,12 +24,12 @@ import { LogoComponent } from '../shared/logo.component';
       </section>
     </main>
   `,
-  styles: [`
+    styles: [`
     .wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--bg, #f4f8fb); }
     .card { max-width: 440px; width: 100%; background: #fff; border-radius: 22px; padding: 30px 26px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.06); display: flex; flex-direction: column; align-items: center; gap: 10px; }
     h1 { font-size: 22px; margin: 8px 0 0; }
     p { margin: 0; line-height: 1.5; }
-  `],
+  `]
 })
 export class PaymentResultComponent {
   @Input() status?: string;

@@ -12,10 +12,9 @@ import { SeriesAdminComponent } from '../shared/series-admin.component';
 import { AuthService } from '../core/auth.service';
 /** HU-12: consultar comprobantes por número, cliente, estado y fecha. */
 @Component({
-  selector: 'app-invoices',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, ModalComponent, SeriesAdminComponent],
-  template: `
+    selector: 'app-invoices',
+    imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, ModalComponent, SeriesAdminComponent],
+    template: `
     <div class="page">
       <div class="page-head">
         <div>
@@ -87,11 +86,11 @@ import { AuthService } from '../core/auth.service';
       @if (seriesOpen) { <app-series-admin /> }
     </app-modal>
 `,
-  styles: [`
+    styles: [`
     .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; padding: 14px 16px; margin-bottom: 16px; }
     .filters .grow { min-width: 220px; }
     .filters select, .filters input[type=date] { min-width: 140px; }
-  `],
+  `]
 })
 export class InvoicesComponent implements OnInit, OnChanges {
   private api = inject(Api);

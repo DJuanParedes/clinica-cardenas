@@ -9,10 +9,9 @@ import { PatientPickerComponent } from './patient-picker.component';
 import { OnlyDirective } from './only.directive';
 /** v2.7: crear o editar una tarea (llamar, cobrar, recordar…) con responsable y fecha. */
 @Component({
-  selector: 'app-task-form',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, ModalComponent, PatientPickerComponent],
-  template: `
+    selector: 'app-task-form',
+    imports: [OnlyDirective, FormsModule, ModalComponent, PatientPickerComponent],
+    template: `
     <app-modal [open]="open" [title]="task ? 'Editar tarea' : 'Nueva tarea'" [subtitle]="subtitle" [width]="560" (close)="close.emit()">
       <form class="grid" (ngSubmit)="save()" id="taskForm">
         @if (askPatient) {
@@ -48,12 +47,12 @@ import { OnlyDirective } from './only.directive';
       </div>
     </app-modal>
   `,
-  styles: [`
+    styles: [`
     .kinds { display: flex; flex-wrap: wrap; gap: 6px; }
     .kinds button { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: var(--step--1); cursor: pointer; }
     .kinds button.on { background: var(--teal-soft); border-color: var(--teal); color: var(--teal-strong); font-weight: 700; }
     .err { color: var(--gum); font-size: 12.5px; }
-  `],
+  `]
 })
 export class TaskFormComponent implements OnChanges {
   @Input() open = false;

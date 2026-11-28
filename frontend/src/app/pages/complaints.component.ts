@@ -8,10 +8,9 @@ import { ToastService } from '../core/toast.service';
 import { OnlyDirective } from '../shared/only.directive';
 /** v2.9: Libro de Reclamaciones: hojas recibidas, plazo en días hábiles, respuesta y reporte anual. */
 @Component({
-  selector: 'app-complaints',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, RouterLink],
-  template: `
+    selector: 'app-complaints',
+    imports: [OnlyDirective, FormsModule, RouterLink],
+    template: `
     <div class="page">
       <header class="page-head">
         <div><h1>Libro de Reclamaciones</h1>
@@ -98,7 +97,7 @@ import { OnlyDirective } from '../shared/only.directive';
       </div>
     </div>
   `,
-  styles: [`
+    styles: [`
     .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .cfg { display: grid; grid-template-columns: 160px 1fr auto; gap: 12px; align-items: end; margin-bottom: 14px; }
     .cfg label { display: grid; gap: 4px; font-size: 13px; }
@@ -128,7 +127,7 @@ import { OnlyDirective } from '../shared/only.directive';
     .gum { color: var(--gum); font-weight: 700; } .amber { color: #b26a00; font-weight: 700; }
     .err { color: var(--gum); font-size: 13px; }
     .small { font-size: 12.5px; }
-  `],
+  `]
 })
 export class ComplaintsComponent implements OnInit {
   private api = inject(Api);

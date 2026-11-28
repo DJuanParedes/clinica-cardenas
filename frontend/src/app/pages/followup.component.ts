@@ -19,10 +19,9 @@ const RECALL: Record<string, string> = { LIMPIEZA: 'Limpieza (6 meses)', ORTODON
 
 /** Seguimiento: pedidos de reprogramación por WhatsApp, lista de espera, controles por vencer y satisfacción. */
 @Component({
-  selector: 'app-followup',
-  standalone: true,
-  imports: [DeleteButtonComponent, OnlyDirective, FormsModule, RouterLink, IconComponent, ModalComponent, PatientPickerComponent, PagerComponent, TableSearchComponent],
-  template: `
+    selector: 'app-followup',
+    imports: [DeleteButtonComponent, OnlyDirective, FormsModule, RouterLink, IconComponent, ModalComponent, PatientPickerComponent, PagerComponent, TableSearchComponent],
+    template: `
     <div class="page">
       <header class="page-head">
         <h1>Seguimiento de pacientes</h1>
@@ -160,7 +159,7 @@ const RECALL: Record<string, string> = { LIMPIEZA: 'Limpieza (6 meses)', ORTODON
       </ng-container>
     </app-modal>
   `,
-  styles: [`
+    styles: [`
     .page { display: flex; flex-direction: column; gap: 16px; }
     .count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: var(--orange); color: #fff; font-size: 11.5px; font-weight: 800; }
     .pad { padding: 0 18px 8px; margin: 0; }
@@ -177,7 +176,7 @@ const RECALL: Record<string, string> = { LIMPIEZA: 'Limpieza (6 meses)', ORTODON
     .comments { list-style: none; margin: 0; padding: 4px 18px 16px; display: flex; flex-direction: column; gap: 12px; }
     .comments li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; }
     @media (max-width: 1000px) { .sat { grid-template-columns: 1fr; } }
-  `],
+  `]
 })
 export class FollowupComponent implements OnInit {
   filterRows = filterRows;

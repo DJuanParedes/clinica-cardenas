@@ -8,10 +8,9 @@ import { DeleteButtonComponent } from './delete-button.component';
 
 /** v2.16: administración de series de comprobantes (B001, F001…). Solo administrador. */
 @Component({
-  selector: 'app-series-admin',
-  standalone: true,
-  imports: [FormsModule, OnlyDirective, DeleteButtonComponent],
-  template: `
+    selector: 'app-series-admin',
+    imports: [FormsModule, OnlyDirective, DeleteButtonComponent],
+    template: `
     <p class="muted small">SUNAT: las boletas usan series que empiezan con <b>B</b> y las facturas con <b>F</b> (4 caracteres, ej. B001). Una serie que ya emitió comprobantes no cambia de código: se desactiva y se crea otra.</p>
     <table class="table">
       <thead><tr><th>Tipo</th><th>Serie</th><th class="num">Último N.°</th><th>Estado</th><th></th></tr></thead>
@@ -45,7 +44,7 @@ import { DeleteButtonComponent } from './delete-button.component';
       <input class="input sm" [(ngModel)]="nw.series" maxlength="4" appOnly="alnum" placeholder="B002" />
       <button class="btn sm primary" type="button" (click)="save(nw, true)" [disabled]="nw.series.length !== 4">Crear serie</button>
     </div>`,
-  styles: [`.row.add { display: flex; gap: 8px; margin-top: 12px; align-items: center; } .input.sm { width: 110px; }`],
+    styles: [`.row.add { display: flex; gap: 8px; margin-top: 12px; align-items: center; } .input.sm { width: 110px; }`]
 })
 export class SeriesAdminComponent implements OnInit {
   private api = inject(Api);

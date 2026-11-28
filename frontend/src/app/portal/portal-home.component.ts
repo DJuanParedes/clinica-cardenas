@@ -8,10 +8,9 @@ import { IconComponent } from '../shared/icon.component';
 
 /** HU-22: el paciente consulta sus próximas citas (fecha, hora y odontólogo) y confirma su asistencia. */
 @Component({
-  selector: 'app-portal-home',
-  standalone: true,
-  imports: [IconComponent, RouterLink],
-  template: `
+    selector: 'app-portal-home',
+    imports: [IconComponent, RouterLink],
+    template: `
     @if (!loaded) {
       <div class="skeleton" style="height: 220px; border-radius: 20px"></div>
     } @else {
@@ -62,7 +61,7 @@ import { IconComponent } from '../shared/icon.component';
       <p class="muted small foot">Te enviaremos un recordatorio un día antes de cada cita y un aviso si tu cita cambia. Puedes elegir el canal en Perfil.</p>
     }
   `,
-  styles: [`
+    styles: [`
     .dimg { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; margin-right: 8px; vertical-align: middle; border: 2px solid #fff; }
     .next { background: linear-gradient(160deg, #00b0e0, #0679ac); color: #fff; border-radius: 22px; padding: 20px 20px 16px; box-shadow: 0 14px 30px -14px rgba(6, 121, 172, .7); position: relative; overflow: hidden; }
     .next::after { content: ""; position: absolute; right: -56px; top: -56px; width: 140px; height: 140px; border-radius: 50%; border: 14px solid rgba(248, 152, 24, .55); }
@@ -93,7 +92,7 @@ import { IconComponent } from '../shared/icon.component';
     .date .d { font-size: 18px; font-weight: 900; line-height: 1; }
     .date .m { font-size: 11px; font-weight: 800; text-transform: uppercase; }
     .foot { margin-top: 14px; text-align: center; }
-  `],
+  `]
 })
 export class PortalHomeComponent implements OnInit {
   private api = inject(Api);

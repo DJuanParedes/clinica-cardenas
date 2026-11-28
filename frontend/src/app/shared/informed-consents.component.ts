@@ -10,10 +10,9 @@ import { ModalComponent } from './modal.component';
 import { OnlyDirective } from './only.directive';
 /** v2.8: consentimientos informados del paciente: enviar para firmar a distancia o en la tablet, y su estado. */
 @Component({
-  selector: 'app-informed-consents',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, ModalComponent],
-  template: `
+    selector: 'app-informed-consents',
+    imports: [OnlyDirective, FormsModule, ModalComponent],
+    template: `
     <section class="panel">
       <div class="panel-head"><h3>Consentimientos informados</h3><button class="btn sm" type="button" (click)="openSend()">+ Enviar para firmar</button></div>
       <table class="table">
@@ -75,11 +74,11 @@ import { OnlyDirective } from './only.directive';
       }
     </app-modal>
   `,
-  styles: [`
+    styles: [`
     .qr { width: 220px; margin: 0 auto; } .center { text-align: center; } .center-row { justify-content: center; gap: 8px; }
     .nowrap { white-space: nowrap; } .err { color: var(--gum); font-size: 12.5px; }
     .seg { flex-wrap: wrap; }
-  `],
+  `]
 })
 export class InformedConsentsComponent implements OnChanges {
   @Input() patientId!: number;

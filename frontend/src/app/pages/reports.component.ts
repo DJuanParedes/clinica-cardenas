@@ -15,10 +15,9 @@ type Tab = 'ingresos' | 'citas' | 'tratamientos';
 
 /** HU-19 ingresos · HU-20 citas · HU-21 tratamientos: indicadores para la dirección de la clínica. */
 @Component({
-  selector: 'app-reports',
-  standalone: true,
-  imports: [FormsModule, RouterLink, IconComponent, BarsComponent, HBarsComponent, PagerComponent, TableSearchComponent],
-  template: `
+    selector: 'app-reports',
+    imports: [FormsModule, RouterLink, IconComponent, BarsComponent, HBarsComponent, PagerComponent, TableSearchComponent],
+    template: `
     <div class="page">
       <div class="page-head">
         <div>
@@ -188,7 +187,7 @@ type Tab = 'ingresos' | 'citas' | 'tratamientos';
       }
     </div>
   `,
-  styles: [`
+    styles: [`
     .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 16px; margin-bottom: 10px; }
     .filters .input { width: 155px; height: 36px; }
     .filters .dsel { width: 230px; }
@@ -210,7 +209,7 @@ type Tab = 'ingresos' | 'citas' | 'tratamientos';
     .seg.sm button { height: 28px; font-size: 12.5px; }
     @media (max-width: 1100px) { .three { grid-template-columns: 1fr; } }
     @media (max-width: 900px) { .two { grid-template-columns: 1fr; } .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fig { padding: 14px; min-width: 0; } .fig .v { font-size: var(--step-2); word-break: break-word; } }
-  `],
+  `]
 })
 export class ReportsComponent implements OnInit {
   filterRows = filterRows;

@@ -18,10 +18,9 @@ export const REL_LABEL: Record<string, string> = {
 
 /** v2.5: datos para la clínica (N° HC, captación, etiquetas, datos fiscales) y familiares vinculados. */
 @Component({
-  selector: 'app-patient-profile-panels',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, ModalComponent, PatientPickerComponent],
-  template: `
+    selector: 'app-patient-profile-panels',
+    imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, ModalComponent, PatientPickerComponent],
+    template: `
     <section class="panel">
       <div class="panel-head">
         <h3>Datos para la clínica</h3>
@@ -206,7 +205,7 @@ export const REL_LABEL: Record<string, string> = {
       </div>
     </app-modal>
   `,
-  styles: [`
+    styles: [`
     :host { display: contents; }
     .chip { margin: 0 6px 6px 0; }
     .chip button { background: none; border: 0; padding: 0 0 0 4px; cursor: pointer; color: inherit; font: inherit; }
@@ -226,7 +225,7 @@ export const REL_LABEL: Record<string, string> = {
     .check { display: flex; gap: 8px; align-items: center; font-weight: 500; }
     .narrow { max-width: 110px; }
     .end { justify-content: flex-end; gap: 8px; }
-  `],
+  `]
 })
 export class PatientProfilePanelsComponent implements OnChanges {
   @Input() patientId!: number;
