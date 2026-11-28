@@ -1,5 +1,5 @@
 # Imagen para compilar el APK sin instalar Android Studio: JDK 17 + Gradle + Android SDK 37 (compila) y 36 (objetivo).
-FROM gradle:9.9.3-jdk17
+FROM gradle:9.9-jdk17
 
 ENV ANDROID_HOME=/opt/android-sdk \
     ANDROID_SDK_ROOT=/opt/android-sdk
