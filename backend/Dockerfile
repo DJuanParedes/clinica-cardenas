@@ -1,5 +1,5 @@
 # ---------- 1) Compilación ----------
-FROM maven:3.9.9-eclipse-temurin-21-alpine AS build
+FROM maven:3-eclipse-temurin-21-alpine AS build
 WORKDIR /src
 COPY pom.xml .
 RUN mvn -q -B dependency:go-offline
@@ -15,7 +15,7 @@ RUN jlink \
       --output /opt/jre
 
 # ---------- 3) Imagen final ----------
-FROM alpine:3.20
+FROM alpine:3.24
 ENV JAVA_HOME=/opt/jre PATH="/opt/jre/bin:${PATH}" TZ=America/Lima
 RUN apk add --no-cache tzdata wget && addgroup -S app && adduser -S app -G app \
  && mkdir -p /data/archivos && chown app:app /data/archivos
