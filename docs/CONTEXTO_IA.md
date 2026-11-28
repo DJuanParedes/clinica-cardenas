@@ -22,14 +22,14 @@ Zona horaria: America/Lima.
 
 | Carpeta | Qué es | Tecnología |
 |---|---|---|
-| `backend/` | API REST principal | Java 21, Spring Boot 3.4, JPA, Flyway, JWT, MySQL 8.4 |
-| `frontend/` | Web del personal y portal del paciente | Angular 18 standalone, sin librerías de UI |
+| `backend/` | API REST principal | Java 21, Spring Boot 4.1 (Jackson 3, Hibernate 7), JPA, Flyway, JWT, MySQL 8.4 |
+| `frontend/` | Web del personal y portal del paciente | Angular 22 standalone, sin librerías de UI |
 | `movil/` | App del paciente (y vista del personal) | Kotlin Multiplatform, Compose, Ktor, Koin |
-| `notificaciones/` | Microservicio de avisos (WhatsApp Cloud API, correo) | Node 20 sin dependencias |
-| `whatsapp-sim/` | Simulador de WhatsApp con panel web (`/whatsapp-sim/`) | Node 20 |
-| `sunat-sim/` | API SUNAT simulada (sendBill, CDR, consulta RUC) | Node 20 |
+| `notificaciones/` | Microservicio de avisos (WhatsApp Cloud API, correo) | Node 24 sin dependencias |
+| `whatsapp-sim/` | Simulador de WhatsApp con panel web (`/whatsapp-sim/`) | Node 24 |
+| `sunat-sim/` | API SUNAT simulada (sendBill, CDR, consulta RUC) | Node 24 |
 | `deploy/` | Instalación y actualización automática en la nube, Caddyfile, respaldos | bash |
-| `pruebas/` | Pruebas e2e contra la API (`node pruebas/<x>-e2e.js http://localhost:8080`) | Node 20 |
+| `pruebas/` | Pruebas e2e contra la API (`node pruebas/<x>-e2e.js http://localhost:8080`) | Node 24 |
 | `docs/` | Flujo de ramas, RENIEC, pagos y SUNAT reales, este archivo | Markdown |
 
 ### Backend (`backend/src/main/java/pe/clinicacardenas/`)

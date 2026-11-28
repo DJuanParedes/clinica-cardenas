@@ -9,11 +9,11 @@ aplicación móvil del paciente, notificaciones por WhatsApp y correo, y segurid
 
 | Capa | Tecnología | Imagen Docker |
 |---|---|---|
-| Frontend | Angular 18 (standalone, sin librerías de UI) | `nginx:1.27-alpine` · ~25 MB |
-| Backend | Java 21 · Spring Boot 3.4 · JPA · Flyway · JWT | JRE recortado con `jlink` sobre `alpine` · ~90 MB |
+| Frontend | Angular 22 (standalone, sin librerías de UI) | `nginx:1.30-alpine` · ~25 MB |
+| Backend | Java 21 · Spring Boot 4.1 · JPA (Hibernate 7) · Flyway · JWT | JRE recortado con `jlink` sobre `alpine:3.24` · ~90 MB |
 | Base de datos | MySQL 8.4 | `mysql:8.4` con memoria ajustada |
-| API simulada de SUNAT | Node 20 sin dependencias | `node:20-alpine` · ~45 MB |
-| Microservicio de notificaciones | Node 20 sin dependencias | `node:20-alpine` · ~45 MB |
+| API simulada de SUNAT | Node 24 sin dependencias | `node:24-alpine` · ~45 MB |
+| Microservicio de notificaciones | Node 24 · Nodemailer 10 | `node:24-alpine` · ~45 MB |
 
 ## Cómo levantarlo
 
@@ -369,7 +369,7 @@ docker compose up -d db
 cd backend
 DB_URL="jdbc:mysql://localhost:3307/clinica?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima" mvn spring-boot:run
 
-# Frontend, con Node 20
+# Frontend, con Node 24 (o 22.22+)
 cd frontend
 npm install
 npm start          # http://localhost:4200 (redirige /api al backend en :8080)

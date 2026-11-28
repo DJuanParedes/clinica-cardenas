@@ -1,4 +1,4 @@
-# App móvil · Kotlin Multiplatform + Compose Multiplatform (versión 2.5.0)
+# App móvil · Kotlin Multiplatform + Compose Multiplatform (versión 2.6.0)
 
 App de la Clínica Dental Cárdenas para **pacientes** y **personal**. Un solo módulo compartido en Kotlin genera la app de **Android** y la de **iOS**. Consume el servicio REST en `/api/v1`.
 
@@ -41,7 +41,7 @@ Sincronización (`SyncAppointmentsUseCase`): **sube primero y baja después**; m
 
 ## Compilar y probar
 
-Requisitos: JDK 17+, Android SDK 35 (o Android Studio). En la carpeta `movil`:
+Requisitos: JDK 17+, Android SDK 36 (o Android Studio). En la carpeta `movil`:
 
 ```bash
 ./gradlew :composeApp:assembleDebug            # APK de desarrollo
@@ -57,9 +57,9 @@ El almacén de firma **no está en el repositorio** (`*.jks` está en `.gitignor
 ```bash
 ./gradlew :composeApp:assembleRelease :composeApp:bundleRelease
 apksigner sign --ks clinica-cardenas-release.jks --ks-key-alias clinica-release \
-  --out ClinicaCardenas-2.5.0-release.apk composeApp/build/outputs/apk/release/composeApp-release-unsigned.apk
+  --out ClinicaCardenas-2.6.0-release.apk composeApp/build/outputs/apk/release/composeApp-release-unsigned.apk
 jarsigner -keystore clinica-cardenas-release.jks composeApp/build/outputs/bundle/release/composeApp-release.aab clinica-release
-apksigner verify --print-certs ClinicaCardenas-2.5.0-release.apk
+apksigner verify --print-certs ClinicaCardenas-2.6.0-release.apk
 ```
 
 Huella SHA-256 del certificado: `3A:95:C5:EE:B0:C0:48:BE:82:90:88:B2:FA:08:63:1E:AF:83:44:6D:40:5A:D5:E2:18:83:E7:0B:5F:96:30:4D`.
