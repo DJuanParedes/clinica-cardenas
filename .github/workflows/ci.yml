@@ -6,5 +6,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for i in library/sonarqube sonarsource/sonar-scanner-cli library/postgres; do echo "R $i: $(curl -s "https://hub.docker.com/v2/repositories/$i/tags?page_size=100&ordering=last_updated" | jq -r '.results[].name' | sort -V | tail -40 | tr '\n' ' ')"; done
-          curl -sL https://repo1.maven.org/maven2/org/sonarsource/scanner/maven/sonar-maven-plugin/maven-metadata.xml | grep -oE '<version>[^<]+' | tail -3
+          for p in 1 2 3; do curl -s "https://hub.docker.com/v2/repositories/library/gradle/tags?page_size=100&page=$p&name=9.9" | jq -r '.results[].name'; done | sort -u | tr '\n' ' '
