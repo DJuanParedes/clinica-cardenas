@@ -18,26 +18,28 @@ if (-not $ok) { throw 'SonarQube no arrancó. Revisa Docker Desktop (necesita ~3
 Write-Host '[2/6] Preparando usuario y token...'
 if (Test-Path $claveArchivo) { $clave = (Get-Content $claveArchivo -Raw).Trim() } else {
   $clave = 'Sonar-' + [guid]::NewGuid().ToString('N').Substring(0, 16) + '!'
-  try {
-    $b = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes('admin:admin'))
-    Invoke-RestMethod -Method Post "$url/api/users/change_password" -Headers @{ Authorization = "Basic $b" } -Body @{ login = 'admin'; previousPassword = 'admin'; password = $clave } | Out-Null
-  } catch { Write-Host '  (la contraseña ya estaba cambiada; usando sonar/.clave)' }
   Set-Content $claveArchivo $clave
+}
+# Si SonarQube es nuevo (contraseña admin/admin), se cambia a la de sonar/.clave.
+$valida = Invoke-RestMethod "$url/api/authentication/validate" -Headers @{ Authorization = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("admin:$clave")) }
+if (-not $valida.valid) {
+  $b = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes('admin:admin'))
+  Invoke-RestMethod -Method Post "$url/api/users/change_password" -Headers @{ Authorization = "Basic $b" } -Body @{ login = 'admin'; previousPassword = 'admin'; password = $clave } | Out-Null
 }
 $auth = @{ Authorization = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("admin:$clave")) }
 $nombre = 'analisis-' + (Get-Date -Format 'yyyyMMddHHmmss')
 $token = (Invoke-RestMethod -Method Post "$url/api/user_tokens/generate" -Headers $auth -Body @{ name = $nombre }).token
 
 Write-Host '[3/6] Backend Java: compilando, pruebas, cobertura y análisis (Maven en Docker)...'
-docker run --rm --add-host=host.docker.internal:host-gateway -v "${root}\backend:/src" -v clinica-m2:/root/.m2 -w /src maven:3.9.9-eclipse-temurin-21 `
-  mvn -B -q org.jacoco:jacoco-maven-plugin:0.8.12:prepare-agent verify org.jacoco:jacoco-maven-plugin:0.8.12:report `
-  org.sonarsource.scanner.maven:sonar-maven-plugin:4.0.0.4121:sonar `
+docker run --rm --add-host=host.docker.internal:host-gateway -v "${root}\backend:/src" -v clinica-m2:/root/.m2 -w /src maven:3-eclipse-temurin-21 `
+  mvn -B -q org.jacoco:jacoco-maven-plugin:0.8.16:prepare-agent verify org.jacoco:jacoco-maven-plugin:0.8.16:report `
+  org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar `
   "-Dsonar.host.url=http://host.docker.internal:9000" "-Dsonar.token=$token" "-Dsonar.projectKey=clinica-backend" "-Dsonar.projectName=Clínica Cárdenas · Backend" `
   "-Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml"
 if ($LASTEXITCODE -ne 0) { throw 'Falló el análisis del backend (revisa la salida de Maven arriba).' }
 
 Write-Host '[4/6] Web Angular, microservicios Node y app Kotlin...'
-docker run --rm --add-host=host.docker.internal:host-gateway -v "${root}:/usr/src" sonarsource/sonar-scanner-cli:11 `
+docker run --rm --add-host=host.docker.internal:host-gateway -v "${root}:/usr/src" sonarsource/sonar-scanner-cli:12 `
   "-Dsonar.host.url=http://host.docker.internal:9000" "-Dsonar.token=$token" "-Dsonar.projectKey=clinica-web-servicios" `
   "-Dsonar.projectName=Clínica Cárdenas · Web, servicios y app" `
   "-Dsonar.sources=frontend/src,notificaciones,whatsapp-sim,sunat-sim,movil/composeApp/src/commonMain,movil/composeApp/src/androidMain" `

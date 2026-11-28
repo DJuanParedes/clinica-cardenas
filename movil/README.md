@@ -26,12 +26,13 @@ El **modo personal** (agenda, ficha, fotos con la cámara, desbloqueo con huella
 ## Arquitectura
 
 ```
+androidApp/  app de Android (MainActivity, manifiesto, íconos, firma) · AGP 9
 composeApp/src/commonMain/kotlin/pe/clinicacardenas/pacientes/
 ├── domain/   modelo, DomainError (sealed), interfaces de repositorio, casos de uso  ← Kotlin puro
 ├── data/     local (SQLDelight), remote (Ktor + ErrorMapper), platform, repository
 ├── di/       Modules.kt (Koin)
 └── ui/       pantalla + ViewModel (StateFlow) por carpeta
-androidMain/  MainActivity, AndroidTokenStorage (Keystore AES-GCM), AndroidPlatformActions, ReminderReceiver
+androidMain/  AndroidTokenStorage (Keystore AES-GCM), AndroidPlatformActions, ReminderReceiver
 iosMain/      MainViewController, IosTokenStorage (Keychain), IosPlatformActions
 commonTest/   ErrorMapperTest, OfflineSyncTest, ApiContractTest, ReminderSchedulerTest
 androidUnitTest/ LocalDataTest (SQLite real en memoria)
@@ -44,9 +45,9 @@ Sincronización (`SyncAppointmentsUseCase`): **sube primero y baja después**; m
 Requisitos: JDK 17+, Android SDK 37 (o Android Studio). En la carpeta `movil`:
 
 ```bash
-./gradlew :composeApp:assembleDebug            # APK de desarrollo
-./gradlew :composeApp:testDebugUnitTest        # 27 pruebas (commonTest + JVM)
-./gradlew :composeApp:koverXmlReportDebug      # cobertura (Kover)
+./gradlew :androidApp:assembleDebug            # APK de desarrollo
+./gradlew :composeApp:testAndroidHostTest      # 27 pruebas (commonTest + JVM)
+./gradlew :composeApp:koverXmlReport           # cobertura (Kover)
 ./gradlew :composeApp:iosSimulatorArm64Test    # pruebas en el simulador (solo en macOS)
 ```
 
@@ -55,10 +56,10 @@ Requisitos: JDK 17+, Android SDK 37 (o Android Studio). En la carpeta `movil`:
 El almacén de firma **no está en el repositorio** (`*.jks` está en `.gitignore`). Con el archivo y su contraseña:
 
 ```bash
-./gradlew :composeApp:assembleRelease :composeApp:bundleRelease
+./gradlew :androidApp:assembleRelease :androidApp:bundleRelease
 apksigner sign --ks clinica-cardenas-release.jks --ks-key-alias clinica-release \
-  --out ClinicaCardenas-2.6.0-release.apk composeApp/build/outputs/apk/release/composeApp-release-unsigned.apk
-jarsigner -keystore clinica-cardenas-release.jks composeApp/build/outputs/bundle/release/composeApp-release.aab clinica-release
+  --out ClinicaCardenas-2.6.0-release.apk androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+jarsigner -keystore clinica-cardenas-release.jks androidApp/build/outputs/bundle/release/androidApp-release.aab clinica-release
 apksigner verify --print-certs ClinicaCardenas-2.6.0-release.apk
 ```
 

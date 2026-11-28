@@ -3,15 +3,16 @@
 name: clinica-sonar
 services:
   sonarqube:
-    image: sonarqube:10.7-community
+    image: sonarqube:community   # Community Build: siempre la última versión gratuita
     environment:
       SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
     ports:
       - "9000:9000"
     volumes:
-      - sonar-data:/opt/sonarqube/data
-      - sonar-ext:/opt/sonarqube/extensions
+      - sonar-data-cb:/opt/sonarqube/data
+      - sonar-ext-cb:/opt/sonarqube/extensions
     mem_limit: 3g
+# Volúmenes nuevos: la base embebida de la 10.7 no se puede migrar a la Community Build.
 volumes:
-  sonar-data:
-  sonar-ext:
+  sonar-data-cb:
+  sonar-ext-cb:
