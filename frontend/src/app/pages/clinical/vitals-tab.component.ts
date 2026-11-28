@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
@@ -14,10 +14,9 @@ interface Vital {
 
 /** v2.5: signos vitales antes de atender. Marca presión alta/baja, fiebre, saturación y glucosa fuera de rango. */
 @Component({
-  selector: 'app-vitals-tab',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, IconComponent],
-  template: `
+    selector: 'app-vitals-tab',
+    imports: [OnlyDirective, FormsModule, IconComponent],
+    template: `
     <section class="panel">
       <div class="panel-head"><h3>Registrar signos vitales</h3><span class="muted small">Llena solo lo que mediste</span></div>
       <form class="panel-body" (ngSubmit)="save()">
@@ -77,7 +76,8 @@ interface Vital {
       }
     </section>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     :host { display: grid; gap: 16px; }
     .vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
     .pa { grid-column: span 2; }
@@ -87,7 +87,7 @@ interface Vital {
     .scroll { overflow-x: auto; }
     tr.warn td { background: #fff5f6; }
     .tag { margin: 0 4px 4px 0; }
-  `],
+  `]
 })
 export class VitalsTabComponent implements OnChanges {
   @Input() patientId!: number;

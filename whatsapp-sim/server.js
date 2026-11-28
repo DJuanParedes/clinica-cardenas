@@ -23,7 +23,7 @@
  *   POST /sim/modo              {modo: normal|caido|lento}  simula caídas o lentitud del proveedor
  *   POST /sim/borrar                                        vacía las conversaciones
  *   GET  /health
- * Node 20, sin dependencias.
+ * Node 24, sin dependencias.
  */
 const http = require('http');
 const fs = require('fs');

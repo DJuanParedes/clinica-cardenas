@@ -1,6 +1,6 @@
 # Simulador de WhatsApp (compatible con WhatsApp Cloud API de Meta), sin dependencias: ~45 MB.
 # Ningún mensaje sale a celulares reales: todo se ve en el panel http://localhost:9084
-FROM node:20.18-alpine
+FROM node:24-alpine
 WORKDIR /app
 COPY server.js .
 RUN mkdir -p /data && chown node:node /data

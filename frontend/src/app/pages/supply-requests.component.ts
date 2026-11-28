@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { ToastService } from '../core/toast.service';
@@ -11,10 +11,9 @@ import { OnlyDirective } from '../shared/only.directive';
 import { DeleteButtonComponent } from '../shared/delete-button.component';
 /** El odontólogo pide materiales; recepción los entrega desde Inventario. No ve costos ni proveedores. */
 @Component({
-  selector: 'app-supply-requests',
-  standalone: true,
-  imports: [DeleteButtonComponent, OnlyDirective, FormsModule, IconComponent, ModalComponent, PagerComponent],
-  template: `
+    selector: 'app-supply-requests',
+    imports: [DeleteButtonComponent, OnlyDirective, FormsModule, IconComponent, ModalComponent, PagerComponent],
+    template: `
     <div class="page">
       <div class="page-head spread">
         <div><h1>Solicitar insumos</h1><p class="sub">Pide lo que necesitas para tus atenciones. Recepción lo entrega y descuenta del inventario.</p></div>
@@ -64,8 +63,9 @@ import { DeleteButtonComponent } from '../shared/delete-button.component';
       </ng-container>
     </app-modal>
   `,
-  styles: [`.grid.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .center { text-align: center; padding: 24px; } .search { max-width: 260px; }
-    @media (max-width: 640px) { .grid.two { grid-template-columns: 1fr; } }`],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`.grid.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .center { text-align: center; padding: 24px; } .search { max-width: 260px; }
+    @media (max-width: 640px) { .grid.two { grid-template-columns: 1fr; } }`]
 })
 export class SupplyRequestsComponent implements OnInit {
   private api = inject(Api);

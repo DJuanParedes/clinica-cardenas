@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, PatientFile } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
@@ -21,10 +21,9 @@ const TEMPLATES: Record<string, { title: string; body: string }> = {
 
 /** Fotos, radiografías y documentos del paciente; consentimientos y recetas firmados en pantalla. */
 @Component({
-  selector: 'app-files-tab',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, IconComponent, ModalComponent],
-  template: `
+    selector: 'app-files-tab',
+    imports: [OnlyDirective, FormsModule, IconComponent, ModalComponent],
+    template: `
     <div class="spread head">
       <p class="muted small">{{ files.length }} {{ files.length === 1 ? 'archivo' : 'archivos' }} · los marcados como compartidos aparecen en la app del paciente.</p>
       @if (canUpload) {
@@ -145,7 +144,8 @@ const TEMPLATES: Record<string, { title: string; body: string }> = {
       @if (viewUrl) { <img class="full" [src]="viewUrl" [alt]="viewing?.title || ''" /> }
     </app-modal>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .head { margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
     .filters { flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
     .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
@@ -165,7 +165,7 @@ const TEMPLATES: Record<string, { title: string; body: string }> = {
     .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; align-self: flex-start; }
     .seg button { border: 0; background: var(--surface); padding: 7px 14px; font: inherit; font-size: 13.5px; cursor: pointer; }
     .seg button.on { background: var(--brand); color: #fff; font-weight: 700; }
-  `],
+  `]
 })
 export class FilesTabComponent implements OnInit, OnDestroy {
   private api = inject(Api);

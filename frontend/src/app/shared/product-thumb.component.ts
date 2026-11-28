@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 type Art = { color: string; paths: string[] };
 
@@ -17,6 +17,7 @@ type Art = { color: string; paths: string[] };
       </span>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .thumb { display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; object-fit: cover; flex: none; border: 1px solid var(--line); background: var(--surface); }
     .art { border-color: transparent; }

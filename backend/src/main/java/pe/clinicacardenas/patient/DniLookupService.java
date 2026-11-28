@@ -1,7 +1,8 @@
 package pe.clinicacardenas.patient;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import pe.clinicacardenas.common.JsonText;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -139,7 +140,7 @@ public class DniLookupService {
     private static String text(JsonNode n, String... keys) {
         for (String k : keys) {
             JsonNode v = n.path(k);
-            if (!v.isMissingNode() && !v.isNull() && !v.asText().isBlank()) return v.asText().trim();
+            if (!v.isMissingNode() && !v.isNull() && !JsonText.text(v).isBlank()) return JsonText.text(v).trim();
         }
         return "";
     }

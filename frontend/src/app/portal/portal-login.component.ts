@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -13,10 +13,9 @@ type Mode = 'login' | 'activar' | 'codigo';
 
 /** HU-22: ingreso del paciente y activación de su cuenta con un código enviado por WhatsApp. */
 @Component({
-  selector: 'app-portal-login',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, NgTemplateOutlet, RouterLink, IconComponent, LogoComponent, LegalModalComponent],
-  template: `
+    selector: 'app-portal-login',
+    imports: [OnlyDirective, FormsModule, NgTemplateOutlet, RouterLink, IconComponent, LogoComponent, LegalModalComponent],
+    template: `
     <div class="wrap">
       <div class="hero">
         <svg class="wave" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true">
@@ -107,7 +106,8 @@ type Mode = 'login' | 'activar' | 'codigo';
       </div>
     </ng-template>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .terms { display: flex; flex-direction: column; gap: 4px; }
     :host { display: block; min-height: 100vh; background: #e9f3f8; }
     .wrap { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--porcelain); padding-bottom: 30px; }
@@ -125,7 +125,7 @@ type Mode = 'login' | 'activar' | 'codigo';
     .link { background: none; border: 0; color: var(--teal); font: inherit; font-size: 14px; cursor: pointer; padding: 6px 0; }
     .demo { margin-top: 4px; }
     .staff { text-align: center; font-size: 13px; margin-top: 18px; }
-  `],
+  `]
 })
 export class PortalLoginComponent {
   private portal = inject(PortalAuth);

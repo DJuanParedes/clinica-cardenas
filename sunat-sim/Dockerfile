@@ -1,5 +1,5 @@
 # API simulada de SUNAT (billService SOAP + consulta RUC). Sin dependencias: ~45 MB.
-FROM node:20.18-alpine
+FROM node:24-alpine
 WORKDIR /app
 COPY server.js .
 RUN mkdir -p /data && chown node:node /data

@@ -1,5 +1,5 @@
 import { DeleteButtonComponent } from '../shared/delete-button.component';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -13,10 +13,9 @@ import { TaskListComponent } from '../shared/task-list.component';
 import { OnlyDirective } from '../shared/only.directive';
 /** v2.7: embudo de ventas. Tablero por etapas; se mueve arrastrando o desde la ficha del lead. */
 @Component({
-  selector: 'app-leads',
-  standalone: true,
-  imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, ModalComponent, PatientPickerComponent, TaskListComponent],
-  template: `
+    selector: 'app-leads',
+    imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, ModalComponent, PatientPickerComponent, TaskListComponent],
+    template: `
     <div class="page wide">
       <header class="page-head">
         <div><h1>Embudo de ventas</h1><p class="muted">Personas interesadas desde el primer contacto hasta que aceptan su tratamiento.</p></div>
@@ -112,7 +111,7 @@ import { OnlyDirective } from '../shared/only.directive';
     </app-modal>
 
     <!-- ficha del lead -->
-    <app-modal [open]="!!lead" [title]="lead?.fullName" [subtitle]="(lead?.stageLabel || '') + ' · ' + (lead?.sourceLabel || '') + (lead?.phone ? ' · ' + lead?.phone : '')" [width]="820" (close)="closeLead()">
+    <app-modal [open]="!!lead" [title]="$safeNavigationMigration(lead?.fullName)" [subtitle]="(lead?.stageLabel || '') + ' · ' + (lead?.sourceLabel || '') + (lead?.phone ? ' · ' + $safeNavigationMigration(lead?.phone) : '')" [width]="820" (close)="closeLead()">
       @if (lead) {
         <div class="stages">
           @for (s of opts?.stages || []; track s.code) {
@@ -165,7 +164,8 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </app-modal>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .page.wide { max-width: none; }
     .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
     .filters select { width: auto; } .filters .grow { flex: 1; min-width: 220px; }
@@ -207,7 +207,7 @@ import { OnlyDirective } from '../shared/only.directive';
     .tl li { border-left: 2px solid var(--line-strong); padding-left: 10px; }
     .link-pick { margin-top: 8px; }
     .err { color: var(--gum); font-size: 12.5px; } .err a { cursor: pointer; }
-  `],
+  `]
 })
 export class LeadsComponent implements OnInit {
   private api = inject(Api);

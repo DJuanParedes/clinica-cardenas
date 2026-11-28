@@ -31,7 +31,7 @@ keytool -genkeypair -v -keystore clinica.jks -alias clinica -keyalg RSA -keysize
 En cada push, la pestaña **Actions** deja el `.aab` firmado como artefacto descargable.
 
 **Opción B — en la PC:** definir las variables `CLINICA_KEYSTORE` (ruta al .jks), `CLINICA_KEYSTORE_PASSWORD`,
-`CLINICA_KEY_ALIAS` y `CLINICA_KEY_PASSWORD`, y ejecutar `gradle :composeApp:bundleRelease` dentro de `movil`.
+`CLINICA_KEY_ALIAS` y `CLINICA_KEY_PASSWORD`, y ejecutar `gradle :androidApp:bundleRelease` dentro de `movil`.
 
 ## 4. Ficha de la tienda
 - Nombre: *Clínica Dental Cárdenas*. Descripción corta: “Tus citas, pagos y documentos de la clínica”.

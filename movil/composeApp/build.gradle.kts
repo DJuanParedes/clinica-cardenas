@@ -1,9 +1,8 @@
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidApplication)
+    alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
@@ -12,14 +11,27 @@ plugins {
 }
 
 kotlin {
-    androidTarget {
-        @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    // Clock/Instant de la librería estándar (kotlin.time), que reemplazan a los de kotlinx-datetime 0.6.
+    compilerOptions { optIn.add("kotlin.time.ExperimentalTime") }
+
+    // AGP 9: el código compartido es una librería multiplataforma; la app de Android vive en :androidApp.
+    android {
+        namespace = "pe.clinicacardenas.pacientes.shared"
+        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        minSdk = libs.versions.android.minSdk.get().toInt()
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_11)
         }
+        // Recursos propios (ícono y canal de las notificaciones de recordatorio)
+        androidResources {
+            enable = true
+        }
+        // Pruebas del código común y de la base local en la JVM (antes testDebugUnitTest)
+        withHostTestBuilder {}
     }
 
-    listOf(iosX64(), iosArm64(), iosSimulatorArm64()).forEach { target ->
+    // Compose Multiplatform 1.12 ya no publica para simuladores Intel (iosX64): iPhone y simulador Apple Silicon.
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.framework {
             baseName = "ComposeApp"
             isStatic = true
@@ -60,60 +72,11 @@ kotlin {
             implementation(libs.ktor.client.mock)
         }
         // Pruebas de la capa de datos sobre una base SQLite real (en memoria) en la JVM.
-        val androidUnitTest by getting {
-            dependencies { implementation(libs.sqldelight.sqlite.driver) }
-        }
+        getByName("androidHostTest").dependencies { implementation(libs.sqldelight.sqlite.driver) }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
             implementation(libs.sqldelight.native.driver)
         }
-    }
-}
-
-android {
-    namespace = "pe.clinicacardenas.pacientes"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-
-    sourceSets["main"].manifest.srcFile("src/androidMain/AndroidManifest.xml")
-    sourceSets["main"].res.srcDirs("src/androidMain/res")
-
-    defaultConfig {
-        applicationId = "pe.clinicacardenas.pacientes"
-        minSdk = libs.versions.android.minSdk.get().toInt()
-        targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 7
-        versionName = "2.5.0"
-    }
-    packaging {
-        resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
-    }
-    // Firma para Google Play: la llave NO se guarda en el repositorio; se pasa por variables de entorno
-    // (CLINICA_KEYSTORE, CLINICA_KEYSTORE_PASSWORD, CLINICA_KEY_ALIAS, CLINICA_KEY_PASSWORD). Ver movil/PLAY_STORE.md.
-    val keystore = System.getenv("CLINICA_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
-    signingConfigs {
-        if (keystore != null) {
-            create("release") {
-                storeFile = keystore
-                storePassword = System.getenv("CLINICA_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("CLINICA_KEY_ALIAS")
-                keyPassword = System.getenv("CLINICA_KEY_PASSWORD")
-            }
-        }
-    }
-    buildTypes {
-        getByName("release") {
-            isMinifyEnabled = false
-            if (keystore != null) signingConfig = signingConfigs.getByName("release")
-        }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-    buildFeatures {
-        buildConfig = true
     }
 }
 

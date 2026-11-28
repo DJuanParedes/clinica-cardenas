@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { apiError, longDay } from '../core/format';
@@ -8,10 +8,9 @@ import { PUBLIC_STYLES } from './public-styles';
 import { OnlyDirective } from '../shared/only.directive';
 /** v2.6: encuesta de satisfacción desde el enlace del mensaje (sin iniciar sesión). */
 @Component({
-  selector: 'app-public-survey',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, LogoComponent],
-  template: `
+    selector: 'app-public-survey',
+    imports: [OnlyDirective, FormsModule, LogoComponent],
+    template: `
     <header class="top"><app-logo [size]="44" /><div><div class="name">{{ s?.clinic || 'Clínica Dental' }}</div></div></header>
     <main>
       @if (error && !s) { <div class="card done"><div class="big">🔗</div><h1>Enlace no válido</h1><p class="lead">{{ error }}</p></div> }
@@ -32,12 +31,13 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </main>
   `,
-  styles: [PUBLIC_STYLES + `
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [PUBLIC_STYLES + `
     .stars { display: flex; justify-content: center; gap: 6px; }
     .stars button { font-size: 42px; line-height: 1; background: none; border: 0; color: #d3dde2; cursor: pointer; padding: 0 2px; }
     .stars button.on { color: #f8a51c; }
     .center { text-align: center; margin: 0; }
-  `],
+  `]
 })
 export class PublicSurveyComponent implements OnInit {
   @Input() token = '';

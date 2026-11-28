@@ -1,5 +1,5 @@
 import { DeleteButtonComponent } from '../shared/delete-button.component';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
@@ -12,10 +12,9 @@ import { PagerComponent, pageOf } from '../shared/pager.component';
 import { OnlyDirective } from '../shared/only.directive';
 /** Catálogo de procedimientos con variantes (familias) y promociones con vigencia. */
 @Component({
-  selector: 'app-catalog',
-  standalone: true,
-  imports: [OnlyDirective, DeleteButtonComponent, FormsModule, IconComponent, ModalComponent, PagerComponent],
-  template: `
+    selector: 'app-catalog',
+    imports: [OnlyDirective, DeleteButtonComponent, FormsModule, IconComponent, ModalComponent, PagerComponent],
+    template: `
     <div class="page">
       <div class="page-head spread">
         <div><h1>Procedimientos y promociones</h1>
@@ -152,7 +151,8 @@ import { OnlyDirective } from '../shared/only.directive';
       </ng-container>
     </app-modal>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
     .tabs button { border: 0; background: none; padding: 10px 14px; font: inherit; cursor: pointer; color: var(--ink-2); border-bottom: 2px solid transparent; }
     .tabs button.on { color: var(--teal-strong); border-bottom-color: var(--teal); font-weight: 700; }
@@ -160,7 +160,7 @@ import { OnlyDirective } from '../shared/only.directive';
     .grid.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .off { opacity: .55; } .center { text-align: center; padding: 24px; } .right { text-align: right; } .search { max-width: 340px; }
     @media (max-width: 640px) { .grid.two { grid-template-columns: 1fr; } }
-  `],
+  `]
 })
 export class CatalogComponent implements OnInit {
   private api = inject(Api);

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Subject, Subscription, debounceTime, distinctUntilChanged, switchMap, of, catchError } from 'rxjs';
@@ -10,10 +10,9 @@ import { initials } from '../core/format';
 import { OnlyDirective } from './only.directive';
 /** Buscador de pacientes reutilizable (HU-02) para cita y comprobante. */
 @Component({
-  selector: 'app-patient-picker',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, IconComponent, RouterLink],
-  template: `
+    selector: 'app-patient-picker',
+    imports: [OnlyDirective, FormsModule, IconComponent, RouterLink],
+    template: `
     @if (value) {
       <div class="picked">
         <span class="avatar">{{ ini(value.fullName) }}</span>
@@ -51,7 +50,8 @@ import { OnlyDirective } from './only.directive';
       }
     }
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .picked { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #bfdcd8; background: var(--teal-soft); border-radius: var(--radius); }
     .results { margin-top: 6px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); max-height: 300px; overflow: auto; }
     .res { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; font: inherit; cursor: pointer; color: inherit; }
@@ -59,7 +59,7 @@ import { OnlyDirective } from './only.directive';
     .res:hover, .res:focus-visible { background: #f2f8f7; }
     .block { display: block; }
     .pad { padding: 12px 14px; }
-  `],
+  `]
 })
 export class PatientPickerComponent implements OnDestroy {
   /** Edad: la que manda el servidor o, si no viene, calculada con la fecha de nacimiento. */

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -9,10 +9,9 @@ import { STATUS_LABEL, STATUS_TONE, apiError, hhmm, initials, isoDate, longDay, 
 import { IconComponent } from '../shared/icon.component';
 
 @Component({
-  selector: 'app-dashboard',
-  standalone: true,
-  imports: [RouterLink, IconComponent, FormsModule],
-  template: `
+    selector: 'app-dashboard',
+    imports: [RouterLink, IconComponent, FormsModule],
+    template: `
     <div class="page">
       <div class="page-head">
         <div>
@@ -178,7 +177,8 @@ import { IconComponent } from '../shared/icon.component';
       }
     </div>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .task-strip { display: flex; align-items: center; gap: 10px; padding: 12px 16px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: var(--radius);
       background: var(--teal-soft); color: var(--ink); text-decoration: none; }
     .task-strip.hot { background: var(--gum-soft); border-color: #efc3cf; }
@@ -213,7 +213,7 @@ import { IconComponent } from '../shared/icon.component';
       .timeline li { flex-wrap: wrap; gap: 10px; padding: 12px 14px; }
       .timeline li .grow { flex: 1 1 60%; }
     }
-  `],
+  `]
 })
 export class DashboardComponent implements OnInit {
   private api = inject(Api);

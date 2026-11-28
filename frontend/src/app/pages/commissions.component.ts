@@ -1,7 +1,7 @@
 import { DeleteButtonComponent } from '../shared/delete-button.component';
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Api, CommissionRule } from '../core/api.service';
 import { ToastService } from '../core/toast.service';
 import { Dentist, Procedure } from '../core/models';
@@ -19,10 +19,9 @@ type Tab = 'reglas' | 'calcular' | 'liquidaciones';
 
 /** HU-16 reglas · HU-17 cálculo · HU-18 liquidación de comisiones. */
 @Component({
-  selector: 'app-commissions',
-  standalone: true,
-  imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, IconComponent, ModalComponent, PagerComponent, TableSearchComponent],
-  template: `
+    selector: 'app-commissions',
+    imports: [OnlyDirective, DeleteButtonComponent, FormsModule, IconComponent, ModalComponent, PagerComponent, TableSearchComponent],
+    template: `
     <div class="page">
       <div class="page-head">
         <div>
@@ -336,7 +335,8 @@ type Tab = 'reglas' | 'calcular' | 'liquidaciones';
       </ng-container>
     </app-modal>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .cats { display: flex; flex-wrap: wrap; gap: 6px; }
     .cat { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff;
       font: inherit; font-size: 13px; cursor: pointer; }
@@ -373,7 +373,7 @@ type Tab = 'reglas' | 'calcular' | 'liquidaciones';
     .payform .field { margin: 0; }
     .danger-text { color: var(--gum); align-self: flex-start; }
     @media (max-width: 900px) { .two, .figures { grid-template-columns: 1fr; } .payform { grid-template-columns: 1fr 1fr; } }
-  `],
+  `]
 })
 export class CommissionsComponent implements OnInit {
   filterRows = filterRows;

@@ -1,11 +1,10 @@
-import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { IconComponent } from './icon.component';
 
 @Component({
-  selector: 'app-modal',
-  standalone: true,
-  imports: [IconComponent],
-  template: `
+    selector: 'app-modal',
+    imports: [IconComponent],
+    template: `
     @if (open) {
       <div class="backdrop" (click)="close.emit()"></div>
       <section class="modal" role="dialog" aria-modal="true" [attr.aria-label]="title" [style.max-width.px]="width">
@@ -21,7 +20,8 @@ import { IconComponent } from './icon.component';
       </section>
     }
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .backdrop { position: fixed; inset: 0; background: rgba(15, 43, 49, .42); z-index: 200; animation: fade .15s; }
     .modal { position: fixed; z-index: 201; left: 50%; top: 50%; transform: translate(-50%, -50%);
       width: calc(100vw - 32px); max-height: calc(100vh - 48px); display: flex; flex-direction: column;
@@ -33,7 +33,7 @@ import { IconComponent } from './icon.component';
     footer:empty { display: none; }
     @keyframes fade { from { opacity: 0; } }
     @keyframes pop { from { opacity: 0; transform: translate(-50%, -47%); } }
-  `],
+  `]
 })
 export class ModalComponent {
   @Input() open = false;

@@ -10,7 +10,7 @@ import io.ktor.client.request.parameter
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
-import io.ktor.client.statement.readBytes
+import io.ktor.client.statement.readRawBytes
 import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
@@ -111,7 +111,7 @@ class StaffApi(
             throw ApiException("No se pudo descargar el archivo.", code = "SIN_CONEXION")
         }
         if (!res.status.isSuccess()) throw ApiException("No se pudo descargar el archivo (${res.status.value}).", status = res.status.value)
-        return res.readBytes()
+        return res.readRawBytes()
     }
 
     // ---------------------------------------------------------------- caja y comprobantes

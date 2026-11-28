@@ -115,7 +115,7 @@ public class NotificationService {
         return d.substring(0, 1).toUpperCase(ES) + d.substring(1) + " a las " + t.format(HOUR);
     }
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
+    private static final tools.jackson.databind.ObjectMapper JSON = new tools.jackson.databind.ObjectMapper();
 
     private static String dentistText(Appointment a) {
         return a.dentist.getFullName() + (a.dentist.specialty == null || a.dentist.specialty.isBlank() ? "" : " (" + a.dentist.specialty + ")");

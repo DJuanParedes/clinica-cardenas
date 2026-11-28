@@ -1,5 +1,5 @@
 import { DeleteButtonComponent } from '../shared/delete-button.component';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -10,10 +10,9 @@ import { ToastService } from '../core/toast.service';
 import { OnlyDirective } from '../shared/only.directive';
 /** v2.8: plantillas de consentimiento informado (editables) y seguimiento de los enviados para firmar. */
 @Component({
-  selector: 'app-consents',
-  standalone: true,
-  imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink],
-  template: `
+    selector: 'app-consents',
+    imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink],
+    template: `
     <div class="page">
       <header class="page-head"><div><h1>Consentimientos informados</h1>
         <p class="muted">Textos que firman los pacientes. Se envían desde la ficha (pestaña "Fotos y documentos") por WhatsApp, correo o en la tablet.</p></div></header>
@@ -71,7 +70,8 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </div>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .st { margin-bottom: 12px; }
     .ed { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: start; }
     @media (max-width: 900px) { .ed { grid-template-columns: 1fr; } }
@@ -80,7 +80,7 @@ import { OnlyDirective } from '../shared/only.directive';
     .vars { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
     .vars button { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 999px; padding: 2px 8px; font-family: ui-monospace, monospace; font-size: 11.5px; cursor: pointer; }
     textarea { font-size: 14px; line-height: 1.5; } .err { color: var(--gum); font-size: 12.5px; }
-  `],
+  `]
 })
 export class ConsentsComponent implements OnInit {
   private api = inject(Api);

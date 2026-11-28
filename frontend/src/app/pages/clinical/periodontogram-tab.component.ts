@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../../core/api.service';
 import { DeleteButtonComponent } from '../../shared/delete-button.component';
@@ -19,10 +19,9 @@ const blankTooth = (): Tooth => ({ missing: false, implant: false, mobility: 0, 
 
 /** v2.5: periodontograma con índice de placa (%IP), sangrado al sondaje (%SAS) y gráfico de bolsas. */
 @Component({
-  selector: 'app-periodontogram-tab',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, IconComponent, DeleteButtonComponent],
-  template: `
+    selector: 'app-periodontogram-tab',
+    imports: [OnlyDirective, FormsModule, IconComponent, DeleteButtonComponent],
+    template: `
     <section class="panel">
       <div class="panel-head">
         <div>
@@ -36,7 +35,7 @@ const blankTooth = (): Tooth => ({ missing: false, implant: false, mobility: 0, 
         <div class="row wrap">
           @if (!editing) {
             @if (exams.length) {
-              <select class="input" [ngModel]="current?.id" (ngModelChange)="open($event)" aria-label="Examen">
+              <select class="input" [ngModel]="$safeNavigationMigration(current?.id)" (ngModelChange)="open($event)" aria-label="Examen">
                 @for (x of exams; track x.id) { <option [ngValue]="x.id">{{ date(x.examDate) }} · IP {{ x.plaqueIndex }}% · SAS {{ x.bleedingIndex }}%</option> }
               </select>
               @if (current && isToday(current.createdAt)) { <button class="btn" type="button" (click)="edit()"><app-icon name="edit" [size]="15" /> Corregir</button> }
@@ -136,7 +135,8 @@ const blankTooth = (): Tooth => ({ missing: false, implant: false, mobility: 0, 
       }
     </section>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 8px; }
     .kpi { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; }
     .kpi span { font-size: 12px; color: var(--muted); } .kpi strong { font-size: 22px; }
@@ -173,7 +173,7 @@ const blankTooth = (): Tooth => ({ missing: false, implant: false, mobility: 0, 
     .pk { fill: #bfe0ff; } .pk.d4 { fill: #ffd68a; } .pk.d6 { fill: #f8a5b6; }
     .gm { fill: none; stroke: #e11d48; stroke-width: 1.5; }
     .x { stroke: #c9d3d8; stroke-width: 2; }
-  `],
+  `]
 })
 export class PeriodontogramTabComponent implements OnChanges {
   @Input() patientId!: number;

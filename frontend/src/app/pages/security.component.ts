@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 // @ts-ignore: la librería se instala al compilar; su tipado no es necesario aquí
@@ -12,10 +12,9 @@ import { IconComponent } from '../shared/icon.component';
 import { OnlyDirective } from '../shared/only.directive';
 /** Verificación en 2 pasos (TOTP) para la cuenta del personal. */
 @Component({
-  selector: 'app-security',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, IconComponent],
-  template: `
+    selector: 'app-security',
+    imports: [OnlyDirective, FormsModule, IconComponent],
+    template: `
     <div class="page">
       <header class="page-head">
         <h1>Mi seguridad</h1>
@@ -80,7 +79,8 @@ import { OnlyDirective } from '../shared/only.directive';
       </section>
     </div>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .page { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
     .box { padding: 22px; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
     .state { display: flex; gap: 14px; align-items: flex-start; color: var(--teal-strong); }
@@ -96,7 +96,7 @@ import { OnlyDirective } from '../shared/only.directive';
     .choice:hover { border-color: var(--teal); }
     @media (max-width: 640px) { .choices { grid-template-columns: 1fr; } }
     .code { width: 150px; font-size: 20px; letter-spacing: .35em; text-align: center; font-variant-numeric: tabular-nums; }
-  `],
+  `]
 })
 export class SecurityComponent {
   private api = inject(Api);

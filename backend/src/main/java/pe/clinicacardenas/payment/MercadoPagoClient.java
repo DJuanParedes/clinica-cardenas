@@ -1,7 +1,8 @@
 package pe.clinicacardenas.payment;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import pe.clinicacardenas.common.JsonText;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -74,8 +75,8 @@ public class MercadoPagoClient {
         try {
             JsonNode me = call("GET", "/users/me", null, null);
             boolean test = false;
-            for (JsonNode t : me.path("tags")) if ("test_user".equals(t.asText())) test = true;
-            if (me.path("nickname").asText("").toUpperCase().startsWith("TESTUSER")) test = true;
+            for (JsonNode t : me.path("tags")) if ("test_user".equals(JsonText.text(t))) test = true;
+            if (JsonText.text(me.path("nickname"), "").toUpperCase().startsWith("TESTUSER")) test = true;
             testUser = test;
             return test;
         } catch (RuntimeException e) {
@@ -119,7 +120,7 @@ public class MercadoPagoClient {
             HttpResponse<String> res = http.send(b.build(), HttpResponse.BodyHandlers.ofString());
             JsonNode node = res.body() == null || res.body().isBlank() ? json.createObjectNode() : json.readTree(res.body());
             if (res.statusCode() / 100 != 2) {
-                String msg = node.path("message").asText("HTTP " + res.statusCode());
+                String msg = JsonText.text(node.path("message"), "HTTP " + res.statusCode());
                 log.warn("Mercado Pago {} {} → {} {}", method, path, res.statusCode(), msg);
                 if (res.statusCode() == 401) {
                     throw new ApiException(HttpStatus.BAD_GATEWAY, "MP_CREDENCIALES", "Mercado Pago rechazó las credenciales (revisa MP_ACCESS_TOKEN).");

@@ -1,4 +1,4 @@
-import { AfterViewChecked, Component, ElementRef, Input, OnInit, ViewChild, inject } from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, Input, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { apiError, dateTime } from '../core/format';
@@ -8,10 +8,9 @@ import { PUBLIC_STYLES } from './public-styles';
 import { OnlyDirective } from '../shared/only.directive';
 /** v2.8: firma a distancia de un consentimiento informado (enlace por WhatsApp o correo, o tablet de la clínica). */
 @Component({
-  selector: 'app-public-sign',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, LogoComponent],
-  template: `
+    selector: 'app-public-sign',
+    imports: [OnlyDirective, FormsModule, LogoComponent],
+    template: `
     <header class="top"><app-logo [size]="44" /><div><div class="name">{{ d?.clinic || 'Clínica Dental' }}</div><div class="addr">Consentimiento informado</div></div></header>
     <main>
       @if (error && !d) { <div class="card done"><div class="big">🔗</div><h1>Enlace no válido</h1><p class="lead">{{ error }}</p></div> }
@@ -50,14 +49,15 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </main>
   `,
-  styles: [PUBLIC_STYLES + `
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [PUBLIC_STYLES + `
     .doc { white-space: pre-wrap; font-size: 15px; line-height: 1.55; max-height: 55vh; overflow: auto; }
     .pad { width: 100%; height: auto; aspect-ratio: 640 / 220; border: 2px dashed var(--line, #cbd5e1); border-radius: 14px; background: #fff; touch-action: none; }
     .pad.invalid { border-color: var(--gum, #c0264d); }
     .row { display: flex; gap: 10px; align-items: center; }
     .consent input { margin-top: 3px; }
     form.card { margin-top: 14px; }
-  `],
+  `]
 })
 export class PublicSignComponent implements OnInit, AfterViewChecked {
   @Input() token = '';

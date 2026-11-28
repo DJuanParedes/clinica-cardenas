@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, inject } from '@angular/core';
+import { Component, Input, OnChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api.service';
@@ -13,10 +13,9 @@ interface AnamRecord { id: number; templateId: number; templateName: string; que
 
 /** v2.5: anamnesis por plantillas. Las respuestas "Sí" marcadas como alerta suben a la ficha del paciente. */
 @Component({
-  selector: 'app-anamnesis-tab',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, RouterLink, IconComponent],
-  template: `
+    selector: 'app-anamnesis-tab',
+    imports: [OnlyDirective, FormsModule, RouterLink, IconComponent],
+    template: `
     @if (alerts.length) {
       <div class="notice gum alerts" role="alert"><app-icon name="alert" /><div>@for (a of alerts; track a) { <div class="strong">{{ a }}</div> }</div></div>
     }
@@ -101,7 +100,8 @@ interface AnamRecord { id: number; templateId: number; templateName: string; que
       </section>
     </div>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .layout { grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); align-items: start; }
     @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
     .alerts { margin-bottom: 14px; }
@@ -123,7 +123,7 @@ interface AnamRecord { id: number; templateId: number; templateName: string; que
     .rec.on { border-color: var(--teal); background: var(--teal-soft); }
     .red { color: var(--gum); font-weight: 600; }
     .spread { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
-  `],
+  `]
 })
 export class AnamnesisTabComponent implements OnChanges {
   @Input() patientId!: number;

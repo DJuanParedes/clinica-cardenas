@@ -1,5 +1,5 @@
 import { DeleteButtonComponent } from '../shared/delete-button.component';
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -23,10 +23,9 @@ const SHADES = ['A1', 'A2', 'A3', 'A3.5', 'A4', 'B1', 'B2', 'B3', 'B4', 'C1', 'C
 
 /** v2.5: órdenes de laboratorio. Página completa (/laboratorio) o pestaña de la ficha del paciente (con patientId). */
 @Component({
-  selector: 'app-lab-orders',
-  standalone: true,
-  imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, IconComponent, ModalComponent, PatientPickerComponent],
-  template: `
+    selector: 'app-lab-orders',
+    imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, IconComponent, ModalComponent, PatientPickerComponent],
+    template: `
     <div [class.page]="!patientId">
       @if (!patientId) {
         <div class="page-head">
@@ -264,7 +263,8 @@ const SHADES = ['A1', 'A2', 'A3', 'A3.5', 'A4', 'B1', 'B2', 'B3', 'B4', 'C1', 'C
       </div>
     </app-modal>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--surface); margin-bottom: 14px; }
     .seg button { border: 0; background: none; padding: 6px 16px; border-radius: 999px; font: inherit; cursor: pointer; }
     .seg button.on { background: var(--teal-soft); color: var(--teal-strong); font-weight: 700; }
@@ -289,7 +289,7 @@ const SHADES = ['A1', 'A2', 'A3', 'A3.5', 'A4', 'B1', 'B2', 'B3', 'B4', 'C1', 'C
     .tl { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 14px; }
     .tl .voided { text-decoration: line-through; color: var(--muted); }
     .btn.danger { color: var(--gum); border-color: #efc3cf; }
-  `],
+  `]
 })
 export class LabOrdersComponent implements OnInit {
   @Input() patientId?: number;

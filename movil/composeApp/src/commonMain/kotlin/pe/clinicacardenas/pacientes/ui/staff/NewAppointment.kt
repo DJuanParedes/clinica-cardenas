@@ -1,6 +1,7 @@
 package pe.clinicacardenas.pacientes.ui.staff
 
 import androidx.compose.foundation.layout.Arrangement
+import kotlinx.datetime.number
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,7 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -163,7 +164,7 @@ fun NewAppointmentScreen(onClose: () -> Unit, vm: NewAppointmentViewModel = koin
         item { SectionTitle("Día y hora") }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(s.days) { d -> Pill("${diasCortos[d.dayOfWeek.ordinal]} ${d.dayOfMonth}", s.date == d, { vm.date(d) }) }
+                items(s.days) { d -> Pill("${diasCortos[d.dayOfWeek.ordinal]} ${d.day}", s.date == d, { vm.date(d) }) }
             }
         }
         item {

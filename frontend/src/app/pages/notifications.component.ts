@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api, NotificationItem } from '../core/api.service';
@@ -10,10 +10,9 @@ import { TableSearchComponent } from '../shared/table-search.component';
 
 /** HU-23 / HU-24: bitácora de recordatorios y avisos enviados a los pacientes. */
 @Component({
-  selector: 'app-notifications',
-  standalone: true,
-  imports: [FormsModule, RouterLink, IconComponent, PagerComponent, TableSearchComponent],
-  template: `
+    selector: 'app-notifications',
+    imports: [FormsModule, RouterLink, IconComponent, PagerComponent, TableSearchComponent],
+    template: `
     <div class="page">
       <div class="page-head">
         <div>
@@ -87,7 +86,8 @@ import { TableSearchComponent } from '../shared/table-search.component';
       </section>
     </div>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .counters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
     .cnt { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 14px; cursor: pointer; font: inherit; text-align: left; color: inherit; }
     .cnt.on { outline: 2px solid var(--teal); }
@@ -101,7 +101,7 @@ import { TableSearchComponent } from '../shared/table-search.component';
     .key { font-family: ui-monospace, monospace; font-size: 11.5px; }
     @media (max-width: 900px) { .counters { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cnt { min-width: 0; } }
     @media (max-width: 520px) { .counters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  `],
+  `]
 })
 export class NotificationsComponent implements OnInit, OnDestroy {
   filterRows = filterRows;

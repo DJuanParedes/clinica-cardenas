@@ -98,7 +98,9 @@ async function casosLimite(BASE) {
     if (s.closing && s.closing.status === 'CERRADA') await j('POST', `/api/cash/closing/${today}/reopen`, { reason: 'Prueba automática' }, ad);
     const s2 = (await j('GET', '/api/cash/closing?date=' + today, null, cj)).b;
     const cash = Number(s2.methods.find((m) => m.method === 'EFECTIVO').expected);
-    const c = await j('POST', '/api/cash/closing', { date: today, openingFloat: s2.openingFloat, countedCash: cash, nextFloat: 0 }, cj);
+    // Si otras pruebas registraron egresos en efectivo, lo esperado puede quedar negativo: se cuenta 0 y se explica la diferencia.
+    const c = await j('POST', '/api/cash/closing', { date: today, openingFloat: s2.openingFloat, countedCash: Math.max(0, cash), nextFloat: 0,
+      notes: cash < 0 ? 'Prueba automática: egresos de prueba mayores al efectivo' : undefined }, cj);
     expect(c.s === 200, 'cierre ' + c.s + ' ' + JSON.stringify(c.b).slice(0, 150));
     try {
       const p = await newPatient('Caja');

@@ -48,7 +48,7 @@ import pe.clinicacardenas.pacientes.ui.profile.ProfileViewModel
  */
 /** Reloj y claves reales (en las pruebas se reemplazan por versiones controladas). */
 object SystemClock : Clock {
-    override fun now(): Long = kotlinx.datetime.Clock.System.now().toEpochMilliseconds()
+    override fun now(): Long = kotlin.time.Clock.System.now().toEpochMilliseconds()
 }
 
 object RandomKeys : KeyGenerator {

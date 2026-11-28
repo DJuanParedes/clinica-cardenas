@@ -33,8 +33,9 @@ spring:
     locations: classpath:db/migration
   jackson:
     time-zone: America/Lima
-    serialization:
-      write-dates-as-timestamps: false
+    # Jackson 3 (Spring Boot 4): mismos valores por defecto que usaba el sistema con Jackson 2
+    # (fechas como texto ISO, null en campos numéricos permitido, enums por nombre).
+    use-jackson2-defaults: true
   mail:
     host: ${MAIL_HOST:}
     port: ${MAIL_PORT:587}

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api, CashReport } from '../core/api.service';
@@ -12,10 +12,9 @@ import { TableSearchComponent } from '../shared/table-search.component';
 
 /** HU-15: ingresos y egresos de caja por período. */
 @Component({
-  selector: 'app-cash-report',
-  standalone: true,
-  imports: [FormsModule, RouterLink, IconComponent, BarsComponent, HBarsComponent, PagerComponent, TableSearchComponent],
-  template: `
+    selector: 'app-cash-report',
+    imports: [FormsModule, RouterLink, IconComponent, BarsComponent, HBarsComponent, PagerComponent, TableSearchComponent],
+    template: `
     <div class="page">
       <div class="page-head">
         <div>
@@ -104,7 +103,8 @@ import { TableSearchComponent } from '../shared/table-search.component';
       }
     </div>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 16px; margin-bottom: 16px; }
     .filters .input { width: 160px; height: 36px; }
     .figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 18px; }
@@ -121,7 +121,7 @@ import { TableSearchComponent } from '../shared/table-search.component';
     .nowrap { white-space: nowrap; }
     .seg.sm button { height: 28px; font-size: 12.5px; }
     @media (max-width: 900px) { .two { grid-template-columns: 1fr; } .figures { grid-template-columns: 1fr; } .fig { border-right: 0; border-bottom: 1px solid var(--line); } }
-  `],
+  `]
 })
 export class CashReportComponent implements OnInit {
   private api = inject(Api);

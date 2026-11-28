@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
@@ -7,10 +7,9 @@ import { ToastService } from '../core/toast.service';
 
 /** v2.8: reporte anual de la clínica, para ver y descargar en PDF o Excel (CSV). */
 @Component({
-  selector: 'app-annual-report',
-  standalone: true,
-  imports: [FormsModule, RouterLink],
-  template: `
+    selector: 'app-annual-report',
+    imports: [FormsModule, RouterLink],
+    template: `
     <div class="page">
       <div class="page-head">
         <div><h1>Reporte anual</h1><p class="sub">Resumen del año comparado con el anterior, listo para descargar.</p></div>
@@ -53,7 +52,8 @@ import { ToastService } from '../core/toast.service';
       } @else if (!error) { <div class="skeleton" style="height: 300px"></div> }
     </div>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .auto { width: auto; } .err { color: var(--gum); }
     .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .kpis div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: grid; gap: 2px; }
@@ -63,7 +63,7 @@ import { ToastService } from '../core/toast.service';
     .tot td { font-weight: 800; background: var(--surface-2); }
     .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
     @media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
-  `],
+  `]
 })
 export class AnnualReportComponent implements OnInit {
   private api = inject(Api);

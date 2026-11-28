@@ -1,4 +1,4 @@
-# App móvil · Kotlin Multiplatform + Compose Multiplatform (versión 2.5.0)
+# App móvil · Kotlin Multiplatform + Compose Multiplatform (versión 2.6.0)
 
 App de la Clínica Dental Cárdenas para **pacientes** y **personal**. Un solo módulo compartido en Kotlin genera la app de **Android** y la de **iOS**. Consume el servicio REST en `/api/v1`.
 
@@ -26,6 +26,7 @@ El **modo personal** (agenda, ficha, fotos con la cámara, desbloqueo con huella
 ## Arquitectura
 
 ```
+androidApp/  app de Android (Application, manifiesto, íconos, versión y firma) · AGP 9
 composeApp/src/commonMain/kotlin/pe/clinicacardenas/pacientes/
 ├── domain/   modelo, DomainError (sealed), interfaces de repositorio, casos de uso  ← Kotlin puro
 ├── data/     local (SQLDelight), remote (Ktor + ErrorMapper), platform, repository
@@ -41,12 +42,12 @@ Sincronización (`SyncAppointmentsUseCase`): **sube primero y baja después**; m
 
 ## Compilar y probar
 
-Requisitos: JDK 17+, Android SDK 35 (o Android Studio). En la carpeta `movil`:
+Requisitos: JDK 17+, Android SDK 37 (o Android Studio). En la carpeta `movil`:
 
 ```bash
-./gradlew :composeApp:assembleDebug            # APK de desarrollo
-./gradlew :composeApp:testDebugUnitTest        # 27 pruebas (commonTest + JVM)
-./gradlew :composeApp:koverXmlReportDebug      # cobertura (Kover)
+./gradlew :androidApp:assembleDebug            # APK de desarrollo
+./gradlew :composeApp:testAndroidHostTest      # 27 pruebas (commonTest + JVM)
+./gradlew :composeApp:koverXmlReport           # cobertura (Kover)
 ./gradlew :composeApp:iosSimulatorArm64Test    # pruebas en el simulador (solo en macOS)
 ```
 
@@ -55,11 +56,11 @@ Requisitos: JDK 17+, Android SDK 35 (o Android Studio). En la carpeta `movil`:
 El almacén de firma **no está en el repositorio** (`*.jks` está en `.gitignore`). Con el archivo y su contraseña:
 
 ```bash
-./gradlew :composeApp:assembleRelease :composeApp:bundleRelease
+./gradlew :androidApp:assembleRelease :androidApp:bundleRelease
 apksigner sign --ks clinica-cardenas-release.jks --ks-key-alias clinica-release \
-  --out ClinicaCardenas-2.5.0-release.apk composeApp/build/outputs/apk/release/composeApp-release-unsigned.apk
-jarsigner -keystore clinica-cardenas-release.jks composeApp/build/outputs/bundle/release/composeApp-release.aab clinica-release
-apksigner verify --print-certs ClinicaCardenas-2.5.0-release.apk
+  --out ClinicaCardenas-2.6.0-release.apk androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+jarsigner -keystore clinica-cardenas-release.jks androidApp/build/outputs/bundle/release/androidApp-release.aab clinica-release
+apksigner verify --print-certs ClinicaCardenas-2.6.0-release.apk
 ```
 
 Huella SHA-256 del certificado: `3A:95:C5:EE:B0:C0:48:BE:82:90:88:B2:FA:08:63:1E:AF:83:44:6D:40:5A:D5:E2:18:83:E7:0B:5F:96:30:4D`.

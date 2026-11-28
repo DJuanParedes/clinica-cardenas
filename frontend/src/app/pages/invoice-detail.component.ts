@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../core/auth.service';
@@ -11,10 +11,9 @@ import { LogoComponent } from '../shared/logo.component';
 import { OnlyDirective } from '../shared/only.directive';
 /** HU-11 envío a SUNAT y HU-12 consulta / descarga del comprobante. */
 @Component({
-  selector: 'app-invoice-detail',
-  standalone: true,
-  imports: [OnlyDirective, RouterLink, FormsModule, IconComponent, LogoComponent],
-  template: `
+    selector: 'app-invoice-detail',
+    imports: [OnlyDirective, RouterLink, FormsModule, IconComponent, LogoComponent],
+    template: `
     <div class="page">
       <a class="back no-print" routerLink="/comprobantes"><app-icon name="chevronLeft" [size]="16" /> Comprobantes</a>
       @if (!d) {
@@ -122,7 +121,7 @@ import { OnlyDirective } from '../shared/only.directive';
                   }
                 }
                 @if (d.invoice.status === 'RECHAZADO') {
-                  <a class="btn block" routerLink="/comprobantes/nuevo" [queryParams]="{ paciente: d.patient?.id }">Emitir comprobante corregido</a>
+                  <a class="btn block" routerLink="/comprobantes/nuevo" [queryParams]="{ paciente: $safeNavigationMigration(d.patient?.id) }">Emitir comprobante corregido</a>
                 }
                 <div class="row wrap">
                   <button type="button" class="btn sm" (click)="print()"><app-icon name="print" [size]="15" /> Imprimir</button>
@@ -175,7 +174,8 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </div>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .nc { border: 1px solid #f0c9c4; border-radius: 8px; padding: 10px; margin: 8px 0; }
     .danger-outline { color: #b42318; border-color: #f0c9c4; }
     .mail { display: grid; gap: 6px; margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
@@ -205,7 +205,7 @@ import { OnlyDirective } from '../shared/only.directive';
     .kv { grid-template-columns: 100px 1fr; }
     @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } .side { position: static; } .doc { padding: 20px; } .dh { flex-direction: column; } .words { max-width: none; } .foot { flex-direction: column; } }
     @media print { .layout { display: block; } .doc { border: 0; padding: 0; } }
-  `],
+  `]
 })
 export class InvoiceDetailComponent implements OnInit {
   private api = inject(Api);

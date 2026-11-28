@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Api } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { ToastService } from '../../core/toast.service';
@@ -9,10 +9,10 @@ import { IconComponent } from '../../shared/icon.component';
 
 /** HU-05: diagnóstico gráfico por pieza y cara. */
 @Component({
-  selector: 'app-odontogram-tab',
-  standalone: true,
-  imports: [OdontogramComponent, IconComponent],
-  template: `
+    selector: 'app-odontogram-tab',
+    imports: [OdontogramComponent, IconComponent],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    template: `
     <section class="panel">
       <div class="panel-head">
         <div>
@@ -42,7 +42,7 @@ import { IconComponent } from '../../shared/icon.component';
         }
       </div>
     </section>
-  `,
+  `
 })
 export class OdontogramTabComponent implements OnInit {
   private api = inject(Api);

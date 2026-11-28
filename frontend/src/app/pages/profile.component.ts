@@ -1,19 +1,17 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { ToastService } from '../core/toast.service';
 import { apiError, dateTime, initials } from '../core/format';
-import { IconComponent } from '../shared/icon.component';
 
 import { OnlyDirective } from '../shared/only.directive';
 /** Mi perfil: cada usuario actualiza sus datos y su contraseña (exige la actual). */
 @Component({
-  selector: 'app-profile',
-  standalone: true,
-  imports: [OnlyDirective, FormsModule, RouterLink, IconComponent],
-  template: `
+    selector: 'app-profile',
+    imports: [OnlyDirective, FormsModule, RouterLink],
+    template: `
     <div class="page narrow">
       <div class="page-head"><div><h1>Mi perfil</h1><p class="sub">Tus datos de contacto y tu contraseña. El puesto y los permisos los asigna administración.</p></div></div>
       @if (p) {
@@ -58,7 +56,8 @@ import { OnlyDirective } from '../shared/only.directive';
       }
     </div>
   `,
-  styles: [`
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styles: [`
     .narrow { max-width: 980px; }
     .hero { display: flex; gap: 16px; align-items: center; padding: 18px; margin-bottom: 14px; }
     .hero h2 { margin: 0; }
@@ -67,7 +66,7 @@ import { OnlyDirective } from '../shared/only.directive';
     .err { color: var(--gum-ink, #b4234a); font-size: 12.5px; }
     .hint { color: var(--ink-3); font-size: 12.5px; }
     @media (max-width: 800px) { .grid.two { grid-template-columns: 1fr; } }
-  `],
+  `]
 })
 export class ProfileComponent implements OnInit {
   private api = inject(Api);

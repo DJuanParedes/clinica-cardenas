@@ -24,7 +24,7 @@
  *   - Idempotencia: la "clave" identifica el mensaje. Si llega de nuevo, NO se reenvía: se responde duplicado=true.
  *   - Los recordatorios se envían a su hora con un planificador interno y el resultado se informa al sistema
  *     central por webhook (X-Webhook-Token). Si el webhook falla, se reintenta.
- * Node 20 + nodemailer.
+ * Node 24 + nodemailer.
  */
 const http = require('http');
 const fs = require('fs');

@@ -16,7 +16,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.FileProvider
 import pe.clinicacardenas.pacientes.MainActivity
-import pe.clinicacardenas.pacientes.R
+import pe.clinicacardenas.pacientes.shared.R
 import java.io.File
 
 class AndroidPlatformActions(private val context: Context) : PlatformActions {
