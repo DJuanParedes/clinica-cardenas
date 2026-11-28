@@ -8,9 +8,9 @@ jobs:
     steps:
       - run: |
           B=https://clinica-cardenas.chilecentral.cloudapp.azure.com
-          echo "salud: $(curl -s $B/actuator/health)"
-          main=$(curl -s $B/ | grep -oE 'main-[A-Za-z0-9]+\.js' | head -1); echo "bundle: $main"
-          echo "angular: $(curl -s $B/$main | grep -oE '"(18|22)\.[0-9]+\.[0-9]+"' | sort -u | tr '\n' ' ')"
+          main=$(curl -s $B/ | grep -oE 'main-[A-Za-z0-9_-]+\.js' | head -1); echo "bundle: $main"
+          for f in $main $(curl -s $B/$main | grep -oE 'chunk-[A-Za-z0-9_-]+\.js' | sort -u); do curl -s $B/$f; done > todo.js
+          echo "angular: $(grep -oE '"(18|19|20|21|22)\.[0-9]+\.[0-9]+"' todo.js | sort -u | tr '\n' ' ')"
           echo "login incorrecto: $(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"username":"no-existe-prueba","password":"x"}' $B/api/auth/login)"
           echo "reserva web: $(curl -s -o /dev/null -w '%{http_code}' $B/reservar)"
           curl -sI $B/ | grep -iE "strict-transport|x-content-type|^HTTP"
