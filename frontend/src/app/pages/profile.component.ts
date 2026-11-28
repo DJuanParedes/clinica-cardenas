@@ -5,13 +5,12 @@ import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { ToastService } from '../core/toast.service';
 import { apiError, dateTime, initials } from '../core/format';
-import { IconComponent } from '../shared/icon.component';
 
 import { OnlyDirective } from '../shared/only.directive';
 /** Mi perfil: cada usuario actualiza sus datos y su contraseña (exige la actual). */
 @Component({
     selector: 'app-profile',
-    imports: [OnlyDirective, FormsModule, RouterLink, IconComponent],
+    imports: [OnlyDirective, FormsModule, RouterLink],
     template: `
     <div class="page narrow">
       <div class="page-head"><div><h1>Mi perfil</h1><p class="sub">Tus datos de contacto y tu contraseña. El puesto y los permisos los asigna administración.</p></div></div>

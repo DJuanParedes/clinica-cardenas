@@ -1,7 +1,7 @@
 import { DeleteButtonComponent } from '../shared/delete-button.component';
 import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Api, CommissionRule } from '../core/api.service';
 import { ToastService } from '../core/toast.service';
 import { Dentist, Procedure } from '../core/models';
@@ -20,7 +20,7 @@ type Tab = 'reglas' | 'calcular' | 'liquidaciones';
 /** HU-16 reglas · HU-17 cálculo · HU-18 liquidación de comisiones. */
 @Component({
     selector: 'app-commissions',
-    imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, IconComponent, ModalComponent, PagerComponent, TableSearchComponent],
+    imports: [OnlyDirective, DeleteButtonComponent, FormsModule, IconComponent, ModalComponent, PagerComponent, TableSearchComponent],
     template: `
     <div class="page">
       <div class="page-head">
