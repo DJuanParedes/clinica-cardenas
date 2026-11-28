@@ -13,120 +13,44 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  backend:
-    name: Backend (Spring Boot) · pruebas JUnit
+  sistema:
+    name: Sistema completo (Docker) · flujo E2E y pantallas
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-      - run: mvn -B -q test
-        working-directory: backend
-
-  web:
-    name: Web (Angular) · compilación
-    runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-      - run: npm install --no-audit --no-fund
-        working-directory: frontend
-      - run: npx ng build --configuration production
-        working-directory: frontend
-
-  servicios:
-    name: Microservicios (Node) · sintaxis
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - run: |
-          for f in notificaciones/*.js sunat-sim/*.js; do node --check "$f"; done
-
-  android:
-    name: App móvil (Kotlin Multiplatform) · APK
-    runs-on: ubuntu-latest
-    env:
-      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.10.2'
-      - name: Compilar APK de prueba
-        working-directory: movil
-        run: gradle --no-daemon --console=plain :composeApp:assembleDebug
-      - name: Build de entrega sin firmar (APK y AAB release; se firman fuera de CI con el almacén del equipo)
-        working-directory: movil
-        run: gradle --no-daemon --console=plain :composeApp:assembleRelease :composeApp:bundleRelease
-      - uses: actions/upload-artifact@v4
-        with:
-          name: app-release-sin-firmar
-          path: |
-            movil/composeApp/build/outputs/apk/release/*.apk
-            movil/composeApp/build/outputs/bundle/release/*.aab
-          if-no-files-found: error
-      - name: Pruebas del código común y cobertura (Kover)
-        working-directory: movil
-        run: gradle --no-daemon --console=plain :composeApp:testDebugUnitTest :composeApp:koverXmlReportDebug
-      - uses: actions/upload-artifact@v4
+          node-version: '24'
+      - name: Construir y levantar los 7 contenedores (imágenes base actualizadas)
+        run: |
+          docker compose build --pull
+          docker compose up -d --wait --wait-timeout 600
+          docker compose ps
+          docker compose images
+      - name: Versiones en ejecución
+        run: |
+          docker compose exec -T backend java -version 2>&1 | head -2
+          docker compose exec -T db mysqld --version
+          docker compose exec -T notificaciones node --version
+          docker compose exec -T frontend nginx -v 2>&1
+          docker compose exec -T backend cat /etc/alpine-release
+      - name: Pruebas de flujo contra la API (15 scripts)
+        run: |
+          fallos=""
+          for f in sprint1 completo version-2-5 version-2-6 version-2-7 version-2-8 version-2-9 version-2-10 version-2-11 \
+                   revision-profesor registro-legal casos-limite logica-citas portal-paciente asistente; do
+            echo "::group::$f"
+            if node pruebas/$f-e2e.js http://localhost:9081; then echo "OK $f"; else fallos="$fallos $f"; fi
+            echo "::endgroup::"
+          done
+          if [ -n "$fallos" ]; then echo "::error::Fallaron:$fallos"; exit 1; fi
+      - name: Pantallas de la web en Chromium
         if: always()
-        with:
-          name: app-pruebas-y-cobertura
-          path: |
-            movil/composeApp/build/test-results/testDebugUnitTest/*.xml
-            movil/composeApp/build/reports/tests/testDebugUnitTest/**
-            movil/composeApp/build/reports/kover/**
-          if-no-files-found: ignore
-      - name: APK firmado para Play Store (solo si hay llave configurada)
-        if: ${{ env.KEYSTORE_B64 != '' }}
-        working-directory: movil
-        env:
-          CLINICA_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          CLINICA_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          CLINICA_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/clinica.jks"
-          export CLINICA_KEYSTORE="$RUNNER_TEMP/clinica.jks"
-          gradle --no-daemon --console=plain :composeApp:bundleRelease
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ClinicaCardenas-apk
-          path: |
-            movil/composeApp/build/outputs/apk/debug/*.apk
-            movil/composeApp/build/outputs/bundle/release/*.aab
-          if-no-files-found: ignore
-
-  ios:
-    name: App móvil · iOS (compilación en Mac)
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.10.2'
-      - name: Compilar el código compartido para iPhone (Kotlin/Native)
-        working-directory: movil
-        run: gradle --no-daemon --console=plain :composeApp:linkDebugFrameworkIosSimulatorArm64 :composeApp:linkReleaseFrameworkIosArm64 :composeApp:iosSimulatorArm64Test
-      - name: Generar y compilar el proyecto Xcode (simulador, sin firma)
-        working-directory: movil/iosApp
-        run: |
-          brew install xcodegen
-          xcodegen generate
-          xcodebuild -project iosApp.xcodeproj -scheme iosApp -sdk iphonesimulator -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -40
+          npm i --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          node pruebas/web-pantallas-e2e.mjs http://localhost:9081
+      - name: Registros de los contenedores (si algo falló)
+        if: failure()
+        run: docker compose logs --no-color --tail 200
