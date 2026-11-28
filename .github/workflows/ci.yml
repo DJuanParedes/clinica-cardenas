@@ -6,6 +6,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for a in org/jetbrains/androidx/lifecycle/lifecycle-viewmodel-compose org/jetbrains/compose/material3/material3 org/jetbrains/compose/runtime/runtime io/insert-koin/koin-compose-viewmodel org/jetbrains/compose/ui/ui; do
-            echo "R $a: $(curl -sL "https://repo1.maven.org/maven2/$a/maven-metadata.xml" | grep -oE '<version>[^<]+' | sed 's/<version>//' | sort -V | tail -14 | tr '\n' ' ')"; done
-          curl -sL "https://repo1.maven.org/maven2/org/jetbrains/compose/compose-gradle-plugin/1.12.2/compose-gradle-plugin-1.12.2.pom" | head -60
+          for i in library/sonarqube sonarsource/sonar-scanner-cli library/postgres; do echo "R $i: $(curl -s "https://hub.docker.com/v2/repositories/$i/tags?page_size=100&ordering=last_updated" | jq -r '.results[].name' | sort -V | tail -40 | tr '\n' ' ')"; done
+          curl -sL https://repo1.maven.org/maven2/org/sonarsource/scanner/maven/sonar-maven-plugin/maven-metadata.xml | grep -oE '<version>[^<]+' | tail -3
