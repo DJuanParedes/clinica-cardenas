@@ -2,8 +2,15 @@ name: CI
 on:
   workflow_dispatch:
 jobs:
-  sondeo:
+  produccion:
+    name: Verificación de producción (solo lectura)
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for p in 1 2 3; do curl -s "https://hub.docker.com/v2/repositories/library/gradle/tags?page_size=100&page=$p&name=9.9" | jq -r '.results[].name'; done | sort -u | tr '\n' ' '
+          B=https://clinica-cardenas.chilecentral.cloudapp.azure.com
+          echo "salud: $(curl -s $B/actuator/health)"
+          main=$(curl -s $B/ | grep -oE 'main-[A-Za-z0-9]+\.js' | head -1); echo "bundle: $main"
+          echo "angular: $(curl -s $B/$main | grep -oE '"(18|22)\.[0-9]+\.[0-9]+"' | sort -u | tr '\n' ' ')"
+          echo "login incorrecto: $(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"username":"no-existe-prueba","password":"x"}' $B/api/auth/login)"
+          echo "reserva web: $(curl -s -o /dev/null -w '%{http_code}' $B/reservar)"
+          curl -sI $B/ | grep -iE "strict-transport|x-content-type|^HTTP"
