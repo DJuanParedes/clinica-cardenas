@@ -6,19 +6,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          g(){ curl -s "https://dl.google.com/dl/android/maven2/$1/maven-metadata.xml" | grep -oE "<version>[^<]+" | sed 's/<version>//' | grep -viE "alpha|beta|rc" | sort -V | tail -${2:-6} | tr '\n' ' '; }
-          echo "R AGP: $(g com/android/tools/build/gradle 40)"
-          echo "R activity-compose: $(g androidx/activity/activity-compose)"
-          echo "R core-ktx: $(g androidx/core/core-ktx)"
-          mv(){ curl -s "https://repo1.maven.org/maven2/$1/maven-metadata.xml" | grep -oE "<version>[^<]+" | sed 's/<version>//' | grep -viE "alpha|beta|rc|-m[0-9]|snapshot|dev|eap" | sort -V | tail -8 | tr '\n' ' '; }
-          echo "R jb-lifecycle: $(mv org/jetbrains/androidx/lifecycle/lifecycle-viewmodel-compose)"
-          echo "R jb-material3: $(mv org/jetbrains/compose/material3/material3)"
-          echo "R compose-runtime: $(mv org/jetbrains/compose/runtime/runtime)"
-          echo "R koin-compose-viewmodel: $(mv io/insert-koin/koin-compose-viewmodel)"
-          echo "R gradle: $(curl -s https://services.gradle.org/versions/all | jq -r '.[]|select(.snapshot==false and .nightly==false and .rcFor=="" and .milestoneFor=="")|.version' | sort -V | tail -30 | tr '\n' ' ')"
-          echo "R xcode: $(ls /Applications 2>/dev/null)"
-      - run: curl -s "https://dl.google.com/dl/android/studio/metadata/distributions.json" | head -c 300; echo
-  mac:
-    runs-on: macos-15
-    steps:
-      - run: echo "R xcodes $(ls /Applications | grep -i xcode | tr '\n' ' ')"; xcodebuild -version
+          for a in org/jetbrains/androidx/lifecycle/lifecycle-viewmodel-compose org/jetbrains/compose/material3/material3 org/jetbrains/compose/runtime/runtime io/insert-koin/koin-compose-viewmodel org/jetbrains/compose/ui/ui; do
+            echo "R $a: $(curl -sL "https://repo1.maven.org/maven2/$a/maven-metadata.xml" | grep -oE '<version>[^<]+' | sed 's/<version>//' | sort -V | tail -14 | tr '\n' ' ')"; done
+          curl -sL "https://repo1.maven.org/maven2/org/jetbrains/compose/compose-gradle-plugin/1.12.2/compose-gradle-plugin-1.12.2.pom" | head -60
