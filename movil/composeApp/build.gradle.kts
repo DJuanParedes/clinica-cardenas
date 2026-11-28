@@ -12,6 +12,9 @@ plugins {
 }
 
 kotlin {
+    // Clock/Instant de la librería estándar (kotlin.time), que reemplazan a los de kotlinx-datetime 0.6.
+    compilerOptions { optIn.add("kotlin.time.ExperimentalTime") }
+
     androidTarget {
         @OptIn(ExperimentalKotlinGradlePluginApi::class)
         compilerOptions {
@@ -81,8 +84,8 @@ android {
         applicationId = "pe.clinicacardenas.pacientes"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 7
-        versionName = "2.5.0"
+        versionCode = 8
+        versionName = "2.6.0"
     }
     packaging {
         resources {

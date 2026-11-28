@@ -1,7 +1,8 @@
 package pe.clinicacardenas.pacientes.ui.components
 
 import androidx.compose.ui.graphics.Color
-import kotlinx.datetime.Clock
+import kotlinx.datetime.number
+import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -42,15 +43,15 @@ object Fmt {
     }
 
     fun longDate(date: LocalDate): String =
-        "${dias[date.dayOfWeek.ordinal]} ${date.dayOfMonth} de ${meses[date.monthNumber - 1]}"
+        "${dias[date.dayOfWeek.ordinal]} ${date.day} de ${meses[date.month.number - 1]}"
 
     fun shortDate(iso: String): String {
         val d = parse(iso).date
-        return "${d.dayOfMonth} ${mesesCortos[d.monthNumber - 1]} ${d.year}"
+        return "${d.day} ${mesesCortos[d.month.number - 1]} ${d.year}"
     }
 
-    fun dayNumber(iso: String) = parse(iso).dayOfMonth.toString()
-    fun monthShort(iso: String) = mesesCortos[parse(iso).monthNumber - 1].uppercase()
+    fun dayNumber(iso: String) = parse(iso).day.toString()
+    fun monthShort(iso: String) = mesesCortos[parse(iso).month.number - 1].uppercase()
 
     fun money(v: Double): String {
         val cents = (abs(v) * 100).roundToLong()

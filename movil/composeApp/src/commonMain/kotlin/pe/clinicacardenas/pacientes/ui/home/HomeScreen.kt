@@ -362,7 +362,7 @@ private fun SyncPanel(sync: SyncStatus, offline: Boolean, onSync: () -> Unit, on
 }
 
 private fun ageText(at: Long): String {
-    val min = ((kotlinx.datetime.Clock.System.now().toEpochMilliseconds() - at) / 60_000).coerceAtLeast(0)
+    val min = ((kotlin.time.Clock.System.now().toEpochMilliseconds() - at) / 60_000).coerceAtLeast(0)
     return when {
         min < 1 -> "hace un momento"
         min < 60 -> "hace $min min"

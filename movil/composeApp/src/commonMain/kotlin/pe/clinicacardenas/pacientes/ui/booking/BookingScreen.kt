@@ -97,7 +97,7 @@ fun BookingScreen(target: BookingTarget, onClose: (changed: Boolean) -> Unit) {
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(s.days) { d ->
-                    Pill("${diasCortos[d.dayOfWeek.ordinal]} ${d.dayOfMonth}", s.date == d, { vm.date(d) })
+                    Pill("${diasCortos[d.dayOfWeek.ordinal]} ${d.day}", s.date == d, { vm.date(d) })
                 }
             }
         }

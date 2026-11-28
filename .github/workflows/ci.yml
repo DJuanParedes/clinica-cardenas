@@ -104,7 +104,9 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.10.2'
+          gradle-version: '8.14.8'
+      - name: Imagen Docker para compilar el APK en Windows (construir-apk.bat)
+        run: docker build -q -t clinica-apk movil/docker
       - name: Compilar APK de prueba
         working-directory: movil
         run: gradle --no-daemon --console=plain :composeApp:assembleDebug
@@ -160,7 +162,9 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.10.2'
+          gradle-version: '8.14.8'
+      - name: Usar Xcode 26 (requerido por Kotlin 2.4 / iOS 26 SDK)
+        run: sudo xcode-select -s /Applications/Xcode_26.3.app && xcodebuild -version
       - name: Compilar el código compartido para iPhone (Kotlin/Native)
         working-directory: movil
         run: gradle --no-daemon --console=plain :composeApp:linkDebugFrameworkIosSimulatorArm64 :composeApp:linkReleaseFrameworkIosArm64 :composeApp:iosSimulatorArm64Test
