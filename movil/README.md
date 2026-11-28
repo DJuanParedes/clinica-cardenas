@@ -26,13 +26,13 @@ El **modo personal** (agenda, ficha, fotos con la cámara, desbloqueo con huella
 ## Arquitectura
 
 ```
-androidApp/  app de Android (MainActivity, manifiesto, íconos, firma) · AGP 9
+androidApp/  app de Android (Application, manifiesto, íconos, versión y firma) · AGP 9
 composeApp/src/commonMain/kotlin/pe/clinicacardenas/pacientes/
 ├── domain/   modelo, DomainError (sealed), interfaces de repositorio, casos de uso  ← Kotlin puro
 ├── data/     local (SQLDelight), remote (Ktor + ErrorMapper), platform, repository
 ├── di/       Modules.kt (Koin)
 └── ui/       pantalla + ViewModel (StateFlow) por carpeta
-androidMain/  AndroidTokenStorage (Keystore AES-GCM), AndroidPlatformActions, ReminderReceiver
+androidMain/  MainActivity, AndroidTokenStorage (Keystore AES-GCM), AndroidPlatformActions, ReminderReceiver
 iosMain/      MainViewController, IosTokenStorage (Keychain), IosPlatformActions
 commonTest/   ErrorMapperTest, OfflineSyncTest, ApiContractTest, ReminderSchedulerTest
 androidUnitTest/ LocalDataTest (SQLite real en memoria)

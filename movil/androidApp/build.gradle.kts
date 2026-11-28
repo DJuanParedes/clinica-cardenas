@@ -1,9 +1,7 @@
-// App de Android (punto de entrada): MainActivity, Application, manifiesto, íconos y firma para Google Play.
-// Todo el código de la app (pantallas, datos, dominio) está en :composeApp y se comparte con iOS.
+// App de Android: Application, manifiesto, íconos, versión y firma para Google Play.
+// Las pantallas, la MainActivity y la lógica están en :composeApp (librería multiplataforma compartida con iOS).
 plugins {
     alias(libs.plugins.androidApplication)
-    alias(libs.plugins.composeMultiplatform)
-    alias(libs.plugins.composeCompiler)
 }
 
 kotlin {
@@ -55,9 +53,6 @@ android {
 
 dependencies {
     implementation(projects.composeApp)
-    implementation(compose.runtime)
-    implementation(compose.ui)
-    implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.koin.core)
     implementation(libs.ktor.client.okhttp)

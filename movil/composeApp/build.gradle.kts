@@ -15,7 +15,7 @@ kotlin {
     compilerOptions { optIn.add("kotlin.time.ExperimentalTime") }
 
     // AGP 9: el código compartido es una librería multiplataforma; la app de Android vive en :androidApp.
-    androidLibrary {
+    android {
         namespace = "pe.clinicacardenas.pacientes.shared"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
