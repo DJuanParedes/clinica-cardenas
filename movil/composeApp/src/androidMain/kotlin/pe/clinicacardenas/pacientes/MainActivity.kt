@@ -201,7 +201,8 @@ class MainActivity : ComponentActivity() {
         when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ->
                 builder.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL)
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> builder.setDeviceCredentialAllowed(true)
+            // Android 10 no tiene setAllowedAuthenticators: ahí se usa la API anterior a propósito.
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> @Suppress("DEPRECATION") builder.setDeviceCredentialAllowed(true)
             else -> builder.setNegativeButton("Cancelar", mainExecutor) { _, _ -> onResult(false) }
         }
         var done = false
