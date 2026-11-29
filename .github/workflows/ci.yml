@@ -126,7 +126,7 @@ jobs:
           gradle-version: '9.9.3'
       - name: Compilar APK de prueba
         working-directory: movil
-        run: gradle --no-daemon --console=plain --warning-mode all :androidApp:assembleDebug
+        run: gradle --no-daemon --console=plain :androidApp:assembleDebug
       - name: Build de entrega sin firmar (APK y AAB release; se firman fuera de CI con el almacén del equipo)
         working-directory: movil
         run: gradle --no-daemon --console=plain :androidApp:assembleRelease :androidApp:bundleRelease
