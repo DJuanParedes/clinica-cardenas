@@ -71,6 +71,23 @@ async function cajaCuadre(BASE) {
     return 'rechazó S/ 80 y aceptó S/ 30; saldo 0';
   });
 
+  await check('Lo facturado al cobrar no se vuelve a facturar (solo el saldo del procedimiento)', async () => {
+    const b1 = await j('POST', `/api/cash/payments/${pays[1].id}/invoice`, {}, ad);
+    expect(b1.s === 200 && b1.b.invoice, 'boleta del cobro parcial ' + b1.s);
+    const items = (await j('GET', `/api/billing/patients/${pat.id}/billable-items`, null, ad)).b;
+    const r36 = items.find((i) => i.treatmentItemId === resina36);
+    expect(r36 && r36.price === 80 && r36.alreadyInvoiced === 100, 'facturable: ' + JSON.stringify(r36));
+    const body = (amt) => ({ docType: '03', patientId: pat.id, customerDocType: '1', customerDocNumber: pat.docNumber, customerName: 'María Cuadre Caja',
+      items: [{ description: 'Restauración con resina compuesta', quantity: 1, unitPrice: amt, treatmentItemId: resina36 }] });
+    const dup = await j('POST', '/api/billing/invoices', body(180), ad);
+    expect(dup.s === 409 && dup.b.code === 'ITEM_FACTURADO_PARCIAL', 'doble facturación ' + dup.s + ' ' + dup.b.code);
+    const ok = await j('POST', '/api/billing/invoices', body(80), ad);
+    expect(ok.s === 201 || ok.s === 200, 'saldo ' + ok.s + ' ' + JSON.stringify(ok.b).slice(0, 150));
+    const again = await j('POST', `/api/cash/payments/${pays[3].id}/invoice`, {}, ad);
+    expect(again.s === 200 && again.b.invoice === ok.b.invoice.fullNumber, 'el cobro de S/ 30 debía quedar en la boleta del saldo: ' + again.b.invoice);
+    return `boleta ${b1.b.invoice} (S/ 100) + ${ok.b.invoice.fullNumber} (S/ 80) = S/ 180`;
+  });
+
   await check('Sobrepago rechazado y cobro anulado fuera de la caja', async () => {
     const over = await j('POST', '/api/cash/payments', { patientId: pat.id, treatmentItemId: resina46, amount: 200, method: 'EFECTIVO' }, cj);
     expect(over.s === 409 && over.b.code === 'IMPORTE_EXCEDE', 'sobrepago ' + over.s);
