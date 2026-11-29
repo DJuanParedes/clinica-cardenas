@@ -82,6 +82,15 @@ public class PaymentInvoiceService {
                     """, itemId);
             if (!it.isEmpty()) {
                 Map<String, Object> i = it.get(0);
+                // v2.21.2: si el procedimiento ya se facturó completo, el cobro queda en ese comprobante (no se emite otro).
+                if (i.get("invoice_id") != null) {
+                    long invId = ((Number) i.get("invoice_id")).longValue();
+                    List<String> st = jdbc.queryForList("select status from invoices where id = ?", String.class, invId);
+                    if (!st.isEmpty() && !"RECHAZADO".equals(st.get(0)) && !"ANULADO".equals(st.get(0))) {
+                        jdbc.update("update payments set invoice_id = ? where id = ?", invId, paymentId);
+                        return invId;
+                    }
+                }
                 String name = (String) i.get("name") + (i.get("tooth") == null ? "" : " (pieza " + i.get("tooth") + ")");
                 boolean single = ((Number) i.get("cobros")).intValue() == 1;
                 boolean paidOff = ((BigDecimal) i.get("pending")).signum() <= 0;

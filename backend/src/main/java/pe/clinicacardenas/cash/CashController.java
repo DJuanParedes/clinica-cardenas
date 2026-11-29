@@ -43,7 +43,7 @@ public class CashController {
                                    @RequestParam(name = "comprobante", defaultValue = "false") boolean comprobante,
                                    org.springframework.security.core.Authentication auth) {
         closings.ensureOpen(Dates.today());
-        Map<String, Object> out = service.registerPayment(req);
+        Map<String, Object> out = service.registerPayment(req, true);
         boolean canInvoice = auth != null && auth.getAuthorities().stream().anyMatch(a -> "COMPROBANTES".equals(a.getAuthority()));
         if (comprobante && canInvoice && out.get("payment") instanceof Payment p) {
             Map<String, Object> copy = new java.util.LinkedHashMap<>(out);

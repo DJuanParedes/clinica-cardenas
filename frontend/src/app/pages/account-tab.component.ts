@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Account, Api } from '../core/api.service';
+import { Account, Api, Obligation } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { ITEM_LABEL, ITEM_TONE, METHOD_LABEL, dateTime, shortDate, soles } from '../core/format';
 import { IconComponent } from '../shared/icon.component';
@@ -34,9 +34,9 @@ import { IconComponent } from '../shared/icon.component';
                   <td><div class="strong">{{ o.procedure }}{{ o.tooth ? ' · pieza ' + o.tooth : '' }}</div>
                     <div class="muted small"><span class="tag" [class]="'tag ' + itemTone(o.status)">{{ itemLabel(o.status) }}</span> {{ o.doneAt ? date(o.doneAt) : o.planTitle }}</div></td>
                   <td class="right tabular">{{ money(o.price) }}</td>
-                  <td class="right tabular strong" [class.owe]="o.pending > 0 && o.status === 'REALIZADO'">{{ o.pending > 0 ? money(o.pending) : 'Pagado' }}</td>
+                  <td class="right tabular strong" [class.owe]="due(o) > 0 && o.status === 'REALIZADO'">{{ due(o) > 0 ? money(due(o)) : (o.pending > 0 ? 'Cubierto a cuenta' : 'Pagado') }}</td>
                   <td class="right">
-                    @if (o.pending > 0 && auth.can('CAJA_COBRAR')) {
+                    @if (due(o) > 0 && auth.can('CAJA_COBRAR')) {
                       <a class="btn sm" routerLink="/caja/cobro" [queryParams]="{ paciente: a.patient.id, item: o.treatmentItemId }">Cobrar</a>
                     }
                   </td>
@@ -104,4 +104,5 @@ export class AccountTabComponent implements OnChanges {
   method(m: string) { return METHOD_LABEL[m] || m; }
   itemLabel(s: string) { return ITEM_LABEL[s] || s; }
   itemTone(s: string) { return ITEM_TONE[s] || 'grey'; }
+  due(o: Obligation): number { return o.toPay ?? o.pending; }
 }

@@ -125,6 +125,9 @@ public class OnlineChargeService {
             BigDecimal pending = (BigDecimal) rows.get(0).get("pending");
             if (pending.signum() <= 0) throw ApiException.conflict("ITEM_PAGADO", "Ese procedimiento ya está pagado.");
             if (amount.compareTo(pending) > 0) throw ApiException.field(AMOUNT, "Máximo S/ " + pending.setScale(2, RoundingMode.HALF_UP).toPlainString() + " para este procedimiento.");
+            BigDecimal toPay = cash.itemToPay(p.id, r.treatmentItemId());
+            if (toPay.signum() <= 0) throw ApiException.conflict("CUBIERTO_A_CUENTA", "Ese procedimiento ya está cubierto con los pagos a cuenta del paciente.");
+            if (amount.compareTo(toPay) > 0) throw ApiException.field(AMOUNT, "Máximo S/ " + toPay.setScale(2, RoundingMode.HALF_UP).toPlainString() + " (el resto ya se pagó a cuenta).");
             concept = (String) rows.get(0).get("name");
         }
         String description = r.description() != null && !r.description().isBlank() ? r.description().trim() : concept;

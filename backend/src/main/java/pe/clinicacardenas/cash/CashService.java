@@ -172,6 +172,16 @@ public class CashService {
             mv.put("paymentId", pay.id);
             moves.add(mv);
         }
+        // v2.21.2: los pagos "a cuenta" se descuentan de lo pendiente de cada procedimiento (primero los realizados,
+        // en orden). Antes la caja proponía cobrar el procedimiento completo aunque el paciente ya lo tuviera cubierto.
+        BigDecimal free = unapplied;
+        for (Map<String, Object> o : obligations) {
+            BigDecimal pend = (BigDecimal) o.get("pending");
+            BigDecimal cov = free.min(pend).max(BigDecimal.ZERO);
+            o.put("coveredByCredit", money(cov));
+            o.put("toPay", money(pend.subtract(cov)));
+            free = free.subtract(cov);
+        }
         moves.sort(Comparator.comparing(m -> (LocalDateTime) m.get("date"), Comparator.nullsLast(Comparator.naturalOrder())));
         BigDecimal running = BigDecimal.ZERO;
         for (Map<String, Object> mv : moves) {
@@ -200,8 +210,27 @@ public class CashService {
      * READ_COMMITTED + bloqueo del procedimiento: dos cobros simultáneos del mismo procedimiento no pueden
      * superar entre ambos su saldo pendiente.
      */
+    /** Lo que de verdad falta cobrar de un procedimiento, ya descontados los pagos a cuenta del paciente. */
+    @Transactional(readOnly = true)
+    public BigDecimal itemToPay(Long patientId, Long itemId) {
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> obs = (List<Map<String, Object>>) balanceInternal(patientId).get("obligations");
+        for (Map<String, Object> o : obs) if (itemId.equals(o.get("treatmentItemId"))) return (BigDecimal) o.get("toPay");
+        return BigDecimal.ZERO;
+    }
+
+    /** Cobro desde la app o desde Mercado Pago: el dinero ya se recibió, se registra tal cual. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> registerPayment(PaymentRequest r) {
+        return registerPayment(r, false);
+    }
+
+    /**
+     * @param checkCredit cobro en caja: no deja cobrar un procedimiento que ya cubren los pagos a cuenta del paciente
+     *                    (evita cobrar dos veces lo mismo).
+     */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Map<String, Object> registerPayment(PaymentRequest r, boolean checkCredit) {
         Map<String, String> e = new LinkedHashMap<>();
         Patient p = patient(r.patientId());
         BigDecimal amount = r.amount() == null ? null : money(r.amount());
@@ -241,6 +270,16 @@ public class CashService {
                 throw ApiException.conflict("IMPORTE_EXCEDE", "El importe supera lo pendiente de \"" + it.get("name") + "\" (S/ "
                         + pending.toPlainString() + "). Registra la diferencia como pago a cuenta.",
                         Map.of(AMOUNT, "Máximo S/ " + pending.toPlainString() + " para este procedimiento."));
+            }
+            if (checkCredit) {
+                BigDecimal toPay = itemToPay(p.id, r.treatmentItemId());
+                if (amount.compareTo(toPay) > 0) {
+                    BigDecimal cov = pending.subtract(toPay);
+                    String msg = toPay.signum() == 0
+                            ? "\"" + it.get("name") + "\" ya está cubierto con los pagos a cuenta del paciente (S/ " + cov.toPlainString() + "). No hace falta cobrarlo otra vez."
+                            : "El paciente ya tiene S/ " + cov.toPlainString() + " pagados a cuenta para \"" + it.get("name") + "\": solo falta cobrar S/ " + toPay.toPlainString() + ".";
+                    throw ApiException.conflict("CUBIERTO_A_CUENTA", msg, Map.of(AMOUNT, "Máximo S/ " + toPay.toPlainString() + " (el resto ya se pagó a cuenta)."));
+                }
             }
             concept = (String) it.get("name");
         }

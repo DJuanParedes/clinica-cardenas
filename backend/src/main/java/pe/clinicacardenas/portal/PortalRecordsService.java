@@ -132,10 +132,16 @@ public class PortalRecordsService {
             paidAll = paidAll.add(paid);
         }
         Map<String, Object> out = new LinkedHashMap<>();
+        // v2.21.2: los pagos "a cuenta" (sin procedimiento) también reducen lo que el paciente debe.
+        BigDecimal onAccount = jdbc.queryForObject("""
+                select coalesce(sum(amount), 0) from payments
+                 where patient_id = ? and status = 'VALIDO' and treatment_item_id is null""", BigDecimal.class, p.id);
+        if (onAccount == null) onAccount = BigDecimal.ZERO;
         out.put("plans", plans);
         out.put("total", totalAll);
-        out.put("paid", paidAll);
-        out.put(BALANCE, totalAll.subtract(paidAll).max(BigDecimal.ZERO));
+        out.put("paid", paidAll.add(onAccount));
+        out.put("onAccount", onAccount);
+        out.put(BALANCE, totalAll.subtract(paidAll).subtract(onAccount).max(BigDecimal.ZERO));
         out.put("payments", jdbc.queryForList("""
                 select py.id, py.paid_at as paidAt, py.amount, py.method, py.status, pr.name as `procedure`
                   from payments py left join treatment_items ti on ti.id = py.treatment_item_id left join procedures pr on pr.id = ti.procedure_id
