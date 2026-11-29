@@ -1,0 +1,15 @@
+# Excepciones del escaneo de vulnerabilidades (Grype) que corre en CI. Solo falsos positivos verificados.
+ignore:
+  # Imagen de MySQL (Oracle Linux 9): Grype compara con las compilaciones FIPS de Oracle, que usan "epoch 10"
+  # y por eso parecen más nuevas. Lo instalado (openssl 3.5.9-1.0.1.el9_9, gnutls 3.8.10-9.el9_8) es posterior
+  # a esas versiones corregidas (openssl 3.5.8-2 / 3.5.1-7, gnutls 3.8.10-4).
+  - vulnerability: ELSA-2026-50346
+    package: { name: gnutls, type: rpm }
+  - vulnerability: ELSA-2026-50075
+    package: { name: openssl, type: rpm }
+  - vulnerability: ELSA-2026-50075
+    package: { name: openssl-libs, type: rpm }
+  - vulnerability: ELSA-2026-500448
+    package: { name: openssl, type: rpm }
+  - vulnerability: ELSA-2026-500448
+    package: { name: openssl-libs, type: rpm }

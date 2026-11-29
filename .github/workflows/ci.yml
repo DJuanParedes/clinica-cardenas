@@ -66,7 +66,7 @@ jobs:
           fallo=0
           for i in $imgs; do
             echo "::group::$i"
-            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/grype:latest "$i" --only-fixed --fail-on high -o table || fallo=1
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/.grype.yaml:/cfg/.grype.yaml:ro" anchore/grype:latest "$i" -c /cfg/.grype.yaml --only-fixed --fail-on high -o table || fallo=1
             echo "::endgroup::"
           done
           exit $fallo
