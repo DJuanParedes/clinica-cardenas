@@ -17,7 +17,7 @@ RUN jlink \
 # ---------- 3) Imagen final ----------
 FROM alpine:3.24
 ENV JAVA_HOME=/opt/jre PATH="/opt/jre/bin:${PATH}" TZ=America/Lima
-RUN apk add --no-cache tzdata wget && addgroup -S app && adduser -S app -G app \
+RUN apk upgrade --no-cache && apk add --no-cache tzdata wget && addgroup -S app && adduser -S app -G app \
  && mkdir -p /data/archivos && chown app:app /data/archivos
 COPY --from=jre /opt/jre /opt/jre
 WORKDIR /app

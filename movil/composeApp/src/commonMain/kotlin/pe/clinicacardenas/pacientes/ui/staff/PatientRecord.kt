@@ -236,7 +236,7 @@ fun PatientRecordScreen(patientId: Long, initialSection: String, onBack: () -> U
 private fun LazyListScope.summarySection(s: RecordState) {
     val h = s.history
     if (h != null && h.alerts.isNotEmpty()) item {
-        Banner("⚠️ " + h!!.alerts.joinToString(" · "), Brand.RojoSuave, Brand.Rojo)
+        Banner("⚠️ " + h.alerts.joinToString(" · "), Brand.RojoSuave, Brand.Rojo)
     }
     item {
         Panel {
@@ -245,25 +245,25 @@ private fun LazyListScope.summarySection(s: RecordState) {
             Spacer(Modifier.height(6.dp))
             KV("Celular", p.phone ?: "—")
             KV("Correo", p.email ?: "—")
-            KV("Citas registradas", s.detail!!.appointmentsCount.toString())
-            if (!p.notes.isNullOrBlank()) KV("Notas", p.notes!!)
+            KV("Citas registradas", s.detail.appointmentsCount.toString())
+            if (!p.notes.isNullOrBlank()) KV("Notas", p.notes)
         }
     }
     if (h?.history != null) item {
         Panel {
-            val x = h!!.history!!
+            val x = h.history
             Text("Historia clínica", fontWeight = FontWeight.Bold, color = Brand.Tinta)
             Spacer(Modifier.height(6.dp))
             KV("Alergias", x.allergies?.ifBlank { null } ?: "Ninguna registrada")
             KV("Antecedentes", x.medicalBackground?.ifBlank { null } ?: "—")
             KV("Medicación actual", x.currentMedication?.ifBlank { null } ?: "—")
             KV("Grupo sanguíneo", x.bloodType?.ifBlank { null } ?: "—")
-            if (!x.observations.isNullOrBlank()) KV("Observaciones", x.observations!!)
+            if (!x.observations.isNullOrBlank()) KV("Observaciones", x.observations)
         }
     }
     if (h != null && h.diagnoses.isNotEmpty()) {
         item { SectionTitle("Diagnósticos") }
-        items(h!!.diagnoses.take(10), key = { "d${it.id}" }) { d ->
+        items(h.diagnoses.take(10), key = { "d${it.id}" }) { d ->
             Panel(padding = PaddingValues(12.dp)) {
                 Text(d.description, color = Brand.Tinta)
                 Text(listOfNotNull(d.tooth?.let { "Pieza $it" }, d.createdAt?.let(Fmt::shortDate)).joinToString(" · "), color = Brand.Gris, fontSize = 12.sp)
@@ -428,7 +428,7 @@ private fun LazyListScope.accountSection(s: RecordState, vm: PatientRecordViewMo
     }
     s.invoiceDone?.let { item { Banner("Boleta $it", Brand.VerdeSuave, Brand.Verde) } }
     if (s.lastPayment != null && vm.can("COMPROBANTES")) item {
-        PrimaryButton("Emitir boleta por ${Fmt.money(s.lastPayment!!)}", vm::invoice, loading = s.busy, color = Brand.Verde)
+        PrimaryButton("Emitir boleta por ${Fmt.money(s.lastPayment)}", vm::invoice, loading = s.busy, color = Brand.Verde)
     }
     item { PaymentForm(a, s.busy) { amount, method, ref, item -> vm.pay(amount, method, ref, item) } }
 }

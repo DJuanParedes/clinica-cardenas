@@ -18,8 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
       - name: Construir y levantar los 7 contenedores (imágenes base actualizadas)
@@ -28,6 +28,8 @@ jobs:
           docker compose up -d --wait --wait-timeout 600
           docker compose ps
           docker compose images
+      - name: Configuración de producción válida (docker-compose + nube)
+        run: DOMINIO=ejemplo.pe docker compose -f docker-compose.yml -f deploy/docker-compose.nube.yml config -q
       - name: Versiones en ejecución
         run: |
           docker compose exec -T backend java -version 2>&1 | head -2
@@ -36,6 +38,8 @@ jobs:
           docker compose exec -T frontend nginx -v 2>&1
           docker compose exec -T backend cat /etc/alpine-release
       - name: Pruebas de flujo contra la API (15 scripts)
+        env:
+          TZ: America/Lima   # las pruebas calculan fechas y horarios de la clínica en hora de Lima
         run: |
           fallos=""
           for f in sprint1 completo version-2-5 version-2-6 version-2-7 version-2-8 version-2-9 version-2-10 version-2-11 \
@@ -45,12 +49,33 @@ jobs:
             echo "::endgroup::"
           done
           if [ -n "$fallos" ]; then echo "::error::Fallaron:$fallos"; exit 1; fi
+      - name: Respaldo de la base (mysqldump, como deploy/respaldo.sh)
+        run: |
+          docker compose exec -T db sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers clinica 2>/dev/null' > respaldo.sql
+          ls -la respaldo.sql
+          grep -c "CREATE TABLE" respaldo.sql
+          grep -q "flyway_schema_history" respaldo.sql
       - name: Pantallas de la web en Chromium
         if: always()
+        env:
+          TZ: America/Lima
         run: |
           npm i --no-save --no-audit --no-fund playwright
           npx playwright install --with-deps chromium
           node pruebas/web-pantallas-e2e.mjs http://localhost:9081
+      - name: Vulnerabilidades en las imágenes (Grype, solo las que ya tienen corrección)
+        if: always()
+        run: |
+          docker build -q --pull -t clinica-cardenas-caddy:2.11 deploy/caddy >/dev/null
+          docker run --rm clinica-cardenas-caddy:2.11 caddy version
+          imgs="$(docker images --format '{{.Repository}}:{{.Tag}}' | grep -E '^clinica-cardenas-' )"
+          fallo=0
+          for i in $imgs; do
+            echo "::group::$i"
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/.grype.yaml:/cfg/.grype.yaml:ro" anchore/grype:latest "$i" -c /cfg/.grype.yaml --only-fixed --fail-on high -o table || fallo=1
+            echo "::endgroup::"
+          done
+          exit $fallo
       - name: Registros de los contenedores (si algo falló)
         if: failure()
         run: docker compose logs --no-color --tail 200
@@ -58,8 +83,8 @@ jobs:
     name: Backend (Spring Boot) · pruebas JUnit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -71,8 +96,8 @@ jobs:
     name: Web (Angular) · compilación
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
       - run: npm install --no-audit --no-fund
@@ -84,8 +109,8 @@ jobs:
     name: Microservicios (Node) · sintaxis
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: '24'
       - run: |
@@ -97,12 +122,12 @@ jobs:
     env:
       KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '9.9.3'
       - name: Compilar APK de prueba
@@ -111,7 +136,7 @@ jobs:
       - name: Build de entrega sin firmar (APK y AAB release; se firman fuera de CI con el almacén del equipo)
         working-directory: movil
         run: gradle --no-daemon --console=plain :androidApp:assembleRelease :androidApp:bundleRelease
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: app-release-sin-firmar
           path: |
@@ -123,7 +148,7 @@ jobs:
       - name: Pruebas del código común y cobertura (Kover)
         working-directory: movil
         run: gradle --no-daemon --console=plain :composeApp:testAndroidHostTest :composeApp:koverXmlReport
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: app-pruebas-y-cobertura
@@ -143,7 +168,7 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/clinica.jks"
           export CLINICA_KEYSTORE="$RUNNER_TEMP/clinica.jks"
           gradle --no-daemon --console=plain :androidApp:bundleRelease
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ClinicaCardenas-apk
           path: |
@@ -155,12 +180,12 @@ jobs:
     name: App móvil · iOS (compilación en Mac)
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '9.9.3'
       - name: Usar Xcode 26 (requerido por Kotlin 2.4 / iOS 26 SDK)
