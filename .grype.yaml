@@ -13,3 +13,8 @@ ignore:
     package: { name: openssl, type: rpm }
   - vulnerability: ELSA-2026-500448
     package: { name: openssl-libs, type: rpm }
+  # Tomcat 11.0.29: CVE-2026-133325 solo afecta a clústeres de Tomcat (Tribes) cifrados con TLS 1.3 + TLS-PSK.
+  # El backend usa un único Tomcat embebido sin clúster ni Tribes. La corrección (11.0.30) aún no está publicada
+  # en Maven Central (29/11/2026); al salir, subir <tomcat.version> en backend/pom.xml y borrar esta línea.
+  - vulnerability: CVE-2026-133325
+    package: { name: tomcat-embed-core }
