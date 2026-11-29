@@ -49,6 +49,12 @@ jobs:
             echo "::endgroup::"
           done
           if [ -n "$fallos" ]; then echo "::error::Fallaron:$fallos"; exit 1; fi
+      - name: Respaldo de la base (mysqldump, como deploy/respaldo.sh)
+        run: |
+          docker compose exec -T db sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers clinica 2>/dev/null' > respaldo.sql
+          ls -la respaldo.sql
+          grep -c "CREATE TABLE" respaldo.sql
+          grep -q "flyway_schema_history" respaldo.sql
       - name: Pantallas de la web en Chromium
         if: always()
         env:
