@@ -128,10 +128,16 @@ public class BillingService {
             if ("ANULADO".equals(p.status)) continue;
             for (TreatmentItem i : treatmentItems.findByPlanIdOrderBySortOrderAscIdAsc(p.id)) {
                 if (i.invoiceId == null && "REALIZADO".equals(i.status)) {
+                    // v2.21.2: lo ya facturado con boletas de cobros parciales no se vuelve a facturar.
+                    BigDecimal already = invoicedByPayments(i.id);
+                    BigDecimal remaining = i.price.subtract(already);
+                    if (remaining.signum() <= 0) continue;
                     Map<String, Object> m = new LinkedHashMap<>();
                     m.put("treatmentItemId", i.id);
-                    m.put("description", i.procedure.name + (i.tooth == null ? "" : " - pieza " + i.tooth));
-                    m.put("price", i.price);
+                    m.put("description", i.procedure.name + (i.tooth == null ? "" : " - pieza " + i.tooth)
+                            + (already.signum() > 0 ? " (saldo)" : ""));
+                    m.put("price", remaining);
+                    m.put("alreadyInvoiced", already);
                     m.put("planTitle", p.title);
                     m.put("doneAt", i.doneAt);
                     out.add(m);
@@ -139,6 +145,15 @@ public class BillingService {
             }
         }
         return out;
+    }
+
+    /** Suma de los cobros de un procedimiento que ya tienen su propia boleta vigente (emitida al cobrar). */
+    BigDecimal invoicedByPayments(Long itemId) {
+        BigDecimal v = jdbc.queryForObject("""
+                select coalesce(sum(py.amount), 0) from payments py join invoices i on i.id = py.invoice_id
+                 where py.treatment_item_id = ? and py.status = 'VALIDO' and i.status not in ('RECHAZADO', 'ANULADO')""",
+                BigDecimal.class, itemId);
+        return v == null ? BigDecimal.ZERO : v;
     }
 
     private Map<String, String> validate(InvoiceRequest r, BigDecimal total) {
@@ -214,6 +229,13 @@ public class BillingService {
             }
             if (ti.invoiceId != null) {
                 throw ApiException.conflict("ITEM_FACTURADO", "El procedimiento \"" + ti.procedure.name + "\" ya fue facturado.");
+            }
+            BigDecimal already = invoicedByPayments(ti.id);
+            BigDecimal line = (l.quantity() == null ? BigDecimal.ONE : l.quantity()).multiply(l.unitPrice() == null ? BigDecimal.ZERO : l.unitPrice());
+            if (already.signum() > 0 && line.compareTo(ti.price.subtract(already)) > 0) {
+                throw ApiException.conflict("ITEM_FACTURADO_PARCIAL", "De \"" + ti.procedure.name + "\" ya se emitieron boletas por S/ "
+                        + already.setScale(2, java.math.RoundingMode.HALF_UP).toPlainString() + " al cobrar: solo falta facturar S/ "
+                        + ti.price.subtract(already).setScale(2, java.math.RoundingMode.HALF_UP).toPlainString() + ".");
             }
             linked.add(ti);
         }
