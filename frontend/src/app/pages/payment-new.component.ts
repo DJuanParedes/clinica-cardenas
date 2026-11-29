@@ -84,7 +84,8 @@ import { OnlyDirective } from '../shared/only.directive';
                           <td><span class="tag" [class]="'tag ' + itemTone(o.status)">{{ itemLabel(o.status) }}</span></td>
                           <td class="right tabular">{{ money(o.price) }}</td>
                           <td class="right tabular muted">{{ money(o.paid) }}</td>
-                          <td class="right tabular strong">{{ money(o.pending) }}</td>
+                          <td class="right tabular strong">{{ money(due(o)) }}
+                            @if (o.coveredByCredit) { <div class="muted small">{{ money(o.coveredByCredit) }} cubierto a cuenta</div> }</td>
                         </tr>
                       }
                       <tr class="click" [class.sel]="sel === 0" (click)="choose(null)">
@@ -106,7 +107,7 @@ import { OnlyDirective } from '../shared/only.directive';
                 <label class="req" for="am">Importe (S/)</label>
                 <input id="am" name="am" type="number" min="0" step="0.01" class="input tabular big" [class.invalid]="e['amount']" [(ngModel)]="f.amount" [disabled]="!patient" appOnly="decimal" />
                 @if (e['amount']) { <span class="err">{{ e['amount'] }}</span> }
-                @else if (selected) { <span class="hint">Pendiente de este procedimiento: {{ money(selected.pending) }}</span> }
+                @else if (selected) { <span class="hint">Pendiente de este procedimiento: {{ money(due(selected)) }}</span> }
               </div>
               <div class="field">
                 <span class="label req">Medio de pago</span>
@@ -254,7 +255,10 @@ export class PaymentNewComponent implements OnInit, OnDestroy {
 
   get isOnline() { return !!this.online && (this.f.method === 'TARJETA' || this.f.method === 'YAPE') && this.mode === 'ONLINE'; }
 
-  get payable(): Obligation[] { return (this.acc?.obligations || []).filter((o) => o.pending > 0); }
+  /** Lo que falta cobrar del procedimiento, ya descontados los pagos a cuenta del paciente. */
+  due(o: Obligation): number { return o.toPay ?? o.pending; }
+
+  get payable(): Obligation[] { return (this.acc?.obligations || []).filter((o) => this.due(o) > 0); }
   get selected(): Obligation | undefined { return this.payable.find((o) => o.treatmentItemId === this.sel); }
 
   onPatient(p: Patient | null) {
@@ -272,7 +276,7 @@ export class PaymentNewComponent implements OnInit, OnDestroy {
 
   choose(o: Obligation | null) {
     this.sel = o ? o.treatmentItemId : 0;
-    this.f.amount = o ? o.pending : (this.acc && this.acc.balance > 0 ? this.acc.balance : null);
+    this.f.amount = o ? this.due(o) : (this.acc && this.acc.balance > 0 ? this.acc.balance : null);
     this.e = {};
   }
 

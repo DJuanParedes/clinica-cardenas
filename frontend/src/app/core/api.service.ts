@@ -541,6 +541,8 @@ export interface Payment {
 export interface Obligation {
   treatmentItemId: number; procedure: string; category: string; tooth?: number; planId: number; planTitle: string;
   status: string; doneAt?: string; price: number; paid: number; pending: number;
+  /** Parte de lo pendiente que ya cubren los pagos a cuenta, y lo que de verdad falta cobrar. */
+  coveredByCredit?: number; toPay?: number;
 }
 
 export interface Account {

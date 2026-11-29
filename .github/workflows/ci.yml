@@ -37,12 +37,12 @@ jobs:
           docker compose exec -T notificaciones node --version
           docker compose exec -T frontend nginx -v 2>&1
           docker compose exec -T backend cat /etc/alpine-release
-      - name: Pruebas de flujo contra la API (15 scripts)
+      - name: Pruebas de flujo contra la API (16 scripts)
         env:
           TZ: America/Lima   # las pruebas calculan fechas y horarios de la clínica en hora de Lima
         run: |
           fallos=""
-          for f in sprint1 completo version-2-5 version-2-6 version-2-7 version-2-8 version-2-9 version-2-10 version-2-11 \
+          for f in sprint1 completo caja-cuadre version-2-5 version-2-6 version-2-7 version-2-8 version-2-9 version-2-10 version-2-11 \
                    revision-profesor registro-legal casos-limite logica-citas portal-paciente asistente; do
             echo "::group::$f"
             if node pruebas/$f-e2e.js http://localhost:9081; then echo "OK $f"; else fallos="$fallos $f"; fi
