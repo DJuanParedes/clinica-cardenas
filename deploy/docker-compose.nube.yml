@@ -33,7 +33,8 @@ services:
     ports: !reset []
     volumes: !reset []
   caddy:
-    image: caddy:2.11-alpine
+    build: ./deploy/caddy   # caddy:2.11 con librerías de Go corregidas (ver deploy/caddy/Dockerfile)
+    image: clinica-cardenas-caddy:2.11
     restart: unless-stopped
     depends_on: [frontend]
     ports:

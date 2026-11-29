@@ -5,7 +5,8 @@ name: clinica-cardenas-completo
 
 services:
   db:
-    image: mysql:8.4
+    build: ./db   # mysql:8.4 sin MySQL Shell y con parches (ver db/Dockerfile)
+    image: clinica-cardenas-db:8.4
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: clinica
