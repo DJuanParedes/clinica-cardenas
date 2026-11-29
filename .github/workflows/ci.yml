@@ -14,3 +14,4 @@ jobs:
           echo "login incorrecto: $(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"username":"no-existe-prueba","password":"x"}' $B/api/auth/login)"
           echo "reserva web: $(curl -s -o /dev/null -w '%{http_code}' $B/reservar)"
           curl -sI $B/ | grep -iE "strict-transport|x-content-type|^HTTP"
+          echo "api-docs: $(curl -s -o /dev/null -w "%{http_code}" $B/api-docs.html)"
