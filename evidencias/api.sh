@@ -40,5 +40,9 @@ curl -s -o /tmp/r -w "HTTP %{http_code}\n" "${H[@]}" -X PUT $B/portal/me/contact
 sep "10. DELETE lógico: cancelar la cita $NEW"
 curl -s -o /tmp/r -w "HTTP %{http_code} -> " "${H[@]}" -X POST $B/portal/appointments/$NEW/cancel -d '{"reason":"Prueba del informe"}'; cat /tmp/r; echo
 LIST
+sep "10b. Cita que queda programada para la prueba sin conexión en el emulador"
+S3=""; for i in 1 2 3 4 5 6 7 8; do D=$(date -d "+$i day" +%F); S3=$(curl -s "${H[@]}" "$B/portal/booking/slots?dentistId=$DID&date=$D&reasonCode=$RC" | python3 -c 'import sys,json;s=json.load(sys.stdin).get("slots",[]);print(s[0] if s else "")'); [ -n "$S3" ] && break; done
+curl -s -w "  HTTP %{http_code}\n" "${H[@]}" -H "Idempotency-Key: emu-$(date +%s)" -X POST $B/portal/appointments -d "{\"dentistId\":$DID,\"startAt\":\"$S3\",\"reasonCode\":\"$RC\"}"
+LIST
 sep "11. Ping del servicio"
 curl -s -w "  HTTP %{http_code}\n" $B/portal/auth/ping

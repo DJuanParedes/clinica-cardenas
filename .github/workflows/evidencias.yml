@@ -23,7 +23,7 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - name: Esperar SonarQube y crear token
         run: |
-          for i in $(seq 1 90); do s=$(curl -s localhost:9000/api/system/status | python3 -c 'import sys,json;print(json.load(sys.stdin).get("status",""))' 2>/dev/null); [ "$s" = UP ] && break; sleep 5; done; echo "estado: $s"
+          for i in $(seq 1 90); do s=$(curl -s localhost:9000/api/system/status | python3 -c 'import sys,json;print(json.load(sys.stdin).get("status",""))' 2>/dev/null || true); [ "$s" = UP ] && break; sleep 5; done; echo "estado: $s"
           curl -s -u admin:admin -X POST "localhost:9000/api/users/change_password" -d "login=admin&previousPassword=admin&password=Evidencias-${{ github.run_id }}!"
           echo "SQ_AUTH=admin:Evidencias-${{ github.run_id }}!" >> $GITHUB_ENV
           T=$(curl -s -u "admin:Evidencias-${{ github.run_id }}!" -X POST localhost:9000/api/user_tokens/generate -d name=ci | python3 -c 'import sys,json;print(json.load(sys.stdin)["token"])')
@@ -54,7 +54,7 @@ jobs:
             -Dsonar.coverage.jacoco.xmlReportPaths=${K#movil/} -Dsonar.exclusions=**/build/**,**/res/** -Dsonar.sourceEncoding=UTF-8
       - name: Reporte de métricas y hallazgos
         run: |
-          sleep 20; for i in $(seq 1 60); do q=$(curl -s -u "$SQ_AUTH" localhost:9000/api/ce/activity_status); echo $q | grep -q '"pending":0,"inProgress":0' && break; sleep 5; done
+          sleep 20; for i in $(seq 1 60); do q=$(curl -s -u "$SQ_AUTH" localhost:9000/api/ce/activity_status || true); echo $q | grep -q '"pending":0,"inProgress":0' && break; sleep 5; done
           M=bugs,vulnerabilities,code_smells,security_hotspots,security_hotspots_reviewed,coverage,duplicated_lines_density,ncloc,sqale_index,sqale_rating,reliability_rating,security_rating,alert_status,tests,test_failures
           for p in clinica-servicio clinica-app; do
             echo "===JSON medidas $p"; curl -s -u "$SQ_AUTH" "localhost:9000/api/measures/component?component=$p&metricKeys=$M"; echo
