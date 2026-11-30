@@ -1,0 +1,11 @@
+appId: pe.clinicacardenas.pacientes
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Hola, .*"
+    timeout: 60000
+- scrollUntilVisible:
+    element: ".*recordatorio.*programado.*"
+    timeout: 20000
+    optional: true
+- takeScreenshot: 06_permiso_concedido

@@ -1,0 +1,29 @@
+appId: pe.clinicacardenas.pacientes
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Hola, .*"
+    timeout: 60000
+- runFlow:
+    when:
+      notVisible: "Don.t allow|No permitir"
+    commands:
+      - scrollUntilVisible:
+          element: "Permitir notificaciones|Abrir ajustes"
+          timeout: 20000
+      - tapOn: "Permitir notificaciones"
+- tapOn: "Don.t allow|No permitir"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: "Permitir notificaciones|Abrir ajustes"
+    timeout: 20000
+- takeScreenshot: 04_permiso_denegado
+- tapOn: "Permitir notificaciones"
+- tapOn:
+    text: "Don.t allow|No permitir"
+    optional: true
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: "Abrir ajustes"
+    timeout: 20000
+- takeScreenshot: 05_permiso_denegado_para_siempre

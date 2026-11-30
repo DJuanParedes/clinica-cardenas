@@ -1,0 +1,44 @@
+appId: pe.clinicacardenas.pacientes
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: unset
+- extendedWaitUntil:
+    visible: "Ingresa a tu cuenta"
+    timeout: 90000
+- takeScreenshot: 01_ingreso
+- tapOn: "Número de documento"
+- inputText: "45872196"
+- tapOn: "Contraseña"
+- inputText: "Incorrecta99"
+- hideKeyboard
+- tapOn:
+    text: "Ingresar"
+    index: 1
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: 02_contrasena_incorrecta
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Ingresa a tu cuenta"
+    timeout: 60000
+- tapOn: "Número de documento"
+- inputText: "45872196"
+- tapOn: "Contraseña"
+- inputText: "Paciente2026"
+- hideKeyboard
+- tapOn:
+    text: "Ingresar"
+    index: 1
+- extendedWaitUntil:
+    visible: "Hola, .*"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Don.t allow|No permitir"
+    commands:
+      - takeScreenshot: 03a_dialogo_permiso
+- waitForAnimationToEnd
+- takeScreenshot: 03_inicio_en_linea

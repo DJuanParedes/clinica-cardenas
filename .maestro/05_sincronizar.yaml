@@ -1,0 +1,36 @@
+appId: pe.clinicacardenas.pacientes
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Hola, .*"
+    timeout: 60000
+- scrollUntilVisible:
+    element: "Sincronizar"
+    direction: UP
+    timeout: 20000
+- tapOn: "Sincronizar"
+- extendedWaitUntil:
+    visible: ".*hace un momento.*"
+    timeout: 60000
+    optional: true
+- waitForAnimationToEnd
+- takeScreenshot: 09_sincronizado
+- tapOn: "Perfil"
+- waitForAnimationToEnd
+- takeScreenshot: 10_perfil
+- scrollUntilVisible:
+    element: "Cerrar sesión"
+    timeout: 20000
+- tapOn: "Cerrar sesión"
+- tapOn:
+    text: "Sí, cerrar sesión|Cerrar sesión|Sí"
+    optional: true
+- extendedWaitUntil:
+    visible: "Ingresa a tu cuenta"
+    timeout: 30000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: "Ingresa a tu cuenta"
+    timeout: 60000
+- takeScreenshot: 11_reabrir_sin_sesion

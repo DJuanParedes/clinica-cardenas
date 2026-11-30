@@ -1,0 +1,22 @@
+appId: pe.clinicacardenas.pacientes
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Hola, .*"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "Sin conexión"
+    timeout: 30000
+    optional: true
+- takeScreenshot: 07_modo_avion_con_datos
+- scrollUntilVisible:
+    element: "Confirmar asistencia"
+    timeout: 20000
+- tapOn: "Confirmar asistencia"
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element: ".*por enviar.*|.*Pendiente de envío.*"
+    direction: UP
+    timeout: 20000
+- takeScreenshot: 08_pendiente_sin_red

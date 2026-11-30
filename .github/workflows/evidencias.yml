@@ -1,0 +1,123 @@
+# Evidencias del Proyecto Final: análisis SonarQube real y recorrido de la app en un emulador Android
+# contra el servicio levantado con docker compose (datos semilla). No forma parte del CI del producto.
+name: Evidencias Proyecto Final
+on:
+  push:
+    branches: ['evidencias/**']
+  workflow_dispatch:
+
+jobs:
+  sonar:
+    name: SonarQube · servicio y aplicación
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      sonarqube:
+        image: sonarqube:community
+        ports: ['9000:9000']
+        env:
+          SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: 'true'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '21' }
+      - name: Esperar SonarQube y crear token
+        run: |
+          for i in $(seq 1 90); do s=$(curl -s localhost:9000/api/system/status | python3 -c 'import sys,json;print(json.load(sys.stdin).get("status",""))' 2>/dev/null); [ "$s" = UP ] && break; sleep 5; done; echo "estado: $s"
+          curl -s -u admin:admin -X POST "localhost:9000/api/users/change_password" -d "login=admin&previousPassword=admin&password=Evidencias-${{ github.run_id }}!"
+          echo "SQ_AUTH=admin:Evidencias-${{ github.run_id }}!" >> $GITHUB_ENV
+          T=$(curl -s -u "admin:Evidencias-${{ github.run_id }}!" -X POST localhost:9000/api/user_tokens/generate -d name=ci | python3 -c 'import sys,json;print(json.load(sys.stdin)["token"])')
+          echo "::add-mask::$T"; echo "SQ_TOKEN=$T" >> $GITHUB_ENV
+          curl -s -u "admin:Evidencias-${{ github.run_id }}!" -X POST localhost:9000/api/settings/set -d "key=sonar.forceAuthentication&value=false"
+      - name: Servicio (Maven · pruebas · JaCoCo · Sonar)
+        working-directory: backend
+        run: |
+          mvn -B -q org.jacoco:jacoco-maven-plugin:0.8.16:prepare-agent verify org.jacoco:jacoco-maven-plugin:0.8.16:report \
+            org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
+            -Dsonar.host.url=http://localhost:9000 -Dsonar.token=$SQ_TOKEN -Dsonar.projectKey=clinica-servicio \
+            "-Dsonar.projectName=Clínica Cárdenas · Servicio" -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: '9.9.3' }
+      - name: Aplicación (pruebas + Kover)
+        working-directory: movil
+        run: gradle --no-daemon --console=plain :composeApp:testAndroidHostTest :composeApp:koverXmlReport
+      - name: Aplicación (Sonar)
+        run: |
+          K=$(find movil/composeApp/build/reports/kover -name '*.xml' | head -1); echo "cobertura: $K"
+          docker run --rm --network host -v "$PWD/movil:/usr/src" sonarsource/sonar-scanner-cli:12 \
+            -Dsonar.host.url=http://localhost:9000 -Dsonar.token=$SQ_TOKEN -Dsonar.projectKey=clinica-app \
+            "-Dsonar.projectName=Clínica Cárdenas · Aplicación KMP" \
+            -Dsonar.sources=composeApp/src/commonMain,composeApp/src/androidMain,composeApp/src/iosMain,androidApp/src/main \
+            -Dsonar.tests=composeApp/src/commonTest,composeApp/src/androidHostTest \
+            -Dsonar.coverage.jacoco.xmlReportPaths=${K#movil/} -Dsonar.exclusions=**/build/**,**/res/** -Dsonar.sourceEncoding=UTF-8
+      - name: Reporte de métricas y hallazgos
+        run: |
+          sleep 20; for i in $(seq 1 60); do q=$(curl -s -u "$SQ_AUTH" localhost:9000/api/ce/activity_status); echo $q | grep -q '"pending":0,"inProgress":0' && break; sleep 5; done
+          M=bugs,vulnerabilities,code_smells,security_hotspots,security_hotspots_reviewed,coverage,duplicated_lines_density,ncloc,sqale_index,sqale_rating,reliability_rating,security_rating,alert_status,tests,test_failures
+          for p in clinica-servicio clinica-app; do
+            echo "===JSON medidas $p"; curl -s -u "$SQ_AUTH" "localhost:9000/api/measures/component?component=$p&metricKeys=$M"; echo
+            echo "===JSON puerta $p"; curl -s -u "$SQ_AUTH" "localhost:9000/api/qualitygates/project_status?projectKey=$p"; echo
+            echo "===JSON issues $p"; curl -s -u "$SQ_AUTH" "localhost:9000/api/issues/search?componentKeys=$p&resolved=false&ps=500&s=SEVERITY&asc=false&facets=severities,types"; echo
+            echo "===JSON hotspots $p"; curl -s -u "$SQ_AUTH" "localhost:9000/api/hotspots/search?projectKey=$p&ps=500"; echo
+          done
+          for d in domain data; do echo "===JSON cobertura-$d"; curl -s -u "$SQ_AUTH" "localhost:9000/api/measures/component?component=clinica-app:composeApp/src/commonMain/kotlin/pe/clinicacardenas/pacientes/$d&metricKeys=coverage,lines_to_cover,uncovered_lines"; echo; done
+          echo "===JSON version"; curl -s localhost:9000/api/server/version; echo
+      - name: Capturas del panel de SonarQube
+        run: |
+          npx -y playwright@1 install --with-deps chromium >/dev/null 2>&1
+          mkdir -p cap
+          for p in clinica-servicio clinica-app; do npx -y playwright@1 screenshot --wait-for-timeout 8000 --viewport-size "1440,1000" "http://localhost:9000/dashboard?id=$p" cap/sonar-$p.png; done
+          npx -y playwright@1 screenshot --wait-for-timeout 6000 --viewport-size "1440,1000" "http://localhost:9000/projects" cap/sonar-proyectos.png
+          for f in cap/*.png; do echo "===IMG $(basename $f)"; base64 -w 4000 $f; echo "===FIN"; done
+
+  emulador:
+    name: App en emulador Android + pruebas del API
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v6
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Levantar el sistema (docker compose, datos semilla)
+        env: { TZ: America/Lima }
+        run: |
+          docker compose up -d --build >/tmp/compose.log 2>&1 || (tail -50 /tmp/compose.log; exit 1)
+          for i in $(seq 1 90); do curl -sf localhost:9081/api/v1/portal/auth/ping >/dev/null && break; sleep 5; done
+          curl -s localhost:9081/api/v1/portal/auth/ping; echo
+      - name: Pruebas reales del API (401, 403, CRUD, idempotencia, validación)
+        run: bash evidencias/api.sh
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: '9.9.3' }
+      - name: Build de prueba apuntando al servicio del runner (10.0.2.2)
+        working-directory: movil
+        run: |
+          sed -i 's#override val defaultServerUrl = "https://clinica-cardenas.chilecentral.cloudapp.azure.com"#override val defaultServerUrl = "http://10.0.2.2:9081"#' composeApp/src/androidMain/kotlin/pe/clinicacardenas/pacientes/platform/AndroidPlatformActions.kt
+          sed -i 's#<base-config cleartextTrafficPermitted="false" />#<base-config cleartextTrafficPermitted="false" /><domain-config cleartextTrafficPermitted="true"><domain includeSubdomains="false">10.0.2.2</domain></domain-config>#' androidApp/src/main/res/xml/network_security_config.xml
+          grep -n defaultServerUrl composeApp/src/androidMain/kotlin/pe/clinicacardenas/pacientes/platform/AndroidPlatformActions.kt
+          gradle --no-daemon --console=plain :androidApp:assembleDebug
+      - name: Instalar Maestro
+        run: curl -Ls "https://get.maestro.mobile.dev" | bash
+      - name: Recorrido en el emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        env: { TZ: America/Lima }
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash evidencias/emulador.sh
+      - name: Estado final en el servicio (sin duplicados)
+        if: always()
+        run: |
+          P=$(curl -s -X POST localhost:9081/api/v1/portal/auth/login -H 'Content-Type: application/json' -d '{"docType":"DNI","docNumber":"45872196","password":"Paciente2026"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["token"])')
+          curl -s -H "Authorization: Bearer $P" localhost:9081/api/v1/portal/appointments | python3 -c 'import sys,json;d=json.load(sys.stdin);u=d.get("upcoming",[]);print(len(u),"citas próximas");[print(" ",a.get("id"),a.get("startAt"),a.get("status"),a.get("reason")) for a in u]'
+      - name: Publicar capturas en el registro
+        if: always()
+        run: for f in capturas/*.png; do [ -f "$f" ] || continue; echo "===IMG $(basename $f)"; base64 -w 4000 "$f"; echo "===FIN"; done
