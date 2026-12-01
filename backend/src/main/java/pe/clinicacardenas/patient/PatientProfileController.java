@@ -7,7 +7,6 @@ import pe.clinicacardenas.billing.BillingService;
 import java.util.List;
 import java.util.Map;
 
-/** v2.5: fuente de captación, etiquetas, N° de historia clínica, datos fiscales y familiares. */
 @RestController
 @RequestMapping("/api/patients")
 public class PatientProfileController {
@@ -39,7 +38,6 @@ public class PatientProfileController {
         return service.updateProfile(id, body);
     }
 
-    /** Consulta de RUC para llenar la razón social (recepción no tiene acceso al módulo de comprobantes). */
     @GetMapping("/ruc/{ruc}")
     @PreAuthorize("hasAuthority('PACIENTES_EDITAR')")
     public Map<String, Object> ruc(@PathVariable String ruc) {

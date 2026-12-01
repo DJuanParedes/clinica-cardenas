@@ -1,12 +1,3 @@
-/*
- * Pruebas de coherencia de la agenda · Clínica Dental Cárdenas
- * Verifica que un paciente nunca quede en dos consultorios a la vez, que un odontólogo no tenga dos citas cruzadas
- * y que los estados respeten el reloj. Crea pacientes de prueba con DNI inventado.
- *
- * NO ejecutar en producción (crea pacientes y citas). Uso:
- *   node pruebas/logica-citas-e2e.js http://localhost:9081
- * o pegar en la consola del navegador estando en http://localhost:9081 y ejecutar: await logicaCitasE2E(location.origin)
- */
 async function logicaCitasE2E(BASE) {
   const PWD = 'Clinica2026';
   const results = [];
@@ -38,7 +29,6 @@ async function logicaCitasE2E(BASE) {
   expect(dentists.length >= 2, 'se necesitan dos odontólogos activos');
   const [d1, d2] = dentists;
 
-  // Día hábil en el que ambos odontólogos atienden a las 15:00-17:00.
   let dayIso = null;
   for (let i = 3; i < 20 && !dayIso; i++) {
     const d = new Date(); d.setDate(d.getDate() + i);
@@ -136,7 +126,6 @@ async function logicaCitasE2E(BASE) {
     expect(r1.status === 400 && r2.status === 400, `duración 20 → ${r1.status}, hora 17:10 → ${r2.status}`);
   });
 
-  // Limpieza: cancela las citas de prueba que quedaron.
   for (const d of [d1, d2]) {
     const day = (await api('GET', `/api/agenda/day?date=${dayIso}&dentistId=${d.id}`, undefined, recep)).body;
     for (const a of day.appointments) {

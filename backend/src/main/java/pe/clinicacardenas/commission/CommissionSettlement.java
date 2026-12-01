@@ -7,7 +7,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/** HU-18: liquidación de comisiones de un odontólogo por período. */
 @Entity
 @Table(name = "commission_settlements")
 public class CommissionSettlement {
@@ -25,7 +24,6 @@ public class CommissionSettlement {
     public BigDecimal totalAmount;
     @Column(name = "paid_amount")
     public BigDecimal paidAmount = BigDecimal.ZERO;
-    /** PENDIENTE, PARCIAL, PAGADA, ANULADA */
     public String status;
     public String notes;
     @Column(name = "created_at")

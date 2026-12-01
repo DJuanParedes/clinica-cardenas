@@ -1,10 +1,3 @@
-/**
- * Pruebas de las correcciones de la revisión del sprint:
- *  inventario con lotes y vencimientos (FEFO), compras que generan egreso en caja, solicitudes de insumos del
- *  odontólogo, roles personalizados, perfil propio, 2FA por correo, promociones, datos mínimos para caja,
- *  historial de caja, "Mis ganancias" en soles y agenda por semana/mes.
- * Uso: node revision-profesor-e2e.js http://localhost:8080   (solo en local: crea datos de prueba)
- */
 async function revisionE2E(BASE) {
   const results = [];
   const api = async (method, path, body, token) => {
@@ -24,7 +17,6 @@ async function revisionE2E(BASE) {
   const caja = await login('caja');
   const tag = Date.now().toString().slice(-6);
 
-  // ---------------------------------------------------------------- inventario
   let item;
   await check('Material nuevo con tipo, marca, proveedor y lote con vencimiento', async () => {
     const r = await api('POST', '/api/inventory', { name: 'Anestesia prueba ' + tag, unit: 'cartucho', minStock: 5, initialStock: 10, category: 'MEDICAMENTO',
@@ -92,7 +84,6 @@ async function revisionE2E(BASE) {
     return `${ok} aceptadas, ${10 - ok} rechazadas por falta de stock, queda ${after}`;
   });
 
-  // ---------------------------------------------------------------- solicitudes de insumos
   await check('El odontólogo ya no entra a inventario', async () => {
     const r = await api('GET', '/api/inventory', undefined, doc);
     expect(r.status === 403, 'entró: ' + r.status);
@@ -122,7 +113,6 @@ async function revisionE2E(BASE) {
     expect(a.status === 403, 'pudo: ' + a.status);
   });
 
-  // ---------------------------------------------------------------- roles, perfil y 2FA
   let roleCode;
   await check('Crear un rol personalizado a partir de un puesto', async () => {
     const r = await api('POST', '/api/permissions/roles', { name: 'Recepción sin mensajes ' + tag, baseRole: 'RECEPCION' }, admin);
@@ -179,7 +169,6 @@ async function revisionE2E(BASE) {
     return 'el código va al correo (en demo se ve en el log del servidor)';
   });
 
-  // ---------------------------------------------------------------- promociones y variantes
   await check('Variantes de limpieza y promoción vigente en el catálogo', async () => {
     const c = (await api('GET', '/api/catalog/procedures', undefined, doc)).body;
     const fam = c.filter((p) => p.family === 'Limpieza dental');
@@ -199,7 +188,6 @@ async function revisionE2E(BASE) {
     expect(r.status === 403, 'pudo: ' + r.status);
   });
 
-  // ---------------------------------------------------------------- caja: datos mínimos e historial
   await check('Caja ve solo los datos necesarios del paciente (minimización, Ley 29733)', async () => {
     const list = (await api('GET', '/api/patients?q=', undefined, caja)).body;
     const p = list.content[0];
@@ -214,7 +202,6 @@ async function revisionE2E(BASE) {
     expect(f.status === 400, 'aceptó fecha futura');
   });
 
-  // ---------------------------------------------------------------- odontólogo
   await check('Mis ganancias en soles por día y por mes (solo lo propio)', async () => {
     const r = await api('GET', `/api/me/earnings?from=${plus(-90)}&to=${plus(0)}`, undefined, doc);
     expect(r.status === 200 && Array.isArray(r.body.byDay) && Array.isArray(r.body.byMonth) && 'total' in r.body, r.status + ' ' + JSON.stringify(r.body).slice(0, 200));
@@ -241,7 +228,6 @@ async function revisionE2E(BASE) {
     expect('clinicalAlerts' in d && Array.isArray(d.pendingProcedures) && 'nextIsMine' in d, 'faltan datos: ' + Object.keys(d));
   });
 
-  // ---------------------------------------------------------------- reserva por WhatsApp paso a paso
   await check('WhatsApp: fecha → odontólogo y hora → confirmación, revalidando el horario al guardar', async () => {
     const escribe = (texto) => api('POST', '/api/internal/whatsapp/reply', { telefono: tel, texto }, null);
     const tel = '9' + String(10000000 + Math.floor(Math.random() * 89999999));
@@ -263,7 +249,6 @@ async function revisionE2E(BASE) {
       let before = (await api('GET', `/api/patients/${p.id}/appointments`, undefined, recep)).body;
       const count0 = (Array.isArray(before) ? before : before.content || []).length;
       expect(count0 === 0, 'se guardó la cita antes de confirmar');
-      // Mientras el paciente lo piensa, recepción le agenda otra cita a esa misma hora: al confirmar debe detectarlo.
       const ds = (await api('GET', '/api/dentists', undefined, recep)).body;
       const m = r3.match(/\*([^*]+)\* a las \*([^*]+)\*/);
       expect(m, 'no se leyó el horario elegido');
@@ -272,7 +257,6 @@ async function revisionE2E(BASE) {
       const after = (await api('GET', `/api/patients/${p.id}/appointments`, undefined, recep)).body;
       const list = Array.isArray(after) ? after : after.content || [];
       expect(list.length === 1 && list[0].reason.includes('WhatsApp'), 'cita no guardada: ' + JSON.stringify(list).slice(0, 200));
-      // Revalidación: el mismo flujo con un horario que se ocupa antes de confirmar
       await send('quiero otra cita'); await send('1');
       const r5 = await send('1');
       const r6 = await send('si');
@@ -284,7 +268,6 @@ async function revisionE2E(BASE) {
     }
   });
 
-  // Limpieza (v2.11.2): la cuenta y el rol de prueba no se quedan en la base.
   if (newUser && newUser.id) await api('POST', `/api/admin/records/users/${newUser.id}/delete`, { confirm: 'ELIMINAR', reason: 'Limpieza de prueba automática' }, admin);
   if (roleCode) await api('DELETE', `/api/permissions/roles/${roleCode}?reassignTo=RECEPCION`, undefined, admin);
 

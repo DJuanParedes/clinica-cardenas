@@ -53,11 +53,8 @@ import pe.clinicacardenas.pacientes.ui.components.SectionTitle
 import pe.clinicacardenas.pacientes.ui.components.Stat
 import pe.clinicacardenas.pacientes.ui.theme.Brand
 
-// ---------------------------------------------------------------- caja
-
 data class CashState(val loading: Boolean = true, val data: CashTodayDto? = null, val error: String? = null, val picking: Boolean = false)
 
-/** Caja del día: ingresos por método y movimientos. Los cobros se registran desde la ficha del paciente. */
 class CashViewModel(private val repo: StaffRepository) : ViewModel() {
     private val _state = MutableStateFlow(CashState())
     val state: StateFlow<CashState> = _state.asStateFlow()
@@ -141,8 +138,6 @@ fun CashScreen(open: (StaffNav) -> Unit, vm: CashViewModel = koinViewModel(), se
     }
 }
 
-// ---------------------------------------------------------------- resumen (dirección)
-
 data class DashState(val loading: Boolean = true, val data: DashboardDto? = null, val error: String? = null)
 
 class DashboardViewModel(private val repo: StaffRepository) : ViewModel() {
@@ -215,8 +210,6 @@ fun DashboardScreen(user: StaffUserDto, vm: DashboardViewModel = koinViewModel()
         }
     }
 }
-
-// ---------------------------------------------------------------- cuenta del personal
 
 @Composable
 fun StaffAccountScreen(user: StaffUserDto) {

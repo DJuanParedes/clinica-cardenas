@@ -12,7 +12,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** Registro sin conexión, orden de la sincronización y reintento acotado. */
 class OfflineSyncTest {
     private val local = FakeLocal()
     private val remote = FakeRemote()
@@ -48,7 +47,6 @@ class OfflineSyncTest {
         assertEquals(100L, a.id)
         assertFalse(a.pending)
         assertTrue(local.operations.value.isEmpty())
-        // un segundo envío con la misma clave no crea otra cita
         remote.book("2026-12-02T09:00", "k1")
         assertEquals(1, remote.server.size)
     }

@@ -8,10 +8,8 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Catálogo UBIGEO del INEI (25 departamentos, 196 provincias, 1 893 distritos) cargado una vez desde el classpath. */
 public final class Ubigeo {
 
-    /** código de distrito → [departamento, provincia, distrito] */
     private static final Map<String, String[]> DISTRICTS = new HashMap<>();
 
     static {
@@ -35,7 +33,6 @@ public final class Ubigeo {
         return code != null && DISTRICTS.containsKey(code.trim());
     }
 
-    /** [departamento, provincia, distrito] o null. */
     public static String[] names(String code) {
         return code == null ? null : DISTRICTS.get(code.trim());
     }

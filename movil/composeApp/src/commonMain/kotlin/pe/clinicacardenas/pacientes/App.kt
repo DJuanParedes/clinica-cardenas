@@ -52,10 +52,6 @@ private enum class Tab(val label: String, val icon: String) {
     PERFIL("Perfil", "👤"),
 }
 
-/**
- * Punto de entrada compartido por Android e iOS. Sin sesión muestra el ingreso (paciente o personal);
- * con sesión de paciente, sus pestañas; con sesión del personal, la app de la clínica según su rol.
- */
 @Composable
 fun App() {
     ClinicaTheme {
@@ -67,7 +63,6 @@ fun App() {
         val u = user
         Box(
             Modifier.fillMaxSize().pointerInput(Unit) {
-                // Cualquier toque cuenta como actividad (cierre de sesión por inactividad del personal).
                 awaitPointerEventScope {
                     while (true) {
                         awaitPointerEvent(PointerEventPass.Initial)
@@ -76,7 +71,6 @@ fun App() {
                 }
             },
         ) {
-            // Cada sesión tiene sus propios ViewModels: al cerrar sesión se descartan y no queda información anterior.
             when {
                 u != null -> ScopedViewModels(key = "personal-${u.id}") { StaffApp(u) }
                 p != null -> ScopedViewModels(key = "paciente-${p.id}") { MainTabs(p) }

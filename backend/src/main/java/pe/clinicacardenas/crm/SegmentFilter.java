@@ -7,14 +7,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
-/**
- * v2.7: filtros de pacientes. Los usan la lista de pacientes, los segmentos guardados y las campañas.
- * Todos los campos son opcionales; los que vienen se combinan con Y.
- *
- * visit: NUNCA (sin citas atendidas), SIN_3M / SIN_6M / SIN_12M (no viene hace N meses), CON_3M (vino en los últimos 3 meses).
- * nextAppointment / task: CON | SIN. budget: PENDIENTE (tiene procedimientos por hacer en un plan activo).
- * marketing: SI | NO | SIN_RESPUESTA. registered: 30D | 90D | 365D.
- */
 public record SegmentFilter(List<String> sources, List<String> tags, String sex, Integer ageMin, Integer ageMax,
                             Integer birthdayMonth, String visit, String nextAppointment, String budget, Boolean debt,
                             String task, String marketing, String registered, Long dentistId) {
@@ -23,14 +15,12 @@ public record SegmentFilter(List<String> sources, List<String> tags, String sex,
     private static final String NUNCA_2 = "NUNCA";
     private static final String OPCION_NO_VALIDA = "Opción no válida.";
 
-
     public static final Set<String> VISITS = Set.of(NUNCA_2, "SIN_3M", "SIN_6M", "SIN_12M", CON_3M_2);
 
     public static SegmentFilter empty() {
         return new SegmentFilter(null, null, null, null, null, null, null, null, null, null, null, null, null, null);
     }
 
-    /** Normaliza y valida. Lanza 400 con el campo que está mal. */
     public SegmentFilter clean() {
         Map<String, String> e = new LinkedHashMap<>();
         List<String> src = up(sources);
@@ -64,7 +54,6 @@ public record SegmentFilter(List<String> sources, List<String> tags, String sex,
                 && nextAppointment == null && budget == null && debt == null && task == null && marketing == null && registered == null && dentistId == null;
     }
 
-    /** Condiciones SQL sobre el alias {@code p} (tabla patients). */
     public record Where(String sql, List<Object> args) {}
 
     public Where where(LocalDateTime now) {
@@ -75,7 +64,6 @@ public record SegmentFilter(List<String> sources, List<String> tags, String sex,
         if (sources != null) { c.add("p.source in (" + marks(sources.size()) + ")"); a.addAll(sources); }
         if (tags != null) { c.add("exists (select 1 from patient_tags t where t.patient_id = p.id and t.tag in (" + marks(tags.size()) + "))"); a.addAll(tags); }
         if (sex != null) { c.add("p.sex = ?"); a.add(sex); }
-        // edad cumplida: nacido en o antes de hoy - N años
         if (ageMin != null) { c.add("p.birth_date <= ?"); a.add(today.minusYears(ageMin)); }
         if (ageMax != null) { c.add("p.birth_date > ?"); a.add(today.minusYears(ageMax + 1L)); }
         if (birthdayMonth != null) { c.add("month(p.birth_date) = ?"); a.add(birthdayMonth); }
@@ -111,7 +99,6 @@ public record SegmentFilter(List<String> sources, List<String> tags, String sex,
         return new Where(String.join(" and ", c), a);
     }
 
-    /** Resumen legible, p. ej. "Instagram · sin visita hace 6 meses · aceptan publicidad". */
     public String describe() {
         List<String> s = new ArrayList<>();
         if (sources != null) s.add("Fuente: " + String.join(", ", sources.stream().map(x -> PatientProfileService.SOURCES.stream()

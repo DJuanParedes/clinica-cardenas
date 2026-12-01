@@ -7,7 +7,6 @@ import { IconComponent } from '../shared/icon.component';
 import { PagerComponent, filterRows, pageOf } from '../shared/pager.component';
 import { TableSearchComponent } from '../shared/table-search.component';
 
-/** Vista del odontólogo: cuánto gana por tratamiento, por día y por mes, en soles. */
 @Component({
     selector: 'app-my-earnings',
     imports: [FormsModule, RouterLink, IconComponent, PagerComponent, TableSearchComponent],

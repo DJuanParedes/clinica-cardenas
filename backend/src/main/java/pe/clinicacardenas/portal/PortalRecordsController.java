@@ -10,7 +10,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 import java.util.Map;
 
-/** Ficha del paciente vista por él mismo, consentimientos y archivos solicitados (paciente y personal). */
 @RestController
 public class PortalRecordsController {
 
@@ -45,8 +44,6 @@ public class PortalRecordsController {
     public List<Map<String, Object>> patientUpload(Authentication a, @PathVariable Long id, @RequestParam("file") MultipartFile file) {
         return service.patientUpload(a.getName(), id, file);
     }
-
-    // ------------------------------------------------------------------ personal
 
     @GetMapping("/api/patients/{patientId}/file-requests")
     @PreAuthorize("hasAuthority('PACIENTES_VER')")

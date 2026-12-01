@@ -22,7 +22,6 @@ import java.io.File
 class AndroidPlatformActions(private val context: Context) : PlatformActions {
     override val name = "Android"
 
-    /** Servidor de la clínica en internet (Azure). Para la red local se cambia en la pantalla Servidor. */
     override val defaultServerUrl = "https://clinica-cardenas.chilecentral.cloudapp.azure.com"
 
     private fun start(intent: Intent) {
@@ -49,7 +48,6 @@ class AndroidPlatformActions(private val context: Context) : PlatformActions {
         )
     }
 
-    /** Reemplaza los recordatorios anteriores por los nuevos usando AlarmManager. */
     override fun scheduleReminders(reminders: List<Reminder>): Int {
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val prefs = context.getSharedPreferences("recordatorios", Context.MODE_PRIVATE)
@@ -144,12 +142,9 @@ class AndroidPlatformActions(private val context: Context) : PlatformActions {
             try {
                 NotificationManagerCompat.from(context).notify(id, n)
             } catch (e: SecurityException) {
-                // El usuario no dio permiso de notificaciones.
             }
         }
     }
-
-    // ------------------------------------------------------------- permiso de notificaciones
 
     override fun notificationPermission(): String = MainActivity.current?.notificationState()
         ?: if (NotificationManagerCompat.from(context).areNotificationsEnabled()) "CONCEDIDO" else "NO_PREGUNTADO"

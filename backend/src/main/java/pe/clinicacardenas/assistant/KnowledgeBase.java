@@ -8,17 +8,11 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 
-/**
- * Base de conocimiento del asistente: se arma con los datos reales de la clínica (dirección, horarios de cada
- * odontólogo, precios del catálogo de procedimientos, medios de pago y reglas de reserva) y con las preguntas
- * frecuentes que el personal mantiene desde la web. Se recalcula cada minuto.
- */
 @Component
 public class KnowledgeBase {
 
     static final String[] DIAS = {"", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"};
 
-    /** Cómo llaman los pacientes a cada tratamiento: se agrega al documento para que la búsqueda lo encuentre. */
     private static final Map<String, String> SINONIMOS = Map.ofEntries(
             Map.entry("profilaxis", "limpieza dental limpieza de dientes"),
             Map.entry("destartraje", "sarro limpieza profunda"),
@@ -107,7 +101,6 @@ public class KnowledgeBase {
         return "Horario: " + String.join("; ", parts) + ".";
     }
 
-    /** Horario general de la clínica: la unión de los horarios de todos los odontólogos por día. */
     String horarioTexto() {
         Map<Integer, String[]> range = new TreeMap<>();
         jdbc.query("""
@@ -124,7 +117,6 @@ public class KnowledgeBase {
         return "Atendemos " + String.join("; ", parts) + "." + cerrado;
     }
 
-    /** ¿La clínica está atendiendo en este momento? (algún odontólogo activo tiene un bloque que incluye la hora). */
     boolean openNow(java.time.LocalDateTime now) {
         Integer n = jdbc.queryForObject("""
                 select count(*) from dentist_schedules s join dentists d on d.id = s.dentist_id join users u on u.id = d.user_id

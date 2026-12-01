@@ -16,7 +16,6 @@ export const REL_LABEL: Record<string, string> = {
   NIETO: 'Nieto(a)', TIO: 'Tío(a)', TUTOR: 'Tutor(a)', OTRO: 'Otro',
 };
 
-/** v2.5: datos para la clínica (N° HC, captación, etiquetas, datos fiscales) y familiares vinculados. */
 @Component({
     selector: 'app-patient-profile-panels',
     imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, ModalComponent, PatientPickerComponent],

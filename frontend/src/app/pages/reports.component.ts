@@ -13,7 +13,6 @@ import { TableSearchComponent } from '../shared/table-search.component';
 
 type Tab = 'ingresos' | 'citas' | 'tratamientos';
 
-/** HU-19 ingresos · HU-20 citas · HU-21 tratamientos: indicadores para la dirección de la clínica. */
 @Component({
     selector: 'app-reports',
     imports: [FormsModule, RouterLink, IconComponent, BarsComponent, HBarsComponent, PagerComponent, TableSearchComponent],

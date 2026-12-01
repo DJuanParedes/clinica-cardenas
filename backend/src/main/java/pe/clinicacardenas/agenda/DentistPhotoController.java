@@ -8,7 +8,6 @@ import pe.clinicacardenas.common.ApiException;
 import pe.clinicacardenas.common.AuditService;
 import pe.clinicacardenas.files.ImageService;
 
-/** Foto de cada odontólogo: se ve en la agenda, en usuarios y en la app del paciente al reservar. */
 @RestController
 @RequestMapping("/api/dentists/{id}/photo")
 @PreAuthorize("hasAuthority('USUARIOS')")

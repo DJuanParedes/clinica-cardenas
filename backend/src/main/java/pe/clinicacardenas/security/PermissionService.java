@@ -12,11 +12,6 @@ import pe.clinicacardenas.user.Role;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * HU-26: permisos por rol. La matriz vive en la base de datos (role_permissions) y se mantiene en memoria;
- * el filtro JWT asigna los permisos del rol en cada petición, así que un cambio aplica al instante.
- * Los endpoints se protegen con @PreAuthorize("hasAuthority('PERMISO')").
- */
 @Service
 public class PermissionService {
     private static final String ROL_EN_USO = "ROL_EN_USO";
@@ -28,10 +23,7 @@ public class PermissionService {
     private static final String LABEL = "label";
     private static final String PERMISSIONS = "permissions";
 
-
-    /** El administrador conserva siempre todos los permisos para que nadie quede fuera del sistema. */
     public static final Role LOCKED_ROLE = Role.ADMIN;
-    /** v2.11: permisos que solo puede tener el administrador (nadie más puede tocar roles y permisos). */
     public static final Set<String> ADMIN_ONLY = Set.of("ROLES");
 
     private final JdbcTemplate jdbc;
@@ -67,14 +59,12 @@ public class PermissionService {
         return byRole.getOrDefault(role, Set.of());
     }
 
-    /** Nombre visible de un rol (base o personalizado). */
     public String label(String code) {
         if (byRole.isEmpty()) load();
         for (Map<String, Object> r : roleRows.get()) if (code.equals(r.get("code"))) return (String) r.get("name");
         try { return Role.valueOf(code).label; } catch (Exception e) { return code; }
     }
 
-    /** Rol personalizado válido para un usuario de ese puesto (el rol debe derivar del mismo puesto). */
     public boolean isCustomFor(String code, Role base) {
         if (byRole.isEmpty()) load();
         return roleRows.get().stream().anyMatch(r -> code.equals(r.get("code")) && Boolean.TRUE.equals(asBool(r.get(CUSTOM)))
@@ -91,10 +81,6 @@ public class PermissionService {
         return a != null && a.getAuthorities().stream().anyMatch(g -> g.getAuthority().equals(permission));
     }
 
-    /**
-     * v2.10: roles que se pueden asignar a un usuario (los del sistema y los creados por la clínica), con lo que puede
-     * hacer cada uno. Lo usa el formulario de usuarios, aunque quien lo llene no administre roles.
-     */
     public List<Map<String, Object>> assignable() {
         if (byRole.isEmpty()) load();
         Map<String, String> labels = new HashMap<>();
@@ -146,10 +132,8 @@ public class PermissionService {
         return Map.of(PERMISSIONS, catalog.get(), "roles", roles, "adminOnly", ADMIN_ONLY);
     }
 
-    /** copyFrom: código de un rol existente para copiar sus permisos, "VACIO" para empezar sin permisos, o nada para copiar el puesto base. */
     public record NewRole(String name, String description, String baseRole, String copyFrom) {}
 
-    /** Crea un rol personalizado a partir de un puesto base, copiando sus permisos para luego ajustarlos. */
     @Transactional
     public Map<String, Object> createRole(NewRole r) {
         if (byRole.isEmpty()) load();
@@ -192,7 +176,6 @@ public class PermissionService {
 
     public record RoleEdit(String name, String description, Boolean hidden) {}
 
-    /** v2.11: cambia nombre, descripción o visibilidad de cualquier rol (también los del sistema). */
     @Transactional
     public Map<String, Object> editRole(String code, RoleEdit e) {
         Map<String, Object> row = row(code);
@@ -219,7 +202,6 @@ public class PermissionService {
         return matrix();
     }
 
-    /** Elimina un rol creado por la clínica. Si tiene usuarios, se pasan antes al rol indicado en reassignTo. */
     @Transactional
     public Map<String, Object> deleteRole(String code, String reassignTo) {
         Map<String, Object> row = row(code);
@@ -274,10 +256,6 @@ public class PermissionService {
 
     public record PermissionEdit(String label, String group, String description) {}
 
-    /**
-     * v2.11: cambia cómo se llama, en qué grupo aparece y la descripción de un permiso. El código no cambia, porque
-     * el programa lo usa para decidir qué se puede hacer; por la misma razón no se crean ni borran permisos desde aquí.
-     */
     @Transactional
     public Map<String, Object> editPermission(String code, PermissionEdit e) {
         if (byRole.isEmpty()) load();

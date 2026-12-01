@@ -17,7 +17,6 @@ import { DeleteButtonComponent } from '../shared/delete-button.component';
 type Tab = 'reprogramar' | 'espera' | 'controles' | 'satisfaccion';
 const RECALL: Record<string, string> = { LIMPIEZA: 'Limpieza (6 meses)', ORTODONCIA: 'Control de ortodoncia', CONTROL: 'Control preventivo' };
 
-/** Seguimiento: pedidos de reprogramación por WhatsApp, lista de espera, controles por vencer y satisfacción. */
 @Component({
     selector: 'app-followup',
     imports: [DeleteButtonComponent, OnlyDirective, FormsModule, RouterLink, IconComponent, ModalComponent, PatientPickerComponent, PagerComponent, TableSearchComponent],

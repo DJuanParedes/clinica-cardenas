@@ -28,11 +28,6 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
 
-/**
- * Entrega la bandeja de salida al microservicio de notificaciones (WhatsApp y correo).
- * Se ejecuta al confirmar cada transacción que encola mensajes y, además, cada 20 s para reintentar
- * los que fallaron por falta de conexión (hasta 5 intentos, con espera creciente).
- */
 @Component
 public class NotificationDispatcher {
     private static final String PATH_MESSAGES = "/v1/mensajes";
@@ -45,7 +40,6 @@ public class NotificationDispatcher {
     private static final String PENDIENTE = "PENDIENTE";
     private static final String PROGRAMAR = "PROGRAMAR";
     private static final String ERROR = "error";
-
 
     private static final Logger log = LoggerFactory.getLogger(NotificationDispatcher.class);
     private static final int MAX_ATTEMPTS = 5;
@@ -85,7 +79,7 @@ public class NotificationDispatcher {
     public void flush() {
         if (!enabled) return;
         if (!lock.tryLock()) {
-            again.set(true); // ya hay un envío en curso: que repase la bandeja al terminar
+            again.set(true);
             return;
         }
         try {
@@ -131,7 +125,7 @@ public class NotificationDispatcher {
                     sentAt = Dates.now();
                 }
             } else if (code == 404 && ANULAR.equals(n.operation)) {
-                status = ANULADO; // ya no existía en el microservicio
+                status = ANULADO;
             } else if (code >= 400 && code < 500) {
                 status = FALLIDO;
                 error = body.get(ERROR) == null ? "Solicitud rechazada (HTTP " + code + ")" : String.valueOf(body.get(ERROR));
@@ -153,7 +147,6 @@ public class NotificationDispatcher {
         final boolean fRetry = retry;
         tx.executeWithoutResult(s -> repo.lockById(id).ifPresent(x -> {
             if (!PENDIENTE.equals(x.status)) {
-                // Anulada mientras se enviaba: si el microservicio alcanzó a programarla, se pide anularla allá también.
                 if (ANULADO.equals(x.status) && PROGRAMAR.equals(x.operation) && "PROGRAMADO".equals(fStatus)) {
                     String key = "anular:" + x.idempotencyKey;
                     if (!repo.existsByIdempotencyKey(key)) {
@@ -215,7 +208,6 @@ public class NotificationDispatcher {
             }
             if (n.waButtons != null) payload.put("botonesWa", json.readValue(n.waButtons, List.class));
             if (n.patientId != null) {
-                // nombre del paciente y si es real o de ejemplo: el microservicio decide si lo envía de verdad
                 patients.findById(n.patientId).ifPresent(p -> {
                     Map<String, Object> c = ContactSync.contact(p);
                     Map<String, Object> pac = new LinkedHashMap<>();
@@ -237,11 +229,9 @@ public class NotificationDispatcher {
         return http.send(b.timeout(Duration.ofSeconds(20)).build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
     }
 
-    /** Resultado que informa el microservicio cuando envía un recordatorio programado (webhook). */
     public boolean applyCallback(String key, String state, String error, String providerId) {
         Boolean ok = tx.execute(s -> repo.findByIdempotencyKey(key).map(n -> {
             if (ANULADO.equals(n.status)) return true;
-            // Estados de entrega de WhatsApp (webhook de Meta): ENTREGADO y LEIDO solo avanzan, nunca retroceden
             if (ENTREGADO_2.equals(state) || "LEIDO".equals(state)) {
                 if ("LEIDO".equals(n.status) || (ENTREGADO_2.equals(n.status) && ENTREGADO_2.equals(state))) return true;
                 n.status = state;

@@ -1,21 +1,5 @@
 import { Directive, ElementRef, HostListener, Input, inject } from '@angular/core';
 
-/**
- * Tipos de dato que acepta una casilla:
- *  - digits:   solo números, como texto (DNI, RUC, código de 6 dígitos, colegiatura, presión)
- *  - int:      número entero sin signo (cantidades, stock, días, edades)
- *  - decimal:  importe con punto decimal y hasta 2 decimales (precios, montos, costos)
- *  - letters:  letras con tildes y ñ, espacio, apóstrofo, punto y guion (nombres y apellidos)
- *  - alnum:    letras y números en mayúscula, sin espacios (pasaporte, lote)
- *  - phone:    números y un "+" opcional al inicio
- *  - teeth:    piezas dentales separadas por coma (11, 12, 21)
- *  - cie10:    código CIE-10 con forma K02 o K02.1
- *  - username: letras, números, punto, guion y guion bajo
- *  - email:    correo sin espacios
- *  - nospace:  cualquier carácter excepto espacios (contraseñas, usuario o correo)
- *  - search:   letras, números, espacio y . - ' / # (buscadores)
- *  - text:     texto libre; quita espacios al inicio
- */
 export type OnlyRule =
   | 'digits' | 'int' | 'decimal' | 'letters' | 'alnum' | 'phone' | 'teeth' | 'cie10'
   | 'username' | 'email' | 'nospace' | 'search' | 'text';
@@ -69,20 +53,12 @@ export function sanitize(rule: OnlyRule, v: string, maxInt = 8): string {
   }
 }
 
-/**
- * Restringe lo que se puede escribir o pegar en un input/textarea.
- * Uso: <input appOnly="digits" maxlength="8" [(ngModel)]="dni" />
- * Funciona con teclado, pegado, autocompletado y teclados de celular: si el valor trae caracteres
- * no permitidos los quita y vuelve a notificar a ngModel con el valor limpio.
- * En inputs type="number" además bloquea "e", "+" y "-" y no deja pasar del atributo max.
- */
 @Directive({ selector: 'input[appOnly], textarea[appOnly]', standalone: true })
 export class OnlyDirective {
   private el = inject<ElementRef<HTMLInputElement | HTMLTextAreaElement>>(ElementRef).nativeElement;
   private composing = false;
 
   @Input('appOnly') rule: OnlyRule | '' = 'text';
-  /** Para "decimal" e "int": máximo de dígitos en la parte entera. */
   @Input() maxInt = 8;
 
   private get isNumber() { return this.el instanceof HTMLInputElement && this.el.type === 'number'; }
@@ -122,14 +98,13 @@ export class OnlyDirective {
     try {
       const pos = this.el.selectionStart ?? raw.length;
       caret = Math.min(sanitize(rule, raw.slice(0, pos), this.maxInt).length, clean.length);
-    } catch { /* tipos sin selección */ }
+    } catch { }
     this.write(clean, caret);
   }
 
   private write(value: string, caret: number) {
     this.el.value = value;
-    try { this.el.setSelectionRange(caret, caret); } catch { /* number/email no admiten selección */ }
-    // Notifica a ngModel con el valor ya limpio
+    try { this.el.setSelectionRange(caret, caret); } catch { }
     this.el.dispatchEvent(new Event('input', { bubbles: true }));
   }
 }

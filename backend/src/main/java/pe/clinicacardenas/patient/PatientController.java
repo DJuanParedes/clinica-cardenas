@@ -16,7 +16,6 @@ import java.util.Map;
 public class PatientController {
     private static final String CONTENT = "content";
 
-
     private final PatientService service;
     private final AppointmentRepository appointments;
     private final AuditService audit;
@@ -46,7 +45,6 @@ public class PatientController {
                                       @RequestParam(required = false) String visit) {
         var extra = new pe.clinicacardenas.crm.SegmentFilter(null, null, null, null, null, null, visit, next, budget, debt, task, null, null, null).clean();
         Map<String, Object> r = service.search(q, page, size, mine, tag, source, extra);
-        // v2.7: última y próxima cita, tarea pendiente, avance del presupuesto y saldo de cada paciente de la página
         List<Long> ids = ((List<?>) r.get(CONTENT)).stream().map(x -> ((Patient) x).id).toList();
         r.put("insights", insights.forPatients(ids));
         if (!fullAccess()) {
@@ -56,11 +54,6 @@ public class PatientController {
         return r;
     }
 
-    /**
-     * Minimización de datos (Ley 29733, art. 8 y Reglamento): quien solo cobra (caja) ve lo necesario para cobrar y
-     * emitir el comprobante: nombre, documento, correo y un teléfono enmascarado; no la dirección, fecha de nacimiento,
-     * contactos ni datos clínicos.
-     */
     static boolean fullAccess() {
         return pe.clinicacardenas.security.PermissionService.has("PACIENTES_EDITAR") || pe.clinicacardenas.security.PermissionService.has("HISTORIA_CLINICA");
     }
@@ -77,7 +70,6 @@ public class PatientController {
         m.put("phone", p.phone == null || p.phone.length() < 4 ? null : "*****" + p.phone.substring(p.phone.length() - 4));
         m.put("minor", p.isMinor());
         if (p.isMinor()) m.put("guardianName", p.guardianName);
-        // Caja emite la factura: necesita el RUC y la razón social, no el resto de la ficha.
         m.put("fiscalRuc", p.fiscalRuc);
         m.put("fiscalName", p.fiscalName);
         m.put("fiscalAddress", p.fiscalAddress);
@@ -99,7 +91,7 @@ public class PatientController {
         Map<String, Object> m = service.summary(id);
         boolean clinical = auth != null && auth.getAuthorities().stream().anyMatch(a -> "HISTORIA_CLINICA".equals(a.getAuthority()));
         if (!clinical) {
-            m.remove("clinicalAlerts");      // datos de salud: solo el personal asistencial (Ley 29733, datos sensibles)
+            m.remove("clinicalAlerts");
             m.remove("anamnesisAlerts");
             m.remove("pendingProcedures");
         }

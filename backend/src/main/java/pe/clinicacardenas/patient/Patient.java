@@ -29,13 +29,11 @@ public class Patient {
     public String email;
     public String address;
     public String district;
-    /** Código UBIGEO (INEI) del distrito y nombres de su departamento y provincia. */
     public String ubigeo;
     public String department;
     public String province;
     @Column(name = "emergency_contact_relationship")
     public String emergencyContactRelationship;
-    /** Menores de 18 años: representante legal (padre, madre o tutor) que decide y firma por el paciente. */
     @Column(name = "guardian_name")
     public String guardianName;
     @Column(name = "guardian_doc_type")
@@ -59,14 +57,11 @@ public class Patient {
     @Column(name = "emergency_contact_phone")
     public String emergencyContactPhone;
     public String notes;
-    /** v2.5: de dónde llegó el paciente (RECOMENDACION, FACEBOOK…) y detalle (quién lo recomendó, qué campaña). */
     public String source;
     @Column(name = "source_detail")
     public String sourceDetail;
-    /** N° de historia clínica: se asigna solo (000123) y se puede cambiar por el número de la ficha en papel. */
     @Column(name = "hc_number")
     public String hcNumber;
-    /** Datos para factura: RUC, razón social y dirección fiscal (persona con negocio o empresa que paga). */
     @Column(name = "fiscal_ruc")
     public String fiscalRuc;
     @Column(name = "fiscal_name")
@@ -74,27 +69,22 @@ public class Patient {
     @Column(name = "fiscal_address")
     public String fiscalAddress;
     public boolean active = true;
-    /** HU-23: canal preferido para avisos (WHATSAPP, EMAIL, AMBOS, NINGUNO). */
     @Column(name = "notify_channel")
     public String notifyChannel = "WHATSAPP";
 
-    /** Consentimiento para el tratamiento de datos personales (Ley N.° 29733). */
     @Column(name = "data_consent")
     public boolean dataConsent;
     @Column(name = "data_consent_at")
     public LocalDateTime dataConsentAt;
 
-    /** v2.7: consentimiento aparte para publicidad. null = no se le preguntó; false = no aceptó o pidió la baja. */
     @Column(name = "marketing_consent")
     public Boolean marketingConsent;
     @Column(name = "marketing_consent_at")
     public LocalDateTime marketingConsentAt;
 
-    /** Paciente de ejemplo creado al instalar (no recibe mensajes reales). */
     @Column(name = "demo")
     public boolean demo;
 
-    /** Menor de 18 años (Código Civil): requiere representante legal. */
     public boolean isMinor() {
         Integer a = getAge();
         return a != null && a < 18;

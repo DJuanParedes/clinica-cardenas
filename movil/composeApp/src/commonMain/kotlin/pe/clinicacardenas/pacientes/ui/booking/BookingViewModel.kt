@@ -18,7 +18,6 @@ import pe.clinicacardenas.pacientes.data.remote.ApiException
 import pe.clinicacardenas.pacientes.data.remote.BookingOptionsDto
 import pe.clinicacardenas.pacientes.data.repository.ClinicRepository
 
-/** Qué se está haciendo: una cita nueva o cambiar el horario de una existente. */
 data class BookingTarget(val rescheduleId: Long? = null, val dentistId: Long? = null, val durationMin: Int? = null, val reason: String? = null)
 
 data class BookingState(
@@ -38,7 +37,6 @@ data class BookingState(
     val done: String? = null,
 )
 
-/** Reserva y reprogramación de citas desde el teléfono (mínimo 2 h de anticipación; cambios hasta 12 h antes). */
 class BookingViewModel(
     private val repo: ClinicRepository,
     private val requestAppointment: pe.clinicacardenas.pacientes.domain.usecase.RequestAppointmentUseCase,
@@ -114,16 +112,11 @@ class BookingViewModel(
                 _state.update { it.copy(saving = false, error = e.message) }
                 loadSlots()
             } catch (e: pe.clinicacardenas.pacientes.domain.error.DomainError) {
-                // La reserva ya quedó guardada en el teléfono; el error fue al actualizar la lista.
                 _state.update { it.copy(saving = false, done = "Tu reserva quedó guardada. ${e.message}") }
             }
         }
     }
 
-    /**
-     * Reserva nueva, offline-first: se guarda primero en el teléfono (id provisional, marcada como pendiente) y se
-     * envía en el acto si hay red; si no, sale en la próxima sincronización sin duplicarse (Idempotency-Key).
-     */
     private suspend fun bookOfflineFirst(s: BookingState, dentistId: Long, slot: String): String {
         val o = s.options
         val d = o?.dentists?.firstOrNull { it.id == dentistId }

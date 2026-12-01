@@ -7,7 +7,6 @@ import pe.clinicacardenas.security.CurrentUser;
 
 import java.util.Map;
 
-/** "Mi perfil": cualquier usuario del personal edita sus datos y cambia su contraseña. */
 @RestController
 @RequestMapping("/api/me")
 @PreAuthorize("hasRole('PERSONAL')")

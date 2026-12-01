@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.Map;
 
-/** v2.6: enlaces públicos (sin iniciar sesión): reserva de citas, prerregistro y encuesta. */
 @RestController
 @RequestMapping("/api/public")
 public class PublicPatientController {
@@ -54,7 +53,6 @@ public class PublicPatientController {
         return service.rate(token, body);
     }
 
-    /** Caddy pasa la IP real del visitante en X-Forwarded-For. */
     static String ip(HttpServletRequest req) {
         String f = req.getHeader("X-Forwarded-For");
         String ip = f == null || f.isBlank() ? req.getRemoteAddr() : f.split(",")[0].trim();

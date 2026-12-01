@@ -17,7 +17,6 @@ const TITLES: Record<string, string> = {
   waitlist: 'Lista de espera', patient_notes: 'Nota', assistant_faq: 'Pregunta del asistente', invoice_series: 'Serie',
 };
 
-/** v2.11: todo lo que el administrador eliminó, con quién, cuándo, por qué y una copia descargable. */
 @Component({
     selector: 'app-trash',
     imports: [OnlyDirective, FormsModule, IconComponent],
@@ -73,7 +72,6 @@ export class TrashComponent implements OnInit {
   pending: number | null = null;
   busy: number | null = null;
 
-  /** v2.20: primer clic pide confirmación; el segundo restaura el registro con lo que se borró junto con él. */
   restore(r: any) {
     if (this.pending !== r.id) { this.pending = r.id; return; }
     this.busy = r.id;

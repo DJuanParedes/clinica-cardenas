@@ -18,7 +18,6 @@ public interface PatientRepository extends JpaRepository<Patient, Long>, JpaSpec
     long countByActiveTrue();
     long countByCreatedAtGreaterThanEqual(java.time.LocalDateTime from);
 
-    /** Bloqueo de fila: dos citas simultáneas del mismo paciente (con distintos odontólogos) no pueden cruzarse. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Patient p where p.id = :id")
     Optional<Patient> lockById(@Param("id") Long id);

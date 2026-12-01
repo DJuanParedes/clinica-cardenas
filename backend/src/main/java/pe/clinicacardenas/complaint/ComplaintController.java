@@ -25,8 +25,6 @@ public class ComplaintController {
         this.service = service;
     }
 
-    // ---------- público
-
     @GetMapping("/public/complaints/info")
     public Map<String, Object> info() {
         return service.info();
@@ -52,8 +50,6 @@ public class ComplaintController {
         Map<String, Object> c = service.byCode(code, doc);
         return pdf(c);
     }
-
-    // ---------- interno
 
     @GetMapping("/complaints")
     @PreAuthorize("hasAuthority('RECLAMOS')")

@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-/** Aviso en la bandeja de la app del paciente; la app lo muestra como notificación del teléfono. */
 @Entity
 @Table(name = "patient_notices")
 public class PatientNotice {

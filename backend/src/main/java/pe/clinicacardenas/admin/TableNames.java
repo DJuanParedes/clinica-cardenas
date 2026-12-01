@@ -2,7 +2,6 @@ package pe.clinicacardenas.admin;
 
 import java.util.Map;
 
-/** Nombre entendible de cada tabla, para explicar qué se borra junto con un registro. */
 final class TableNames {
     private TableNames() {}
 

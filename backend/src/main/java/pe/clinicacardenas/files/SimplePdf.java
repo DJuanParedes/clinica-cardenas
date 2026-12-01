@@ -5,10 +5,6 @@ import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Generador mínimo de PDF (A4, Helvetica, imagen JPEG) para consentimientos, recetas y presupuestos.
- * Sin librerías externas: escribe los objetos PDF a mano. Admite tildes y ñ (codificación WinAnsi).
- */
 public final class SimplePdf {
 
     private static final Charset WIN = Charset.forName("windows-1252");
@@ -51,7 +47,6 @@ public final class SimplePdf {
                 .append(x).append(' ').append(yy).append(" Td (").append(esc(text)).append(") Tj ET\n");
     }
 
-    /** Párrafo con salto de línea automático. */
     public SimplePdf paragraph(String text, float size, boolean bold) {
         int maxChars = (int) ((W - 2 * MARGIN) / (size * (bold ? 0.56f : 0.52f)));
         for (String raw : text.split("\n", -1)) {
@@ -86,7 +81,6 @@ public final class SimplePdf {
         return this;
     }
 
-    /** Encabezado con el nombre de la clínica y una línea de color. */
     public SimplePdf header(String clinic, String subtitle) {
         textAt(clinic, MARGIN, y - 18, 16, true, "0.02 0.37 0.53");
         textAt(subtitle, MARGIN, y - 34, 9, false, "0.41 0.52 0.58");
@@ -101,7 +95,6 @@ public final class SimplePdf {
         return paragraph(t, 14, true).space(6);
     }
 
-    /** Imagen JPEG (por ejemplo, la firma) con el ancho indicado. */
     public SimplePdf jpeg(byte[] jpeg, float width) {
         int[] wh = jpegSize(jpeg);
         if (wh == null) return this;
@@ -116,9 +109,6 @@ public final class SimplePdf {
         return this;
     }
 
-    // ------------------------------------------------------------------ dibujo libre (coordenadas desde abajo-izquierda)
-
-    /** v2.8: tabla con encabezado sombreado; align por columna: L o R. Salta de página si no entra. */
     public SimplePdf table(String[] headers, float[] widths, List<String[]> rows, char[] align, float size) {
         float rowH = size * 1.9f;
         float total = 0;
@@ -153,7 +143,6 @@ public final class SimplePdf {
         return this;
     }
 
-    /** v2.8: gráfico de barras verticales simple (una serie). */
     public SimplePdf bars(String[] labels, double[] values, String rgb, String unitPrefix) {
         float h = 120;
         float top;
@@ -187,7 +176,6 @@ public final class SimplePdf {
     public static float pageWidth() { return W; }
     public static float pageHeight() { return H; }
 
-    /** Texto en una posición; align: L (izquierda), C (centro) o R (derecha, x = borde derecho). */
     public SimplePdf text(String t, float x, float yy, float size, boolean bold, String rgb, char align) {
         String s = t == null ? "" : t;
         float w = s.length() * size * (bold ? 0.55f : 0.5f);
@@ -213,7 +201,6 @@ public final class SimplePdf {
         return this;
     }
 
-    /** Matriz de módulos (por ejemplo, un código QR) dibujada con cuadrados negros. */
     public SimplePdf modules(boolean[][] m, float x, float yy, float size) {
         int n = m.length;
         float cell = size / n;
@@ -225,7 +212,6 @@ public final class SimplePdf {
         return this;
     }
 
-    /** Línea para firma con el texto debajo. */
     public SimplePdf signatureLine(String label) {
         ensure(30);
         y -= 4;
@@ -255,7 +241,6 @@ public final class SimplePdf {
     public byte[] build() {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         List<Integer> offsets = new ArrayList<>();
-        // 1 catálogo, 2 páginas, 3 fuente normal, 4 fuente negrita, luego imágenes, luego (página, contenido) x n
         int firstImg = 5;
         int firstPage = firstImg + images.size();
         int total = firstPage + pages.size() * 2 - 1;

@@ -12,13 +12,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** v2.6: plantillas de mensajes, automatizaciones, historial de envíos y enlaces públicos. */
 @RestController
 @RequestMapping("/api/messaging")
 public class MessagingController {
     private static final String PRERREGISTRO_ACTIVO = "prerregistro_activo";
     private static final String RESERVA_PUBLICA_ACTIVA = "reserva_publica_activa";
-
 
     private static final String ADMIN = "hasAuthority('AUTOMATIZACIONES')";
     private final MessageTemplateService templates;
@@ -48,7 +46,6 @@ public class MessagingController {
     @PreAuthorize(ADMIN)
     public Map<String, Object> update(@PathVariable String code, @RequestBody MessageTemplateService.TemplateRequest body) {
         Map<String, Object> t = new LinkedHashMap<>(templates.update(code, body));
-        // los avisos ya programados de las citas futuras se rehacen con el texto nuevo
         if (usedByAutomation(code)) t.put("rescheduled", notifications.rescheduleFuture());
         return t;
     }

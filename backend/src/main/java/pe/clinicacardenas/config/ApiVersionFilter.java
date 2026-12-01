@@ -13,11 +13,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-/**
- * Versionado del API (v2.12). La ruta canónica es /api/v1/...; la app móvil la usa. Las rutas sin versión (/api/...)
- * se mantienen como sinónimo para la web, que ya estaba publicada. El filtro corre antes que la seguridad, así que
- * los permisos se aplican igual en las dos formas.
- */
 @Configuration
 public class ApiVersionFilter {
 

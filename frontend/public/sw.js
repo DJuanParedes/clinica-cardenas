@@ -1,5 +1,3 @@
-/* Service worker mínimo de la app del paciente (HU-22): permite instalarla en el celular y muestra
-   una página sin conexión. Los datos siempre se piden en línea (no se guardan citas en caché). */
 const CACHE = 'cardenas-app-v1';
 const OFFLINE = '/offline.html';
 

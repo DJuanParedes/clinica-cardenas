@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/** v2.5: laboratorios y órdenes de laboratorio. Caja también los ve para poder pagarlos. */
 @RestController
 @RequestMapping("/api")
 public class LabController {
@@ -81,7 +80,6 @@ public class LabController {
     @PostMapping("/lab-orders/{id}/payments")
     @PreAuthorize("hasAuthority('CAJA_EGRESOS')")
     public Map<String, Object> pay(@PathVariable Long id, @RequestBody LabService.PaymentRequest body) {
-        // Como cualquier egreso: no se registra en un día de caja ya cerrado.
         closings.ensureOpen(body.date() == null ? pe.clinicacardenas.common.Dates.today() : body.date());
         return service.pay(id, body);
     }

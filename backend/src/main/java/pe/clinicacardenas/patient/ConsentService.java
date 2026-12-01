@@ -15,15 +15,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Documentos legales versionados y registro de cada aceptación (Ley N.° 29733 y su Reglamento, D.S. 016-2024-JUS):
- * qué versión se aceptó, por qué canal, quién aceptó (el titular o, si es menor, su representante legal),
- * quién lo registró y, si fue presencial, la copia firmada escaneada.
- */
 @Service
 public class ConsentService {
     private static final String PRIVACIDAD = "PRIVACIDAD";
-
 
     private final JdbcTemplate jdbc;
     private final PatientRepository patients;
@@ -49,7 +43,6 @@ public class ConsentService {
         return String.valueOf(document(code).get("version"));
     }
 
-    /** Quien acepta: el paciente o, si es menor de edad, su representante legal. */
     static String acceptedBy(Patient p) {
         if (p.isMinor() && p.guardianName != null) {
             String rel = switch (p.guardianRelationship == null ? "" : p.guardianRelationship) {
@@ -62,7 +55,6 @@ public class ConsentService {
         return p.getFullName();
     }
 
-    /** Aceptación registrada por el personal en recepción (presencial). */
     @Transactional
     public void recordInitial(Patient p) {
         registerInternal(p, PRIVACIDAD, "PRESENCIAL", CurrentUser.usernameOrSystem(), null);
@@ -90,7 +82,6 @@ public class ConsentService {
         audit.register("PACIENTE", p.id, "CONSENTIMIENTO", code + " v" + version + " · " + channel + " · aceptó " + acceptedBy(p));
     }
 
-    /** Copia escaneada o foto del consentimiento firmado en recepción. */
     @Transactional
     public Map<String, Object> attachSigned(Long patientId, MultipartFile file) {
         Patient p = patients.findById(patientId).orElseThrow(() -> ApiException.notFound("El paciente"));

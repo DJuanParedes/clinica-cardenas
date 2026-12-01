@@ -16,7 +16,6 @@ interface Form {
   guardianName: string; guardianDocType: string; guardianDocNumber: string; guardianRelationship: string; guardianPhone: string;
 }
 
-/** HU-01 registro y HU-03 actualización de datos del paciente. */
 @Component({
     selector: 'app-patient-form',
     imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, LegalModalComponent],
@@ -280,7 +279,6 @@ export class PatientFormComponent implements OnInit {
 
   @Input() id?: string;
   @Input() doc?: string;
-  /** v2.7: registrar un lead del embudo como paciente (precarga sus datos y lo vincula al guardar). */
   @Input() lead?: string;
 
   docTypes = DOC_TYPES;
@@ -323,7 +321,7 @@ export class PatientFormComponent implements OnInit {
       }),
     ).subscribe((r) => {
       this.duplicate = r && r.exists ? r.patient! : null;
-      if (!this.duplicate) this.lookup(); // documento nuevo: buscar en RENIEC
+      if (!this.duplicate) this.lookup();
     });
   }
 
@@ -346,7 +344,6 @@ export class PatientFormComponent implements OnInit {
 
   get validDni() { return /^\d{8}$/.test(this.f.docNumber.trim()); }
 
-  /** Al completar el DNI se consulta RENIEC y se llenan los campos vacíos (lo ya escrito no se pisa). */
   lookup(force = false) {
     const dni = this.f.docNumber.trim();
     if (!this.dniEnabled || this.id || this.f.docType !== 'DNI' || !/^\d{8}$/.test(dni)) return;
@@ -405,7 +402,7 @@ export class PatientFormComponent implements OnInit {
   ngOnInit() {
     this.api.ubigeo().subscribe((d) => {
       this.deps = d;
-      if (!this.id && !this.f.ubigeo) this.setUbigeo('150107'); // Chaclacayo (sede de la clínica) como sugerencia
+      if (!this.id && !this.f.ubigeo) this.setUbigeo('150107');
     });
     this.api.dniConfig().subscribe({ next: (c) => (this.dniEnabled = c.enabled), error: () => {} });
     if (!this.id) this.api.patientProfileOptions().subscribe({ next: (o) => (this.sources = o.sources), error: () => {} });
@@ -448,7 +445,6 @@ export class PatientFormComponent implements OnInit {
     this.duplicate = null;
     if (this.f.docNumber.trim() !== this.lastLooked) {
       this.reniecName = ''; this.reniecExtra = ''; this.reniecError = '';
-      // quita lo que RENIEC completó para el número anterior (si no se editó a mano)
       for (const [k, v] of Object.entries(this.autoFill)) if ((this.f as any)[k] === v) (this.f as any)[k] = '';
       this.autoFill = {};
       this.lastLooked = '';
@@ -456,7 +452,6 @@ export class PatientFormComponent implements OnInit {
     this.check$.next();
   }
 
-  /** Al cambiar el tipo de documento se limpia el número para no dejar letras en un DNI. */
   cleanDoc(type: string, v: string): string {
     const n = (v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     return type === 'DNI' ? n.replace(/\D/g, '').slice(0, 8) : type === 'CE' ? n.replace(/\D/g, '').slice(0, 12) : n.slice(0, 12);
@@ -502,7 +497,6 @@ export class PatientFormComponent implements OnInit {
     req.subscribe({
       next: (p) => {
         this.toast.ok(this.id ? 'Datos del paciente actualizados.' : `Paciente registrado: ${p.fullName}.`);
-        // v2.5: la fuente de captación se guarda en la ficha ampliada (no bloquea el registro si falla)
         if (!this.id && this.source) {
           this.api.updatePatientProfile(p.id, { source: this.source, sourceDetail: this.sourceDetail }).subscribe({ error: () => {} });
         }

@@ -26,10 +26,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-/**
- * Seguimiento del paciente: lista de espera, pagos en cuotas, recordatorios de control, satisfacción y
- * respuestas por WhatsApp ("1" confirma, "2" pide reprogramar).
- */
 @Service
 public class CareService {
     private static final String CONTROL = "CONTROL";
@@ -40,14 +36,11 @@ public class CareService {
     private static final String RESPUESTA = "respuesta";
     private static final String TOTAL = "total";
 
-
-    /** Proxy de Spring de esta misma clase: las llamadas internas por aquí sí respetan @Transactional. */
     private final org.springframework.beans.factory.ObjectProvider<CareService> selfProvider;
 
     private CareService self() {
         return selfProvider.getObject();
     }
-
 
     private static final Logger log = LoggerFactory.getLogger(CareService.class);
     private static final Locale ES = new Locale("es", "PE");
@@ -94,8 +87,6 @@ public class CareService {
         return patients.findById(id).orElseThrow(() -> ApiException.notFound("El paciente"));
     }
 
-    // ------------------------------------------------------------------ lista de espera
-
     @Transactional(readOnly = true)
     public List<Map<String, Object>> waitlist() {
         List<Map<String, Object>> out = new ArrayList<>();
@@ -128,7 +119,6 @@ public class CareService {
         return w;
     }
 
-    /** Corrige el motivo, la preferencia o el odontólogo de una solicitud activa. */
     @Transactional
     public WaitlistEntry updateWaitlist(Long id, WaitRequest r) {
         WaitlistEntry w = waitlist.findById(id).orElseThrow(() -> ApiException.notFound("La solicitud"));
@@ -153,7 +143,6 @@ public class CareService {
         return waitlist.save(w);
     }
 
-    /** Si se cancela una cita futura, se avisa a los primeros de la lista de espera (del mismo odontólogo o de cualquiera). */
     @EventListener
     public void onAppointment(AppointmentEvent e) {
         Appointment a = e.appointment();
@@ -180,8 +169,6 @@ public class CareService {
         }
     }
 
-    // ------------------------------------------------------------------ pagos en cuotas
-
     private TreatmentPlan plan(Long id) {
         return plans.findById(id).orElseThrow(() -> ApiException.notFound("El plan de tratamiento"));
     }
@@ -200,8 +187,6 @@ public class CareService {
     private Map<String, Object> installmentsInternal(Long planId) {
         TreatmentPlan p = plan(planId);
         List<Installment> list = installments.findByPlanIdOrderByNumberAsc(planId);
-        // Solo cuentan los pagos de procedimientos de ESTE plan y los pagos "a cuenta": un pago de otro
-        // tratamiento no puede dar por pagadas las cuotas de este plan.
         BigDecimal paid = jdbc.queryForObject("""
                 select coalesce(sum(py.amount), 0) from payments py
                  where py.patient_id = ? and py.status = 'VALIDO' and py.paid_at >= ?
@@ -260,12 +245,10 @@ public class CareService {
         return installmentsInternal(planId);
     }
 
-    /** Todos los días a las 9:00 a. m.: recordatorio de las cuotas que vencen en 3 días. */
     @Scheduled(cron = "0 0 9 * * *", zone = "America/Lima")
     @Transactional
     public void remindInstallments() {
         for (Installment i : installments.findByDueDateAndRemindedAtIsNull(Dates.today().plusDays(3))) {
-            // No se recuerda una cuota que ya está cubierta por los pagos del paciente.
             boolean alreadyPaid = false;
             try {
                 Object rows = installmentsInternal(i.planId).get("items");
@@ -292,12 +275,6 @@ public class CareService {
         }
     }
 
-    // ------------------------------------------------------------------ recordatorios de control
-
-    /**
-     * Pacientes por volver: limpieza hace más de 6 meses, o sin visitas en 6 meses, o con ortodoncia activa sin
-     * control en 35 días; y sin citas pendientes.
-     */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> recalls() {
         return jdbc.queryForList("""
@@ -356,7 +333,6 @@ public class CareService {
         return at != null && at.isAfter(Dates.now().minusDays(30));
     }
 
-    /** Todos los lunes a las 10:00 a. m. se envían solos los recordatorios de control (máximo uno al mes por paciente). */
     @Scheduled(cron = "0 0 10 * * MON", zone = "America/Lima")
     public void autoRecalls() {
         int n = 0;
@@ -371,8 +347,6 @@ public class CareService {
         }
         if (n > 0) log.info("Recordatorios de control enviados: {}", n);
     }
-
-    // ------------------------------------------------------------------ satisfacción
 
     @Transactional(readOnly = true)
     public Map<String, Object> satisfaction(int days) {
@@ -396,18 +370,11 @@ public class CareService {
         return m;
     }
 
-    // ------------------------------------------------------------------ respuestas por WhatsApp
-
-    /**
-     * El microservicio de notificaciones reenvía lo que el paciente escribe por WhatsApp. "1" confirma la próxima
-     * cita; "2" marca que quiere reprogramar (recepción lo ve en la agenda). Devuelve el texto de respuesta.
-     */
     @Transactional
     public Map<String, Object> whatsappReply(ReplyRequest r) {
         String phone = r.telefono() == null ? "" : r.telefono().replaceAll("\\D", "");
         if (phone.startsWith("51") && phone.length() == 11) phone = phone.substring(2);
         String text = r.texto() == null ? "" : r.texto().trim().toLowerCase();
-        // v2.6: también los botones "Confirmar" / "No podré asistir" de los recordatorios
         String option = null;
         if (text.matches("^1\\b.*|^s[ií]\\b.*|^confirm(o|ar|ado)\\b.*")) option = "1";
         else if (text.matches("^2\\b.*|^reprogram.*|^no podr[eé] asistir.*|^no puedo.*")) option = "2";
@@ -416,7 +383,6 @@ public class CareService {
         List<Long> ids = jdbc.queryForList("select id from patients where replace(replace(phone, ' ', ''), '-', '') = ? and active = true",
                 Long.class, phone);
         if (ids.isEmpty()) return Map.of(ACCION, "DESCONOCIDO");
-        // v2.7: "BAJA" retira el consentimiento de publicidad (Ley 29733; Código de Protección al Consumidor, art. 58)
         if (text.matches("^(baja|stop|dar de baja|no (quiero|deseo) (recibir )?(m[aá]s )?(promociones|publicidad|mensajes)).*")) {
             for (Long id : ids) {
                 if (Boolean.FALSE.equals(jdbc.queryForObject("select marketing_consent from patients where id = ?", Boolean.class, id))) continue;

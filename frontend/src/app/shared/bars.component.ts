@@ -3,7 +3,6 @@ import { soles } from '../core/format';
 
 export interface BarSeries { name: string; color: string; values: number[]; }
 
-/** Gráfico de barras en SVG (sin librerías): agrupadas o apiladas, con ejes y leyenda. */
 @Component({
   selector: 'app-bars',
   standalone: true,
@@ -48,7 +47,6 @@ export class BarsComponent implements OnChanges, OnInit, OnDestroy {
   private host = inject(ElementRef<HTMLElement>);
   private cd = inject(ChangeDetectorRef);
   private ro?: ResizeObserver;
-  /** v2.10: ancho real del contenedor; el SVG se dibuja a escala 1:1 para que el texto no cambie de tamaño. */
   private boxW = 0;
 
   ngOnInit() {
@@ -121,7 +119,6 @@ export class BarsComponent implements OnChanges, OnInit, OnDestroy {
         acc += v;
       });
     }
-    // v2.10: se muestran solo las etiquetas que caben sin encimarse (ancho estimado del texto a 11 px).
     const texts = this.labels.map((t) => t.replace(/^sem /, ''));
     const widest = Math.max(...texts.map((t) => t.length * 6.3)) + 10;
     const every = Math.max(1, Math.ceil(widest / slot));

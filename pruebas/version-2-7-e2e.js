@@ -1,7 +1,3 @@
-/**
- * Versión 2.7.0: tareas, lista de pacientes con seguimiento, segmentos, cumpleaños, campañas y embudo de ventas.
- * Uso (solo local, nunca contra producción: crea pacientes y envía mensajes): node version-2-7-e2e.js http://localhost:8080
- */
 async function v27(BASE, WEBHOOK_TOKEN = 'token-webhook-clinica-cardenas') {
   const results = [];
   const rnd = (n) => Math.floor(Math.random() * n);
@@ -61,7 +57,6 @@ async function v27(BASE, WEBHOOK_TOKEN = 'token-webhook-clinica-cardenas') {
     expect((await j('GET', '/api/patients?visit=AYER', null, rc)).s === 400, 'aceptó un filtro inválido');
   });
 
-  // dos pacientes con la etiqueta de la prueba: uno acepta publicidad, el otro no se le preguntó
   const pSi = await newPatient(), pNo = await newPatient();
   for (const p of [pSi, pNo]) await j('PUT', `/api/patients/${p.id}/profile`, { tags: [tag] }, rc);
   await check('Consentimiento de publicidad: se registra aparte y queda en la ficha', async () => {
@@ -164,7 +159,6 @@ async function v27(BASE, WEBHOOK_TOKEN = 'token-webhook-clinica-cardenas') {
     expect((r.b.phoneMatches || []).some((x) => x.id === pt.id), 'no sugiere al paciente con ese celular');
     r = await j('POST', `/api/leads/${lead.id}/patient`, { patientId: pt.id }, rc);
     expect(r.b.patient?.id === pt.id, 'vincular');
-    // agendar su cita mueve el lead a "Cita agendada"
     const dentists = (await j('GET', '/api/dentists', null, rc)).b;
     let slot = null;
     for (let d = 2; d < 15 && !slot; d++) for (const dn of dentists) {
@@ -177,7 +171,6 @@ async function v27(BASE, WEBHOOK_TOKEN = 'token-webhook-clinica-cardenas') {
     expect(a.s === 200 || a.s === 201, 'cita ' + a.s);
     r = await j('GET', `/api/leads/${lead.id}`, null, rc);
     expect(r.b.stage === 'CITA_AGENDADA' && r.b.nextAppointment, 'no avanzó: ' + r.b.stage);
-    // si cancela su única cita, vuelve a "Contactado"
     await j('PATCH', `/api/appointments/${a.b.id}/status`, { status: 'CANCELADA', reason: 'Prueba e2e' }, rc);
     r = await j('GET', `/api/leads/${lead.id}`, null, rc);
     expect(r.b.stage === 'CONTACTADO', 'no retrocedió al cancelar: ' + r.b.stage);

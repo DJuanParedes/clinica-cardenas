@@ -49,8 +49,6 @@ public class InformedConsentController {
     @PreAuthorize(SEND)
     public Map<String, Object> cancel(@PathVariable Long id, @RequestBody Map<String, String> body) { return service.cancel(id, body.get("reason")); }
 
-    // ---------- público (enlace firmado)
-
     @GetMapping("/public/consent/{token}")
     public Map<String, Object> open(@PathVariable String token) { return service.open(token); }
 
@@ -66,7 +64,6 @@ public class InformedConsentController {
         return f != null && !f.isBlank() ? f.split(",")[0].trim() : req.getRemoteAddr();
     }
 
-    /** Máximo 20 intentos de firma por hora desde la misma IP. */
     private void limit(String ip) {
         long now = System.currentTimeMillis();
         Deque<Long> d = hits.computeIfAbsent(ip, k -> new ArrayDeque<>());

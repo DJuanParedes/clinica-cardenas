@@ -18,7 +18,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** HU-23 / HU-24: bitácora, reenvío, preferencia de canal y webhook del microservicio. */
 @RestController
 @RequestMapping("/api")
 public class NotificationController {
@@ -94,7 +93,6 @@ public class NotificationController {
         return service.remindNow(a);
     }
 
-    /** Webhook del microservicio: resultado de un recordatorio programado. */
     @PostMapping("/internal/notifications/callback")
     public Map<String, Object> callback(@RequestHeader(value = "X-Webhook-Token", required = false) String token,
                                         @RequestBody Callback cb) {

@@ -27,22 +27,10 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
-/**
- * Cliente del servicio SOAP de facturación electrónica de SUNAT (billService).
- * Empaqueta el XML firmado en un ZIP RUC-TIPO-SERIE-NUMERO.zip, lo envía con sendBill usando
- * WS-Security (usuario SOL secundario) y lee la Constancia de Recepción (CDR) que devuelve.
- *
- * Interpretación de la respuesta, según el catálogo de errores de SUNAT:
- *  - CDR con código 0 → ACEPTADO; con notas 4000+ → OBSERVADO; código 2000–3999 → RECHAZADO.
- *  - SOAP Fault 0100–1999 → ERROR (excepción: el comprobante no quedó registrado y se puede reenviar).
- *  - 1033 (ya registrado) → se recupera el CDR con getStatusCdr.
- *  - Sin conexión o HTTP 5xx → ERROR, reintentable.
- */
 @Component
 @ConditionalOnProperty(name = "app.sunat.mode", havingValue = "soap", matchIfMissing = true)
 public class SunatSoapGateway implements SunatGateway {
     private static final String ERROR_2 = "ERROR";
-
 
     private static final Logger log = LoggerFactory.getLogger(SunatSoapGateway.class);
     private static final String CBC = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
@@ -75,8 +63,6 @@ public class SunatSoapGateway implements SunatGateway {
         log.info("SUNAT: envío por SOAP a {} (usuario {}{})", url, ruc, usuario);
     }
 
-    // ------------------------------------------------------------------ sendBill
-
     @Override
     public Response send(Invoice inv, String xml) {
         String name = fileName(inv);
@@ -101,7 +87,6 @@ public class SunatSoapGateway implements SunatGateway {
             Matcher fs = FAULT_STRING.matcher(text);
             String msg = fs.find() ? unescape(fs.group(1)) : "Error " + code;
             if ("1033".equals(code)) {
-                // Ya estaba registrado (p. ej. se cortó la conexión en el envío anterior): recuperamos su CDR.
                 Optional<Response> st = status(inv);
                 if (st.isPresent()) return st.get();
             }
@@ -110,8 +95,6 @@ public class SunatSoapGateway implements SunatGateway {
         }
         return error(null, "SUNAT respondió HTTP " + res.statusCode() + " sin constancia. Reintenta el envío en unos minutos.");
     }
-
-    // ------------------------------------------------------------------ getStatusCdr
 
     @Override
     public Optional<Response> status(Invoice inv) {
@@ -140,8 +123,6 @@ public class SunatSoapGateway implements SunatGateway {
         return Optional.of(fromCdr(between(text, "<content>", "</content>")));
     }
 
-    // ------------------------------------------------------------------ consulta RUC
-
     @Override
     @SuppressWarnings("unchecked")
     public Optional<Map<String, Object>> lookupRuc(String number) {
@@ -161,8 +142,6 @@ public class SunatSoapGateway implements SunatGateway {
             throw new IllegalStateException("La consulta RUC de SUNAT no respondió (" + reason(e) + ")");
         }
     }
-
-    // ------------------------------------------------------------------ utilidades
 
     private HttpResponse<String> post(String operation, Duration timeout) throws java.io.IOException, InterruptedException {
         String envelope = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"

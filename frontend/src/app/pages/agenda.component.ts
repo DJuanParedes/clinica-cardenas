@@ -12,12 +12,11 @@ import { categoryColor } from '../core/categories';
 import { ModalComponent } from '../shared/modal.component';
 
 import { OnlyDirective } from '../shared/only.directive';
-const SLOT_PX = 30;     // alto de 15 minutos
+const SLOT_PX = 30;
 const MIN_PER_SLOT = 15;
 
 interface Column { dentist: Dentist; blocks: Block[]; appts: Appointment[]; }
 
-/** Agenda diaria por odontólogo (HU-07 / HU-09). */
 @Component({
     selector: 'app-agenda',
     imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, IconComponent, ModalComponent],
@@ -388,7 +387,6 @@ export class AgendaComponent implements OnInit, OnChanges, OnDestroy {
     if (me?.role === 'ODONTOLOGO' && me.dentistId) this.filter = me.dentistId;
   }
 
-  /** Parámetro del asistente virtual de WhatsApp (quién responde a los pacientes) y mensajes sin leer. */
   botMode = '';
   botUnread = 0;
   private loadBot() {
@@ -420,7 +418,6 @@ export class AgendaComponent implements OnInit, OnChanges, OnDestroy {
   view: 'dia' | 'semana' | 'mes' = 'dia';
   rangeAppts: Appointment[] = [];
   weekDays: { iso: string; dow: string; num: number; list: Appointment[] }[] = [];
-  /** v2.10: semana con eje de horas. */
   weekHours: string[] = [];
   weekStart = 8 * 60;
   weekEnd = 20 * 60;
@@ -431,13 +428,11 @@ export class AgendaComponent implements OnInit, OnChanges, OnDestroy {
   showCancelled = false;
   private scrolledFor = '';
 
-  /** v2.10: al abrir el día se muestra la hora actual (hoy) o la primera cita, no siempre las 8:00. */
   private scrollToFocus() {
     const target = document.querySelector<HTMLElement>('.grid-body .now') || document.querySelector<HTMLElement>('.grid-body .appt');
     if (!target) return;
     if (target.getBoundingClientRect().top > window.innerHeight - 120) target.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
-  /** "Ortodoncia · control mensual", sin repetir si el motivo es la misma categoría. */
   motive(a: Appointment): string {
     if (!a.category || a.reason === a.category) return a.reason;
     return a.category + ' · ' + a.reason;
@@ -491,7 +486,7 @@ export class AgendaComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  private static readonly WPX = 1.5; // píxeles por minuto en la vista semanal (1 h = 90 px, 30 min = 45 px)
+  private static readonly WPX = 1.5;
 
   wy(t: string): number { return (this.toMin(t) - this.weekStart) * AgendaComponent.WPX + 4; }
 
@@ -506,7 +501,6 @@ export class AgendaComponent implements OnInit, OnChanges, OnDestroy {
     this.weekHeight = (this.weekEnd - this.weekStart) * AgendaComponent.WPX + 10;
     this.weekBoxes = {};
     for (const d of this.weekDays) {
-      // Citas que se cruzan (distintos odontólogos a la misma hora) se reparten en carriles lado a lado.
       const items = d.list.filter((a) => this.showCancelled || a.status !== 'CANCELADA').map((a) => ({ a, s: this.toMin(this.time(a.startAt)), e: this.toMin(this.time(a.endAt)) }));
       const out: { a: Appointment; top: number; height: number; lane: number; lanes: number }[] = [];
       let group: typeof items = [], groupEnd = -1;
@@ -670,7 +664,6 @@ export class AgendaComponent implements OnInit, OnChanges, OnDestroy {
 
   reminding = false;
 
-  /** HU-23: recordatorio manual. Si ya se envió para esta cita y hora, el sistema no lo duplica. */
   remind() {
     if (!this.sel) return;
     this.reminding = true;

@@ -19,13 +19,6 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
-/**
- * HU-13 registrar pagos · HU-14 saldo pendiente del paciente · HU-15 ingresos y egresos por período.
- *
- * Cargos: procedimientos del plan de tratamiento marcados como realizados (su precio).
- * Abonos: pagos válidos, ligados a un procedimiento (obligación) o "a cuenta".
- * Saldo = cargos - abonos. Si es negativo, el paciente tiene saldo a favor.
- */
 @Service
 public class CashService {
     private static final String ANULADO = "ANULADO";
@@ -47,7 +40,6 @@ public class CashService {
     private static final String REFERENCE = "reference";
     private static final String STATUS = "status";
     private static final String TOOTH = "tooth";
-
 
     public static final List<String> METHODS = List.of(EFECTIVO, TARJETA, "YAPE", "PLIN", "TRANSFERENCIA");
     public static final Map<String, String> METHOD_LABEL = Map.of(EFECTIVO, "Efectivo", TARJETA, "Tarjeta",
@@ -91,9 +83,6 @@ public class CashService {
         return patients.findById(id).orElseThrow(() -> ApiException.notFound("El paciente"));
     }
 
-    // ------------------------------------------------------------------ HU-14 obligaciones y saldo
-
-    /** Procedimientos del paciente con lo cobrado y lo pendiente de cada uno. */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> obligations(Long patientId) {
         return obligationsInternal(patientId);
@@ -172,8 +161,6 @@ public class CashService {
             mv.put("paymentId", pay.id);
             moves.add(mv);
         }
-        // v2.21.2: los pagos "a cuenta" se descuentan de lo pendiente de cada procedimiento (primero los realizados,
-        // en orden). Antes la caja proponía cobrar el procedimiento completo aunque el paciente ya lo tuviera cubierto.
         BigDecimal free = unapplied;
         for (Map<String, Object> o : obligations) {
             BigDecimal pend = (BigDecimal) o.get("pending");
@@ -204,13 +191,6 @@ public class CashService {
         return m;
     }
 
-    // ------------------------------------------------------------------ HU-13 registrar pago
-
-    /*
-     * READ_COMMITTED + bloqueo del procedimiento: dos cobros simultáneos del mismo procedimiento no pueden
-     * superar entre ambos su saldo pendiente.
-     */
-    /** Lo que de verdad falta cobrar de un procedimiento, ya descontados los pagos a cuenta del paciente. */
     @Transactional(readOnly = true)
     public BigDecimal itemToPay(Long patientId, Long itemId) {
         @SuppressWarnings("unchecked")
@@ -219,16 +199,11 @@ public class CashService {
         return BigDecimal.ZERO;
     }
 
-    /** Cobro desde la app o desde Mercado Pago: el dinero ya se recibió, se registra tal cual. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> registerPayment(PaymentRequest r) {
         return registerPayment(r, false);
     }
 
-    /**
-     * @param checkCredit cobro en caja: no deja cobrar un procedimiento que ya cubren los pagos a cuenta del paciente
-     *                    (evita cobrar dos veces lo mismo).
-     */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> registerPayment(PaymentRequest r, boolean checkCredit) {
         Map<String, String> e = new LinkedHashMap<>();
@@ -309,7 +284,6 @@ public class CashService {
     public Payment voidPayment(Long id, String reason) {
         Payment pay = payments.findById(id).orElseThrow(() -> ApiException.notFound("El pago"));
         if (!VALIDO.equals(pay.status)) throw ApiException.conflict("PAGO_ANULADO", "El pago ya fue anulado.");
-        // v2.18: un cobro con comprobante aceptado no se anula a escondidas: primero se anula el comprobante.
         List<String> inv = jdbc.queryForList("""
                 select concat(i.series, '-', i.number) from payments p
                   join invoices i on i.id = p.invoice_id
@@ -334,8 +308,6 @@ public class CashService {
         return pay;
     }
 
-    // ------------------------------------------------------------------ HU-15 egresos
-
     @Transactional
     public Expense registerExpense(ExpenseRequest r) {
         Expense x = registerPreview(r);
@@ -347,7 +319,6 @@ public class CashService {
         return x;
     }
 
-    /** Valida los datos del egreso y devuelve un objeto sin guardar. */
     private Expense registerPreview(ExpenseRequest r) {
         Map<String, String> e = new LinkedHashMap<>();
         LocalDate date = r.expenseDate() == null ? Dates.today() : r.expenseDate();
@@ -375,10 +346,6 @@ public class CashService {
         return x;
     }
 
-    /**
-     * Corrige un egreso válido de un día con caja abierta. No se editan los egresos generados por otros módulos
-     * (compras de inventario, pagos a laboratorio o a odontólogos): se corrigen desde su módulo o se anulan.
-     */
     public Expense expense(Long id) {
         return expenses.findById(id).orElseThrow(() -> ApiException.notFound("El egreso"));
     }
@@ -415,7 +382,6 @@ public class CashService {
         x.voidReason = reason.trim();
         expenses.save(x);
         audit.register(EGRESO, x.id, "ANULAR", x.concept + " · " + x.voidReason);
-        // Si el egreso era el pago de una liquidación de comisiones, la liquidación vuelve a tener ese saldo pendiente.
         List<Map<String, Object>> payout = jdbc.queryForList("select id, settlement_id, amount from commission_payouts where expense_id = ?", x.id);
         if (!payout.isEmpty()) {
             Map<String, Object> po = payout.get(0);
@@ -426,14 +392,11 @@ public class CashService {
                            paid_amount = greatest(paid_amount - ?, 0)
                      where id = ? and status <> 'ANULADA'
                     """, po.get("amount"), po.get("amount"), po.get("settlement_id"));
-            // (MySQL asigna de izquierda a derecha: el estado se calcula antes de restar el importe.)
             audit.register("LIQUIDACION", ((Number) po.get("settlement_id")).longValue(), "PAGO_ANULADO",
                     "Pago de S/ " + po.get("amount") + " revertido al anular el egreso " + x.id);
         }
         return x;
     }
-
-    // ------------------------------------------------------------------ HU-15 flujo de caja por período
 
     @Transactional(readOnly = true)
     public Map<String, Object> report(LocalDate from, LocalDate to) {

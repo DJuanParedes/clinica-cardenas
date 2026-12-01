@@ -1,7 +1,3 @@
-/**
- * Documentos imprimibles con membrete de la clínica (logo, RUC, dirección) y pie de página.
- * Se abren en una ventana nueva lista para imprimir o guardar como PDF.
- */
 export const CLINIC = {
   name: 'Clínica Dental Cárdenas',
   ruc: '10102984841',
@@ -12,7 +8,6 @@ export const CLINIC = {
 export const esc = (v: unknown) =>
   String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** Convierte un texto legal (párrafos separados por línea en blanco) en HTML. */
 export const paragraphs = (text: string) =>
   esc(text).split(/\n{2,}/).map((x) => '<p>' + x.replace(/\n/g, '<br>') + '</p>').join('');
 
@@ -22,7 +17,6 @@ export function openPrintWindow(): Window | null {
   return w;
 }
 
-/** Escribe el documento con membrete en la ventana y lanza la impresión. */
 export function writePrintDoc(w: Window, o: { title: string; subtitle?: string; code?: string; body: string }) {
   const now = new Date().toLocaleString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const logo = location.origin + '/favicon.svg';

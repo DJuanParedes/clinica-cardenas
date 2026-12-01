@@ -14,7 +14,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-/** HU-10, HU-11 y HU-12. */
 @RestController
 @RequestMapping("/api/billing")
 @PreAuthorize("hasAuthority('COMPROBANTES')")
@@ -31,7 +30,6 @@ public class BillingController {
         return service.activeSeries();
     }
 
-    /** v2.16: administración de series (crear, editar, activar/desactivar). Eliminar va por la papelera. */
     @GetMapping("/series/all")
     @PreAuthorize("hasAuthority('USUARIOS')")
     public List<InvoiceSeries> allSeries() {
@@ -114,7 +112,6 @@ public class BillingController {
                 .body(mailer.pdf(id));
     }
 
-    /** v2.19: anula un comprobante aceptado emitiendo y enviando una nota de crédito. */
     @PostMapping("/invoices/{id}/credit-note")
     public Map<String, Object> creditNote(@PathVariable Long id, @RequestBody BillingService.CreditNoteRequest r) {
         return service.creditNote(id, r);

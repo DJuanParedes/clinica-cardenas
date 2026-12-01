@@ -17,10 +17,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 
-/**
- * Cliente REST de la app del personal (odontólogo, recepción, caja y dirección).
- * Usa el mismo servidor que la app del paciente y su propio token JWT.
- */
 class StaffApi(
     private val http: HttpClient,
     private val server: () -> String,
@@ -45,7 +41,6 @@ class StaffApi(
 
     suspend fun dashboard(): DashboardDto = get("/api/dashboard")
 
-    // ---------------------------------------------------------------- agenda
     suspend fun day(date: String, dentistId: Long?): DayDto = get("/api/agenda/day") {
         parameter("date", date)
         if (dentistId != null) parameter("dentistId", dentistId)
@@ -56,7 +51,6 @@ class StaffApi(
 
     suspend fun dentists(): List<SDentistDto> = get("/api/dentists")
 
-    /** Con [patientId] también se ocultan las horas en que el paciente ya tiene cita con otro odontólogo. */
     suspend fun slots(dentistId: Long, date: String, duration: Int, patientId: Long? = null): StaffSlotsDto = get("/api/agenda/slots") {
         parameter("dentistId", dentistId)
         parameter("date", date)
@@ -66,7 +60,6 @@ class StaffApi(
 
     suspend fun createAppointment(body: NewAppointmentRequest): SAppointmentDto = post("/api/appointments", body)
 
-    // ---------------------------------------------------------------- pacientes e historia clínica
     suspend fun searchPatients(q: String): PatientPageDto = get("/api/patients") {
         parameter("q", q)
         parameter("size", 30)
@@ -103,7 +96,6 @@ class StaffApi(
             ) { auth() }
         }
 
-    /** Descarga el contenido de un archivo de la ficha (con el token del personal). */
     suspend fun fileContent(id: Long): ByteArray {
         val res = try {
             http.get(url("/api/files/$id/content")) { auth() }
@@ -114,7 +106,6 @@ class StaffApi(
         return res.readRawBytes()
     }
 
-    // ---------------------------------------------------------------- caja y comprobantes
     suspend fun account(patientId: Long): SAccountDto = get("/api/cash/patients/$patientId/account")
 
     suspend fun pay(body: PaymentRequest): kotlinx.serialization.json.JsonObject = post("/api/cash/payments", body)

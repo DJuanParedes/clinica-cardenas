@@ -30,11 +30,8 @@ import pe.clinicacardenas.pacientes.ui.theme.Brand
 
 private const val GESTION = "Gestión"
 
-/** Módulo del sistema web (mismas rutas y permisos que el menú de la web). */
-
 data class WebModule(val group: String, val icon: String, val label: String, val detail: String, val path: String, val perms: List<String>)
 
-/** Lo que el personal puede hacer en la web, según los permisos de su rol. */
 val WEB_MODULES = listOf(
     WebModule("General", "🏠", "Inicio", "Resumen del día y alertas", "/inicio", emptyList()),
     WebModule("General", "🗓️", "Agenda completa", "Todas las vistas y acciones de la agenda", "/agenda", listOf("AGENDA_VER")),
@@ -60,7 +57,6 @@ val WEB_MODULES = listOf(
 fun StaffUserDto.webModules(): List<WebModule> =
     WEB_MODULES.filter { m -> m.perms.isEmpty() || m.perms.any { it in permissions } }
 
-/** Pestaña "Más": todas las funciones de la web disponibles para el rol. */
 @Composable
 fun MoreScreen(user: StaffUserDto, open: (StaffNav) -> Unit) {
     val modules = user.webModules()
@@ -88,7 +84,6 @@ fun MoreScreen(user: StaffUserDto, open: (StaffNav) -> Unit) {
     }
 }
 
-/** Abre un módulo de la web dentro de la app, en el servidor fijo de la clínica. */
 @Composable
 fun WebModuleScreen(title: String, path: String, onBack: () -> Unit) {
     val staff = koinInject<StaffSession>()

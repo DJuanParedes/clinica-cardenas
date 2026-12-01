@@ -1,21 +1,3 @@
-/*
- * API simulada de SUNAT · Facturación electrónica (entorno beta)
- * ---------------------------------------------------------------
- * Imita los servicios que usa un emisor electrónico:
- *   POST /ol-ti-itcpfegem-beta/billService   SOAP sendBill      → recibe ZIP con XML firmado, devuelve CDR (ZIP)
- *   POST /ol-ti-itcpfegem-beta/billService   SOAP getStatusCdr  → consulta el CDR de un comprobante ya enviado
- *   GET  /v1/ruc/{ruc}                        Consulta RUC (padrón reducido simulado)
- *   GET  /                                    Panel web con lo recibido
- *   POST /admin/modo {"modo":"normal|caido|lento"}  Simula caída o lentitud del servicio
- *
- * Códigos según el catálogo de errores de SUNAT:
- *   0       aceptado
- *   0100-1999 excepciones (SOAP Fault, el comprobante NO queda registrado, se puede reenviar corregido)
- *   2000-3999 rechazo (CDR con código de rechazo)
- *   4000+   aceptado con observaciones
- *
- * Sin dependencias externas: Node 24 (http, zlib, crypto).
- */
 const http = require('http');
 const crypto = require('crypto');
 const zlib = require('zlib');
@@ -26,15 +8,12 @@ const PORT = Number(process.env.PORT || 8090);
 const DATA_FILE = process.env.DATA_FILE || '/data/registro.json';
 const USUARIO_SOL = (process.env.SUNAT_USUARIO || 'MODDATOS').toUpperCase();
 const CLAVE_SOL = process.env.SUNAT_CLAVE || 'MODDATOS';
-// En internet el panel se publica detrás del proxy (https://DOMINIO/sunat-sim/) y pide usuario del personal.
-// Las llamadas internas del backend (sin proxy) no piden usuario.
 const AUTH_URL = process.env.AUTH_URL || '';
 const SUNAT_RUC = '20131312955';
 
 let modo = 'normal';
 let registro = cargar();
 
-// ---------------------------------------------------------------- padrón simulado
 const PADRON = {
   '10102984841': { razonSocial: 'CLÍNICA DENTAL CÁRDENAS', estado: 'ACTIVO', condicion: 'HABIDO', direccion: 'URB. LA FLORESTA', distrito: 'CHACLACAYO', provincia: 'LIMA', departamento: 'LIMA', tipo: 'PERSONA NATURAL CON NEGOCIO' },
   '20131312955': { razonSocial: 'SUPERINTENDENCIA NACIONAL DE ADUANAS Y DE ADMINISTRACION TRIBUTARIA - SUNAT', estado: 'ACTIVO', condicion: 'HABIDO', direccion: 'AV. GARCILASO DE LA VEGA NRO. 1472', distrito: 'LIMA', provincia: 'LIMA', departamento: 'LIMA', tipo: 'INSTITUCION PUBLICA' },
@@ -56,7 +35,6 @@ function rucValido(ruc) {
   return c === Number(ruc[10]);
 }
 
-// ---------------------------------------------------------------- persistencia
 function cargar() {
   try { return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); } catch { return { comprobantes: {} }; }
 }
@@ -67,7 +45,6 @@ function guardar() {
   } catch (e) { console.warn('No se pudo guardar el registro:', e.message); }
 }
 
-// ---------------------------------------------------------------- ZIP mínimo (lectura con directorio central, escritura sin compresión)
 const CRC_TABLE = (() => {
   const t = new Uint32Array(256);
   for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
@@ -122,7 +99,6 @@ function zip(name, data) {
   return Buffer.concat([local, nameBuf, data, central, nameBuf, end]);
 }
 
-// ---------------------------------------------------------------- utilidades XML (simples: el simulador solo lee los nodos que valida)
 function tag(xml, name) {
   const m = xml.match(new RegExp(`<(?:[\\w-]+:)?${name}(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w-]+:)?${name}>`));
   return m ? m[1].trim() : null;
@@ -135,12 +111,11 @@ function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 const nowParts = () => {
-  const d = new Date(Date.now() - 5 * 3600 * 1000); // hora de Lima
+  const d = new Date(Date.now() - 5 * 3600 * 1000);
   const iso = d.toISOString();
   return { date: iso.slice(0, 10), time: iso.slice(11, 19) };
 };
 
-// ---------------------------------------------------------------- respuestas SOAP
 function soapEnvelope(body) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <soap-env:Envelope xmlns:soap-env="http://schemas.xmlsoap.org/soap/envelope/">
@@ -177,13 +152,11 @@ function cdrXml({ id, emisor, receptor, code, description, notes, docId }) {
 </ar:ApplicationResponse>`;
 }
 
-// ---------------------------------------------------------------- validación del comprobante
 function validar(fileName, xml) {
   const [ruc, tipo, serie, numero] = fileName.replace(/\.(zip|xml)$/i, '').split('-');
   const docId = `${serie}-${Number(numero)}`;
   const etiqueta = tipo === '07' ? 'Nota de crédito' : tipo === '01' ? 'Factura' : 'Boleta';
 
-  // Excepciones (0100-1999): el comprobante no se registra.
   const esNota = tipo === '07';
   if (!xml.includes(esNota ? '<CreditNote' : '<Invoice')) return { exception: ['0306', 'No se puede leer (parsear) el archivo XML'] };
   const xmlId = tag(xml, 'ID');
@@ -200,13 +173,11 @@ function validar(fileName, xml) {
   void sig;
   void xmlId;
 
-  // Rechazos (2000-3999): se registra con CDR de rechazo.
   const customer = block(xml, 'AccountingCustomerParty');
   const custIdMatch = customer.match(/schemeID="(\d)"[^>]*>([^<]+)</);
   const custType = custIdMatch ? custIdMatch[1] : '';
   const custDoc = custIdMatch ? custIdMatch[2].trim() : '';
   const reject = (code, msg) => ({ reject: [code, msg], docId, etiqueta, receptor: custDoc });
-  // Nota de crédito (07): debe referir a un comprobante aceptado y su serie empieza con la letra de ese comprobante.
   if (esNota) {
     const ref = block(xml, 'BillingReference');
     const refId = tag(ref, 'ID') || '';
@@ -231,7 +202,6 @@ function validar(fileName, xml) {
   if (Math.abs(lineExt + igv - payable) > 0.01) return reject('3277', 'El importe total no coincide con la suma del valor de venta más los tributos');
   if (tipo === '03' && custType === '0' && payable > 700) return reject('2023', 'Para boletas mayores a S/ 700.00 se debe consignar el documento del adquirente');
 
-  // Observaciones (4000+): aceptado con notas.
   const notes = [];
   const igvEsperado = Math.round(lineExt * 0.18 * 100) / 100;
   if (Math.abs(igvEsperado - igv) > 0.05) notes.push('4290 - El cálculo del IGV es incorrecto (diferencia por redondeo)');
@@ -240,7 +210,6 @@ function validar(fileName, xml) {
   return { ok: true, docId, etiqueta, receptor: custDoc, notes };
 }
 
-// ---------------------------------------------------------------- operaciones SOAP
 function autenticar(body) {
   const user = (tag(body, 'Username') || '').toUpperCase();
   const pass = tag(body, 'Password') || '';
@@ -293,7 +262,6 @@ function sendBill(body) {
     archivo: key, estado, codigo: code, descripcion: description, notas: v.notes || [],
     recibido: new Date().toISOString(), cdr: cdrZip, total: tag(block(xml, 'LegalMonetaryTotal'), 'PayableAmount'), receptor: v.receptor,
   };
-  // Una nota de crédito aceptada deja anulado el comprobante que modifica.
   if (key.split('-')[1] === '07' && ['ACEPTADO', 'OBSERVADO'].includes(estado)) {
     const ref = block(xml, 'BillingReference');
     const [rs, rn] = (tag(ref, 'ID') || '').split('-');
@@ -329,7 +297,6 @@ function anotar(key, data) {
   guardar();
 }
 
-// ---------------------------------------------------------------- panel web
 function panel() {
   const filas = Object.values(registro.comprobantes).sort((a, b) => b.recibido.localeCompare(a.recibido));
   const color = { ACEPTADO: '#217a4a', OBSERVADO: '#0679ac', RECHAZADO: '#c2410c' };
@@ -367,10 +334,9 @@ ${['normal', 'lento', 'caido'].map((m) => `<button class="${modo === m ? 'on' : 
 </main></body></html>`;
 }
 
-// ---------------------------------------------------------------- acceso al panel público
-const sesiones = new Map(); // hash(cabecera Basic) → vence (ms)
+const sesiones = new Map();
 async function panelAutorizado(req) {
-  if (!AUTH_URL || !req.headers['x-forwarded-for']) return { ok: true }; // llamada interna del backend
+  if (!AUTH_URL || !req.headers['x-forwarded-for']) return { ok: true };
   const h = req.headers.authorization || '';
   if (!h.startsWith('Basic ')) return { ok: false };
   const llave = crypto.createHash('sha256').update(h).digest('hex');
@@ -388,7 +354,6 @@ async function panelAutorizado(req) {
   } catch (e) { return { ok: false, motivo: 'No se pudo validar el usuario con el sistema (' + e.message + ').' }; }
 }
 
-// ---------------------------------------------------------------- servidor
 function cors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');

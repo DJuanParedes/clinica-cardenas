@@ -17,7 +17,6 @@ const FURC = new Set([18, 17, 16, 28, 27, 26, 38, 37, 36, 48, 47, 46, 14, 24]);
 const blankFace = (): Face => ({ mg: [0, 0, 0], ps: [0, 0, 0], bleed: [false, false, false], plaque: [false, false, false] });
 const blankTooth = (): Tooth => ({ missing: false, implant: false, mobility: 0, furcation: 0, v: blankFace(), l: blankFace() });
 
-/** v2.5: periodontograma con índice de placa (%IP), sangrado al sondaje (%SAS) y gráfico de bolsas. */
 @Component({
     selector: 'app-periodontogram-tab',
     imports: [OnlyDirective, FormsModule, IconComponent, DeleteButtonComponent],
@@ -216,7 +215,6 @@ export class PeriodontogramTabComponent implements OnChanges {
   }
 
   newExam() {
-    // Se copian las piezas ausentes, implantes y movilidad del último examen; las mediciones se toman de nuevo.
     const base: Record<number, Tooth> = {};
     for (const n of [...UPPER, ...LOWER]) {
       const t = blankTooth();

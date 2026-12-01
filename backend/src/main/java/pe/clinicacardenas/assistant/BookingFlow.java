@@ -14,19 +14,10 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Reserva de citas por WhatsApp en tres pasos, como lo haría una recepcionista:
- *   1. ¿Qué día? (se ofrecen los próximos días con cupo, o el paciente escribe "mañana", "lunes", "25/11"…)
- *   2. Odontólogos que atienden ese día con sus horas libres, numeradas.
- *   3. Resumen y confirmación: recién al responder SÍ se guarda la cita, volviendo a validar que el horario
- *      siga libre (otra persona pudo tomarlo mientras tanto; la agenda bloquea al odontólogo y revisa cruces).
- * Reglas: con al menos 2 h de anticipación y hasta 60 días; "salir" abandona; la sesión vence en 30 minutos.
- */
 @Service
 public class BookingFlow {
     private static final java.util.regex.Pattern YES = java.util.regex.Pattern.compile("^(si|sí|ok|okey|confirmo|confirmar|dale|de acuerdo|claro|correcto|reservar?)\\b.*", java.util.regex.Pattern.CANON_EQ);
     private static final String FECHA = "FECHA";
-
 
     private static final Locale ES = new Locale("es", "PE");
     private static final DateTimeFormatter DIA = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", ES);
@@ -50,7 +41,6 @@ public class BookingFlow {
         return n != null && n > 0;
     }
 
-    /** Paso 1. Con simulate no se guarda nada (probador del asistente en la web). */
     public String start(Long patientId, boolean simulate) {
         List<LocalDate> days = openDays(patientId, 6);
         if (days.isEmpty()) return "Por ahora no veo cupos en los próximos días. Recepción te escribirá para buscarte un horario.";
@@ -61,7 +51,6 @@ public class BookingFlow {
         return sb.toString();
     }
 
-    /** Siguiente paso de una reserva en curso. */
     public String handle(Long patientId, String text) {
         Map<String, Object> s = jdbc.queryForMap("select * from assistant_bookings where patient_id = ?", patientId);
         String n = TextSearch.normalize(text);
@@ -136,7 +125,6 @@ public class BookingFlow {
         long dentistId = ((Number) s.get("dentist_id")).longValue();
         LocalDateTime start = pe.clinicacardenas.common.Dates.toLocalDateTime(s.get("start_at"));
         try {
-            // Revalida todo al guardar: horario de atención, cruces del odontólogo y del paciente, anticipación.
             Appointment a = agenda.create(new AgendaService.AppointmentRequest(pid, dentistId, start, DURATION,
                     "Consulta (reservada por WhatsApp)", "Reservada por el paciente con el asistente de WhatsApp", null));
             clear(pid);
@@ -153,8 +141,6 @@ public class BookingFlow {
         }
     }
 
-    // ------------------------------------------------------------------ apoyo
-
     private List<Option> options(Long pid, LocalDate day, int max) {
         List<Option> out = new ArrayList<>();
         LocalDateTime min = Dates.now().plusHours(2);
@@ -166,7 +152,6 @@ public class BookingFlow {
             if (!(list instanceof List<?> l)) continue;
             for (Object o : l) {
                 if (o instanceof SlotCalculator.Slot sl && sl.available() && !sl.start().isBefore(min)) {
-                    // Horas "redondas" (cada 30 min) para que la lista sea corta y fácil de leer
                     if (sl.start().getMinute() % 30 != 0) continue;
                     out.add(new Option(d.id, d.getFullName(), sl.start()));
                     if (++c >= perDentist || out.size() >= max) break;
@@ -189,17 +174,14 @@ public class BookingFlow {
     private static final Map<String, DayOfWeek> DOW = Map.of("lunes", DayOfWeek.MONDAY, "martes", DayOfWeek.TUESDAY, "miercoles", DayOfWeek.WEDNESDAY,
             "jueves", DayOfWeek.THURSDAY, "viernes", DayOfWeek.FRIDAY, "sabado", DayOfWeek.SATURDAY, "domingo", DayOfWeek.SUNDAY);
     private static final List<String> MESES = List.of("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre");
-    // El texto llega normalizado (sin "/" ni "-"): "28/11" se ve como "28 11"
     private static final Pattern DMY = Pattern.compile("\\b(\\d{1,2})[/ .-](\\d{1,2})(?:[/ .-](\\d{2,4}))?\\b");
     private static final Pattern D_DE_M = Pattern.compile("\\b(\\d{1,2}) de (" + String.join("|", MESES) + "|setiembre)\\b");
 
-    /** "hoy", "mañana", "pasado mañana", "lunes", "28/11", "28/11/2026", "28 de noviembre". */
     static LocalDate parseDate(String n) {
         return parseDate(n, Dates.today());
     }
 
     static LocalDate parseDate(String text, LocalDate today) {
-        // "en la mañana" es la hora del día, no "mañana" (el día siguiente)
         String n = text.replaceAll("\\b(en|por|de|a) la (manana|tarde|noche)\\b", " ").trim();
         if (n.contains("pasado manana")) return today.plusDays(2);
         if (n.matches(".*\\bmanana\\b.*")) return today.plusDays(1);

@@ -12,10 +12,6 @@ import pe.clinicacardenas.security.CurrentUser;
 
 import java.util.*;
 
-/**
- * v2.5: datos que la clínica usa para medir y facturar: fuente de captación, etiquetas, N° de historia clínica,
- * datos fiscales y familiares vinculados. Se guardan aparte del registro (HU-01) para no tocar sus validaciones.
- */
 @Service
 public class PatientProfileService {
     private static final String FAMILIAR = "FAMILIAR";
@@ -23,8 +19,6 @@ public class PatientProfileService {
     private static final String FISCALRUC = "fiscalRuc";
     private static final String HCNUMBER = "hcNumber";
 
-
-    /** De dónde llegan los pacientes: base para segmentar campañas y medir qué canal funciona. */
     public static final List<Map<String, String>> SOURCES = List.of(
             src("RECOMENDACION", "Recomendación de un paciente o familiar"),
             src("FACEBOOK", "Facebook"),
@@ -88,12 +82,10 @@ public class PatientProfileService {
         return jdbc.queryForList("select tag from patient_tags where patient_id = ? order by tag", String.class, patientId);
     }
 
-    /** Etiquetas en uso con cuántos pacientes tiene cada una (para sugerir al escribir y para filtrar). */
     public List<Map<String, Object>> allTags() {
         return jdbc.queryForList("select tag, count(*) as patients from patient_tags group by tag order by count(*) desc, tag");
     }
 
-    /** Familiares propios y, además, los pacientes que registraron a este como su familiar (vínculo inverso). */
     public List<Map<String, Object>> relations(Long patientId) {
         List<Map<String, Object>> own = jdbc.queryForList("""
                 select r.id, r.related_patient_id as relatedPatientId, r.full_name as fullName, r.doc_type as docType,
@@ -165,8 +157,6 @@ public class PatientProfileService {
         return profileInternal(patientId);
     }
 
-    // ------------------------------------------------------------------ familiares
-
     @Transactional
     public Map<String, Object> addRelation(Long patientId, RelationRequest r) {
         Patient p = patients.get(patientId);
@@ -194,10 +184,6 @@ public class PatientProfileService {
         return profileInternal(patientId);
     }
 
-    /**
-     * v2.17: si el familiar se marca como apoderado, pasa a ser el representante legal del paciente
-     * (es quien firma consentimientos y figura en los documentos del menor).
-     */
     private void syncGuardian(Long patientId, Values v) {
         if (!v.guardian()) return;
         String rel = switch (String.valueOf(v.relationship())) { case "PADRE" -> "PADRE"; case "MADRE" -> "MADRE"; default -> "TUTOR_LEGAL"; };
@@ -256,8 +242,6 @@ public class PatientProfileService {
         return new Values(relatedId, name, docType, docNumber, rel, phone, email, Boolean.TRUE.equals(r.isGuardian()),
                 Boolean.TRUE.equals(r.pays()), trim(r.notes(), 200));
     }
-
-    // ------------------------------------------------------------------ utilidades
 
     public static String label(String code) {
         if (code == null) return null;

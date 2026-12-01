@@ -1,13 +1,3 @@
-/*
- * Prueba de humo de la web (Angular) en un navegador real · Clínica Dental Cárdenas
- * Abre cada pantalla del personal y las páginas públicas del paciente y falla si:
- *   - hay un error de JavaScript en la página,
- *   - la API responde 5xx, 401 o 403 (el administrador tiene todos los permisos),
- *   - la pantalla queda vacía o la ruta no existe (redirige a otra).
- * Solo local o en CI (inicia sesión con la contraseña de demostración).
- * Uso:  npm i --no-save playwright && npx playwright install chromium
- *       node pruebas/web-pantallas-e2e.mjs http://localhost:9081
- */
 import { chromium } from 'playwright';
 
 const BASE = (process.argv[2] || 'http://localhost:9081').replace(/\/$/, '');
@@ -30,7 +20,6 @@ page.on('pageerror', (e) => problems.push('JS: ' + e.message));
 page.on('console', (m) => {
   if (m.type() !== 'error') return;
   const t = m.text();
-  // Respuestas HTTP con error ya se cuentan abajo; fuentes externas no dependen del sistema.
   if (/Failed to load resource|fonts\.(googleapis|gstatic)/.test(t)) return;
   problems.push('consola: ' + t.slice(0, 200));
 });
@@ -54,10 +43,8 @@ async function visit(path, { staff }) {
   results.push({ ok: problems.length === 0, path, detail: problems.join(' | ') });
 }
 
-// Páginas públicas (sin sesión)
 for (const p of PUBLIC) await visit(p, { staff: false });
 
-// Inicio de sesión real por el formulario
 await page.goto(BASE + '/login', { waitUntil: 'networkidle' });
 await page.fill('#u', USER);
 await page.fill('#p', PASS);
@@ -67,7 +54,6 @@ results.push({ ok: true, path: 'login', detail: 'sesión iniciada como ' + USER 
 
 for (const p of STAFF) await visit(p, { staff: true });
 
-// Ficha de un paciente y detalle de un comprobante (los primeros que devuelve la API)
 async function firstId(path) {
   return page.evaluate(async (u) => {
     const raw = sessionStorage.getItem('cc.token');
@@ -84,7 +70,6 @@ const inv = await firstId('/api/billing/invoices');
 if (inv) await visit('/comprobantes/' + inv, { staff: true });
 else results.push({ ok: false, path: '/comprobantes/:id', detail: 'la API no devolvió comprobantes' });
 
-// «Mis ganancias» es solo del odontólogo: se entra con su usuario
 await page.evaluate(() => sessionStorage.clear());
 await page.goto(BASE + '/login', { waitUntil: 'networkidle' });
 await page.fill('#u', process.env.E2E_DENTIST || 'dra.cardenas');

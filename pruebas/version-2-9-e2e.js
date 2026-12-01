@@ -1,8 +1,3 @@
-/**
- * Versión 2.9.0: Libro de Reclamaciones virtual (registro público, número correlativo, código de consulta,
- * plazo en días hábiles, tarea de seguimiento, respuesta, PDF y reporte anual).
- * Uso (solo local, nunca contra producción: crea hojas de reclamación reales): node version-2-9-e2e.js http://localhost:8080
- */
 async function v29(BASE) {
   const results = [];
   const rnd = (n) => Math.floor(Math.random() * n);

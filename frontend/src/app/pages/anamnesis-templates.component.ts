@@ -8,7 +8,6 @@ import { IconComponent } from '../shared/icon.component';
 import { AnamQuestion, AnamTemplate } from './clinical/anamnesis-tab.component';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** v2.5: la clínica arma sus propias plantillas de anamnesis (preguntas, secciones, opciones y alertas). */
 @Component({
     selector: 'app-anamnesis-templates',
     imports: [OnlyDirective, DeleteButtonComponent, FormsModule, IconComponent],

@@ -6,7 +6,6 @@ import { LogoComponent } from '../shared/logo.component';
 import { PUBLIC_STYLES } from './public-styles';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** v2.8: firma a distancia de un consentimiento informado (enlace por WhatsApp o correo, o tablet de la clínica). */
 @Component({
     selector: 'app-public-sign',
     imports: [OnlyDirective, FormsModule, LogoComponent],

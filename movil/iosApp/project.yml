@@ -1,4 +1,3 @@
-# Genera iosApp.xcodeproj en una Mac con:  brew install xcodegen && xcodegen
 name: iosApp
 options:
   bundleIdPrefix: pe.clinicacardenas

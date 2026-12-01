@@ -17,7 +17,6 @@ import { ModalComponent } from '../shared/modal.component';
 import { OnlyDirective } from '../shared/only.directive';
 type Tab = 'reglas' | 'calcular' | 'liquidaciones';
 
-/** HU-16 reglas · HU-17 cálculo · HU-18 liquidación de comisiones. */
 @Component({
     selector: 'app-commissions',
     imports: [OnlyDirective, DeleteButtonComponent, FormsModule, IconComponent, ModalComponent, PagerComponent, TableSearchComponent],
@@ -442,7 +441,6 @@ export class CommissionsComponent implements OnInit {
     return r.validFrom <= t && (!r.validTo || r.validTo >= t);
   }
 
-  // ---------- reglas
   categories: string[] = [];
   catColor = categoryColor;
 
@@ -474,7 +472,6 @@ export class CommissionsComponent implements OnInit {
       validFrom: r.validFrom, validTo: r.validTo || null, active: r.active, notes: r.notes || '' };
     this.e = {};
     this.ruleOpen = true;
-    // Si ya se usó en una liquidación, solo se puede cerrar su vigencia (lo valida el servidor).
     this.api.settlements(r.dentist.id).subscribe((list) => {
       const ids = list.filter((s: any) => s.status !== 'ANULADA').map((s: any) => s.id);
       if (!ids.length) return;
@@ -484,7 +481,6 @@ export class CommissionsComponent implements OnInit {
     });
   }
 
-  /** El porcentaje expresado en soles, para que el odontólogo vea cuánto gana de verdad. */
   ruleSoles(r: any): string {
     const v = Number(r.value);
     const p = r.procedure ? this.procedures.find((x) => x.id === r.procedure.id) || r.procedure : null;
@@ -510,7 +506,6 @@ export class CommissionsComponent implements OnInit {
     });
   }
 
-  // ---------- cálculo
   month(k: string) {
     const p = periodPreset(k);
     this.calcFrom = p.from;
@@ -554,7 +549,6 @@ export class CommissionsComponent implements OnInit {
     });
   }
 
-  // ---------- liquidaciones
   openSettlement(id: number) { this.api.settlement(id).subscribe((d) => this.showSettlement(d)); }
 
   private showSettlement(d: any) {

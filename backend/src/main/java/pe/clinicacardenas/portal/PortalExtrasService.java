@@ -23,10 +23,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
-/**
- * Funciones de la app del paciente: reservar, reprogramar y cancelar citas; avisos; pagos en línea (pasarela
- * simulada) con boleta electrónica; documentos compartidos y encuesta de satisfacción.
- */
 @Service
 public class PortalExtrasService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -39,10 +35,8 @@ public class PortalExtrasService {
     private static final String SLOTS = "slots";
     private static final String STARTAT = "startAt";
 
-
     private static final Logger log = LoggerFactory.getLogger(PortalExtrasService.class);
 
-    /** Motivos que el paciente puede elegir al reservar, con su duración. */
     public static final List<Map<String, Object>> REASONS = List.of(
             Map.of("code", "EVALUACION", LABEL, "Evaluación general", DURATIONMIN, 30),
             Map.of("code", "LIMPIEZA", LABEL, "Limpieza dental", DURATIONMIN, 45),
@@ -106,8 +100,6 @@ public class PortalExtrasService {
         return a;
     }
 
-    // ------------------------------------------------------------------ reservas
-
     @Transactional(readOnly = true)
     public Map<String, Object> bookingOptions() {
         List<Map<String, Object>> ds = new ArrayList<>();
@@ -128,7 +120,6 @@ public class PortalExtrasService {
         return m;
     }
 
-    /** Horarios libres de un odontólogo para un día (solo los que el paciente puede tomar). */
     @Transactional(readOnly = true)
     public Map<String, Object> slots(String subject, Long dentistId, LocalDate date, String reasonCode, Long excludeId) {
         Patient p = me(subject);
@@ -136,7 +127,6 @@ public class PortalExtrasService {
         if (date.isBefore(Dates.today()) || date.isAfter(Dates.today().plusDays(MAX_DAYS_AHEAD))) {
             return Map.of("date", date, DURATIONMIN, duration, SLOTS, List.of());
         }
-        // Se ocultan también las horas en que el paciente ya tiene cita con otro odontólogo.
         Map<String, Object> raw = agenda.slots(dentistId, date, duration, excludeId, p.id);
         LocalDateTime minStart = Dates.now().plusHours(MIN_HOURS_TO_BOOK);
         List<String> free = new ArrayList<>();
@@ -167,8 +157,6 @@ public class PortalExtrasService {
         return null;
     }
 
-    // READ_COMMITTED: la verificación de cruces dentro de AgendaService debe ver las citas recién confirmadas
-    // por otras transacciones (con REPEATABLE READ dos reservas simultáneas podrían aceptarse).
     @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public Map<String, Object> book(String subject, BookRequest r) {
         Patient p = me(subject);
@@ -231,8 +219,6 @@ public class PortalExtrasService {
         return Map.of(MESSAGE, "Tu cita fue cancelada.");
     }
 
-    // ------------------------------------------------------------------ avisos (push simulado)
-
     @Transactional(readOnly = true)
     public Map<String, Object> notices(String subject) {
         Patient p = me(subject);
@@ -249,9 +235,6 @@ public class PortalExtrasService {
         return Map.of("unread", 0);
     }
 
-    // ------------------------------------------------------------------ pagos en línea
-
-    /** Sin transacción propia: el cobro y la boleta van en transacciones separadas (si la boleta falla, el pago queda). */
     public Map<String, Object> pay(String subject, PayRequest r) {
         Patient p = me(subject);
         BigDecimal amount = r.amount() == null ? null : r.amount().setScale(2, RoundingMode.HALF_UP);
@@ -269,7 +252,6 @@ public class PortalExtrasService {
         out.put("operationId", res.operationId());
         out.put(AMOUNT, amount);
         out.put("payment", paid.get("payment"));
-        // Boleta electrónica automática (si falla, el pago igual queda registrado y caja puede emitirla)
         try {
             String cdt = switch (p.docType) { case "DNI" -> "1"; case "CE" -> "4"; case "PAS" -> "7"; default -> "0"; };
             Map<String, Object> inv = billing.create(new BillingService.InvoiceRequest("03", p.id, cdt, p.docNumber,
@@ -286,8 +268,6 @@ public class PortalExtrasService {
         out.put(MESSAGE, "Pago aprobado. ¡Gracias!");
         return out;
     }
-
-    // ------------------------------------------------------------------ documentos
 
     @Transactional(readOnly = true)
     public Map<String, Object> documents(String subject) {
@@ -332,7 +312,6 @@ public class PortalExtrasService {
         return Map.of("url", files.signedPath("/api/public/invoices/", i.id));
     }
 
-    /** Representación impresa (PDF) de una boleta o factura electrónica, con formato SUNAT. */
     @Transactional(readOnly = true)
     public byte[] invoicePdf(Long invoiceId) {
         Invoice i = billing.get(invoiceId);
@@ -342,8 +321,6 @@ public class PortalExtrasService {
 
     @org.springframework.beans.factory.annotation.Value("${app.notifications.clinic-phone:987 654 000}")
     private String clinicPhone;
-
-    // ------------------------------------------------------------------ encuesta
 
     @Transactional(readOnly = true)
     public Map<String, Object> pendingSurvey(String subject) {

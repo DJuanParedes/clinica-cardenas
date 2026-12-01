@@ -1,12 +1,3 @@
-/*
- * Pruebas del asistente virtual de WhatsApp y de la conversación bidireccional · Clínica Dental Cárdenas
- * Simula mensajes del paciente (como si llegaran por WhatsApp), revisa las respuestas del asistente, las acciones
- * (confirmar, pedir reprogramación, avisar al personal) y que el personal pueda responder desde la web.
- *
- * NO ejecutar en producción. Uso:
- *   node pruebas/asistente-e2e.js http://localhost:9081
- * o en la consola del navegador en http://localhost:9081:  await asistenteE2E(location.origin)
- */
 async function asistenteE2E(BASE, WEBHOOK_TOKEN = 'token-webhook-clinica-cardenas') {
   const results = [];
   const api = async (method, path, body, token, extra = {}) => {
@@ -34,7 +25,6 @@ async function asistenteE2E(BASE, WEBHOOK_TOKEN = 'token-webhook-clinica-cardena
   const original = (await api('GET', '/api/assistant/settings', undefined, admin)).body;
   await api('PUT', '/api/assistant/settings', { mode: 'AUTOMATICO' }, admin);
 
-  // Paciente de prueba con una cita en los próximos días.
   const tel = '9' + String(10000000 + Math.floor(Math.random() * 89999999));
   const p = (await api('POST', '/api/patients', { dataConsent: true, docType: 'DNI', docNumber: String(60000000 + Math.floor(Math.random() * 9999999)),
     firstName: 'Asistente', lastName: 'Prueba Ia', birthDate: '1990-01-01', sex: 'F', phone: tel, district: 'Chaclacayo' }, recep)).body;

@@ -34,7 +34,6 @@ public class UserController {
         return out;
     }
 
-    /** v2.10: todos los roles asignables (sistema + creados) con su resumen de permisos. */
     @GetMapping("/roles/assignable")
     @PreAuthorize("hasAuthority('USUARIOS')")
     public List<Map<String, Object>> assignableRoles() {

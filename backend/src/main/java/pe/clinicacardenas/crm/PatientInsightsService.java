@@ -11,10 +11,6 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.*;
 
-/**
- * v2.7: datos de seguimiento por paciente para la lista: última y próxima cita, tarea pendiente más cercana,
- * avance del presupuesto (planes activos) y saldo por pagar. Se calcula en lote para la página que se muestra.
- */
 @Service
 public class PatientInsightsService {
 

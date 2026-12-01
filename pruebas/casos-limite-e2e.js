@@ -1,8 +1,3 @@
-/**
- * Casos límite del flujo completo (v2.11.2): lo que puede pasar al eliminar, cerrar caja o quitar accesos a mitad del día.
- * Solo local, nunca contra producción (cierra y reabre la caja de hoy, crea y elimina pacientes, citas y procedimientos).
- * Uso: node casos-limite-e2e.js http://localhost:8080
- */
 async function casosLimite(BASE) {
   const results = [];
   const j = async (m, u, b, t) => {
@@ -98,7 +93,6 @@ async function casosLimite(BASE) {
     if (s.closing && s.closing.status === 'CERRADA') await j('POST', `/api/cash/closing/${today}/reopen`, { reason: 'Prueba automática' }, ad);
     const s2 = (await j('GET', '/api/cash/closing?date=' + today, null, cj)).b;
     const cash = Number(s2.methods.find((m) => m.method === 'EFECTIVO').expected);
-    // Si otras pruebas registraron egresos en efectivo, lo esperado puede quedar negativo: se cuenta 0 y se explica la diferencia.
     const c = await j('POST', '/api/cash/closing', { date: today, openingFloat: s2.openingFloat, countedCash: Math.max(0, cash), nextFloat: 0,
       notes: cash < 0 ? 'Prueba automática: egresos de prueba mayores al efectivo' : undefined }, cj);
     expect(c.s === 200, 'cierre ' + c.s + ' ' + JSON.stringify(c.b).slice(0, 150));

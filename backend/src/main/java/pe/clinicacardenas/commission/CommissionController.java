@@ -9,7 +9,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-/** HU-16, HU-17 y HU-18. */
 @RestController
 @RequestMapping("/api/commissions")
 @PreAuthorize("hasAuthority('COMISIONES')")

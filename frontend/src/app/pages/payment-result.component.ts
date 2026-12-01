@@ -1,7 +1,6 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { LogoComponent } from '../shared/logo.component';
 
-/** Página a la que vuelve Mercado Pago después del pago (pública: el paciente puede no tener sesión aquí). */
 @Component({
     selector: 'app-payment-result',
     imports: [LogoComponent],

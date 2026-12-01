@@ -36,7 +36,6 @@ const FIELDS: { key: keyof ClinicalHistory; label: string; hint?: string }[] = [
   { key: 'observations', label: 'Observaciones clínicas' },
 ];
 
-/** HU-04: historia clínica con antecedentes, alergias y diagnósticos. */
 @Component({
     selector: 'app-history-tab',
     imports: [OnlyDirective, FormsModule, IconComponent, VoidButtonComponent, ModalComponent],

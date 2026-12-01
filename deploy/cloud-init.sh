@@ -1,6 +1,4 @@
 #!/bin/bash
-# Clínica Dental Cárdenas: instalación automática al crear el servidor en Oracle Cloud (Ubuntu 24.04, ARM).
-# Se pega en "Script de inicialización" (cloud-init). Deja el registro en /var/log/clinica-instalacion.log
 set -eux
 export HOME=${HOME:-/root}
 exec > /var/log/clinica-instalacion.log 2>&1

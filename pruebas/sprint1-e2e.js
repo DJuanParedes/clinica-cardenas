@@ -1,11 +1,3 @@
-/*
- * Pruebas end-to-end del Sprint 1 · Clínica Dental Cárdenas
- * Recorre todas las historias contra el sistema en marcha (API real + MySQL).
- *
- * Uso con Node 18+:   node pruebas/sprint1-e2e.js http://localhost:8081 [http://localhost:8082]
- * (el segundo parámetro es la API simulada de SUNAT; por defecto el mismo host en el puerto 8082)
- * También se puede pegar en la consola del navegador estando en http://localhost:8081
- */
 async function sprint1E2E(BASE, SUNAT = BASE.replace(/:(\d+)$/, (m, p) => ':' + (Number(p) + 1))) {
   const PWD = 'Clinica2026';
   const results = [];
@@ -43,7 +35,6 @@ async function sprint1E2E(BASE, SUNAT = BASE.replace(/:(\d+)$/, (m, p) => ':' + 
   const pad = (n) => String(n).padStart(2, '0');
   const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-  // ---------------------------------------------------------------- HU-25 login, bloqueo, sesión
   let admin, recep, odo, caja, director;
   await check('HU-25', 'Inicio de sesión de los 5 roles', async () => {
     admin = await login('admin'); recep = await login('recepcion'); odo = await login('dra.cardenas');
@@ -56,14 +47,13 @@ async function sprint1E2E(BASE, SUNAT = BASE.replace(/:(\d+)$/, (m, p) => ':' + 
     const r = await api('POST', '/api/auth/login', { username: 'director', password: 'malaClave1' });
     expectStatus(r, 401, 'login inválido');
     expect(/quedan? \d|queda 1/.test(r.body.message), 'mensaje sin intentos restantes: ' + r.body.message);
-    await login('director'); // reinicia el contador
+    await login('director');
     return r.body.message;
   });
   await check('HU-25', 'Sin token la API responde 401', async () => {
     expectStatus(await api('GET', '/api/patients'), 401, 'sin token');
   });
 
-  // usuario temporal para bloqueo / recuperación / desactivación
   const tmpUser = 'prueba' + uid;
   let tmpId;
   await check('HU-27', 'Crear cuenta de recepcionista', async () => {
@@ -132,7 +122,6 @@ async function sprint1E2E(BASE, SUNAT = BASE.replace(/:(\d+)$/, (m, p) => ':' + 
     return '6 accesos indebidos bloqueados';
   });
 
-  // ---------------------------------------------------------------- HU-01 / HU-02 / HU-03 pacientes
   const dni = randDni();
   let patient;
   const patientBody = { dataConsent: true, docType: 'DNI', docNumber: dni, firstName: 'lucía fernanda', lastName: 'ñahui céspedes', birthDate: '1990-04-12', sex: 'F', phone: '987 111 222', email: 'lucia' + uid + '@correo.pe', district: 'Chaclacayo' };
@@ -184,7 +173,6 @@ async function sprint1E2E(BASE, SUNAT = BASE.replace(/:(\d+)$/, (m, p) => ':' + 
     expect(a.body.some((x) => x.action === 'EDITAR'), 'sin auditoría');
   });
 
-  // ---------------------------------------------------------------- HU-07 / HU-08 / HU-09 agenda
   const dentists = (await api('GET', '/api/dentists', undefined, recep)).body;
   const d1 = dentists[0], d2 = dentists[1];
   let day = new Date(); day.setDate(day.getDate() + 2);
@@ -258,7 +246,6 @@ async function sprint1E2E(BASE, SUNAT = BASE.replace(/:(\d+)$/, (m, p) => ':' + 
     return r.body.appointments.length + ' citas, ' + r.body.columns.length + ' odontólogos';
   });
 
-  // ---------------------------------------------------------------- HU-04 / HU-05 / HU-06 clínica
   await check('HU-04', 'Historia clínica con antecedentes y alerta de alergias', async () => {
     expectStatus(await api('PUT', `/api/patients/${patient.id}/history`, { bloodType: 'A+', allergies: 'Látex', medicalBackground: 'Hipertensión controlada' }, odo), 200, 'guardar');
     const h = await api('GET', `/api/patients/${patient.id}/history`, undefined, odo);
@@ -291,7 +278,6 @@ async function sprint1E2E(BASE, SUNAT = BASE.replace(/:(\d+)$/, (m, p) => ':' + 
       { procedureId: pr('CON-001') }, { procedureId: pr('OPE-002'), tooth: 36 } ] }, odo);
     expectStatus(r, 201, 'crear plan'); plan = r.body;
     expect(plan.total == 230 && plan.itemCount === 2, 'total ' + plan.total);
-    // v2.18: antes de empezar, el paciente acepta el presupuesto
     const sin = await api('POST', `/api/plans/${plan.plan.id}/evolutions`, { itemId: plan.items[0].id, notes: 'x', markDone: true }, odo);
     expect(sin.status === 400 && sin.body.code === 'PRESUPUESTO_SIN_ACEPTAR', 'empezó sin presupuesto aceptado: ' + sin.status);
     expectStatus(await api('POST', `/api/plans/${plan.plan.id}/accept`, { via: 'PRESENCIAL' }, odo), 200, 'aceptar presupuesto');
@@ -301,7 +287,6 @@ async function sprint1E2E(BASE, SUNAT = BASE.replace(/:(\d+)$/, (m, p) => ':' + 
     const [i1, i2] = plan.items;
     let v = (await api('POST', `/api/plans/${plan.plan.id}/evolutions`, { itemId: i1.id, notes: 'Evaluación completa', markDone: true }, odo)).body;
     expect(v.items.find((i) => i.id === i1.id).status === 'REALIZADO', 'no marcó realizado');
-    // v2.17: no se marca realizado sin su evolución
     const sinNota = await api('PATCH', `/api/plan-items/${i2.id}`, { status: 'REALIZADO' }, odo);
     expect(sinNota.status === 400 && sinNota.body.code === 'FALTA_EVOLUCION', 'marcó realizado sin evolución: ' + sinNota.status);
     v = (await api('POST', `/api/plans/${plan.plan.id}/evolutions`, { itemId: i2.id, notes: 'Resina en pieza 36', markDone: true }, odo)).body;
@@ -310,7 +295,6 @@ async function sprint1E2E(BASE, SUNAT = BASE.replace(/:(\d+)$/, (m, p) => ':' + 
     expect(future.status === 400 || future.status === 200, 'respuesta inesperada');
   });
 
-  // ---------------------------------------------------------------- HU-10 / HU-11 / HU-12 facturación
   let boleta;
   await check('HU-10', 'Procedimientos realizados disponibles para facturar', async () => {
     const r = await api('GET', `/api/billing/patients/${patient.id}/billable-items`, undefined, caja);
@@ -361,7 +345,6 @@ async function sprint1E2E(BASE, SUNAT = BASE.replace(/:(\d+)$/, (m, p) => ':' + 
     expect(acc.body.content.every((i) => i.status === 'ACEPTADO'), 'filtro de estado');
   });
 
-  // ---------------------------------------------------------------- API simulada de SUNAT
   const sunatMode = (modo) => fetch(SUNAT + '/admin/modo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modo }) });
   const simpleBoleta = (price) => api('POST', '/api/billing/invoices', { docType: '03', customerDocType: '1', customerDocNumber: randDni(), customerName: 'Paciente Sunat ' + uid,
     items: [{ description: 'Consulta odontológica', quantity: 1, unitPrice: price }] }, caja);

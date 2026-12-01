@@ -6,7 +6,6 @@ import { apiError, dateTime, saveBlob, shortDate, soles } from '../core/format';
 import { ToastService } from '../core/toast.service';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** v2.9: Libro de Reclamaciones: hojas recibidas, plazo en días hábiles, respuesta y reporte anual. */
 @Component({
     selector: 'app-complaints',
     imports: [OnlyDirective, FormsModule, RouterLink],

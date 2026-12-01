@@ -8,11 +8,6 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 
-/**
- * Envía correos si hay un servidor SMTP configurado (MAIL_HOST).
- * Sin SMTP, deja el mensaje en el log del backend. El microservicio de
- * notificaciones (WhatsApp/correo) llega en un sprint posterior (HU-23, SP-02).
- */
 @Component
 public class MailNotifier {
 
@@ -46,14 +41,12 @@ public class MailNotifier {
         }
     }
 
-    /** Correo HTML con un adjunto opcional (p. ej. el XML del comprobante). Devuelve false si quedó simulado o falló. */
     public boolean sendHtml(String to, String subject, String html, String attachmentName, byte[] attachment) {
         java.util.Map<String, byte[]> m = new java.util.LinkedHashMap<>();
         if (attachmentName != null && attachment != null) m.put(attachmentName, attachment);
         return sendHtml(to, subject, html, m);
     }
 
-    /** Correo HTML con varios adjuntos (nombre → contenido; el tipo se deduce de la extensión). */
     public boolean sendHtml(String to, String subject, String html, java.util.Map<String, byte[]> attachments) {
         if (!isConfigured()) {
             log.info("[correo simulado] Para: {} | Asunto: {} | HTML {} caracteres | adjuntos {}", to, subject, html.length(), attachments.keySet());

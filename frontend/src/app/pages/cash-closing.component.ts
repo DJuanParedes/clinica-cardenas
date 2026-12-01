@@ -8,10 +8,6 @@ import { apiError, dateTime, isoDate, longDay, saveBlob, soles } from '../core/f
 import { IconComponent } from '../shared/icon.component';
 
 import { OnlyDirective } from '../shared/only.directive';
-/**
- * v2.10: cuadre y cierre de caja. El sistema calcula lo esperado por medio de pago; el cajero cuenta el efectivo
- * (con ayuda de billetes y monedas) y anota lo que muestran Yape, Plin, el POS y el banco. Con diferencia, se explica.
- */
 @Component({
     selector: 'app-cash-closing',
     imports: [OnlyDirective, FormsModule, RouterLink, IconComponent],

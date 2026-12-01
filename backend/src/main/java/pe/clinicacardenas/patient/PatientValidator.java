@@ -5,11 +5,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-/** Reglas de validación del registro de pacientes (HU-01). Sin dependencias de Spring para poder probarlas aisladas. */
 public final class PatientValidator {
     private static final String BIRTHDATE = "birthDate";
     private static final String DOCNUMBER = "docNumber";
-
 
     private static final Pattern DNI = Pattern.compile("^\\d{8}$");
     private static final Pattern CE = Pattern.compile("^\\d{9,12}$");
@@ -22,11 +20,6 @@ public final class PatientValidator {
 
     public static final java.util.Set<String> GUARDIAN_RELATIONSHIPS = java.util.Set.of("PADRE", "MADRE", "TUTOR_LEGAL");
 
-    /**
-     * dataConsent: el paciente (o su representante legal si es menor) aceptó la política de privacidad (Ley N.° 29733).
-     * Menores de 18 años: guardian* = representante legal (Código Civil: patria potestad o tutela); los adultos
-     * registran, si desean, un contacto de emergencia.
-     */
     public record Input(String docType, String docNumber, String firstName, String lastName, LocalDate birthDate,
                         String sex, String phone, String email, String address, String district,
                         String emergencyContactName, String emergencyContactPhone, String notes, Boolean dataConsent,
@@ -90,7 +83,6 @@ public final class PatientValidator {
         }
         boolean minor = in.birthDate() != null && !in.birthDate().isAfter(today) && in.birthDate().plusYears(18).isAfter(today);
         if (minor) {
-            // Menor de edad: el representante legal es obligatorio y es quien acepta y firma por el paciente.
             if (in.guardianName() == null || !NAME.matcher(in.guardianName().trim()).matches()) {
                 e.put("guardianName", "Paciente menor de edad: ingresa el nombre completo del padre, madre o tutor legal.");
             }

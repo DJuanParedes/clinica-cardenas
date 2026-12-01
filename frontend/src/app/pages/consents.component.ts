@@ -8,7 +8,6 @@ import { apiError, dateTime } from '../core/format';
 import { ToastService } from '../core/toast.service';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** v2.8: plantillas de consentimiento informado (editables) y seguimiento de los enviados para firmar. */
 @Component({
     selector: 'app-consents',
     imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink],

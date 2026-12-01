@@ -1,8 +1,3 @@
-/**
- * Versión 2.5.0: ficha ampliada (captación, etiquetas, N° HC, RUC, familiares), anamnesis por plantillas, signos
- * vitales, periodontograma y órdenes de laboratorio con pago por caja.
- * Uso (solo local, nunca contra producción): node version-2-5-e2e.js http://localhost:8080
- */
 async function v25(BASE) {
   const results = [];
   const j = async (m, u, b, t) => { const r = await fetch(BASE + u, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); const x = await r.text(); try { return { s: r.status, b: JSON.parse(x) }; } catch { return { s: r.status, b: x }; } };

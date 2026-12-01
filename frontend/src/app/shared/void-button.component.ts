@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { ModalComponent } from './modal.component';
 import { OnlyDirective } from './only.directive';
 
-/** Botón "Anular" que pide el motivo. Para registros clínicos que no se borran (NTS 139-MINSA). */
 @Component({
     selector: 'app-void-button',
     imports: [FormsModule, ModalComponent, OnlyDirective],

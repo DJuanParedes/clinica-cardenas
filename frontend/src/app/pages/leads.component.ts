@@ -11,7 +11,6 @@ import { PatientPickerComponent } from '../shared/patient-picker.component';
 import { TaskListComponent } from '../shared/task-list.component';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** v2.7: embudo de ventas. Tablero por etapas; se mueve arrastrando o desde la ficha del lead. */
 @Component({
     selector: 'app-leads',
     imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, ModalComponent, PatientPickerComponent, TaskListComponent],

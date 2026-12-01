@@ -6,10 +6,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/**
- * HU-26: matriz de roles y permisos.
- * v2.11: solo el administrador entra aquí (rol ADMIN, no un permiso asignable), para que nadie más pueda darse accesos.
- */
 @RestController
 @RequestMapping("/api/permissions")
 @PreAuthorize("hasRole('ADMIN')")

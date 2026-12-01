@@ -10,7 +10,6 @@ import { IconComponent } from '../shared/icon.component';
 import { PatientPickerComponent } from '../shared/patient-picker.component';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** Respuestas rápidas que el personal envía con un clic (se pueden editar antes de enviar). */
 const QUICK = [
   'Hola, gracias por escribirnos 😊 ¿En qué te podemos ayudar?',
   'Tu cita está confirmada ✅ ¡Te esperamos!',
@@ -33,7 +32,6 @@ const INTENT_LABEL: Record<string, string> = {
   RECORDATORIO: 'recordatorio', CAMBIO_CITA: 'cambio de cita', CANCELACION: 'cancelación', CONFIRMADA: 'confirmó con 1',
 };
 
-/** Mensajes de WhatsApp: conversación en los dos sentidos con cualquier paciente, con asistente virtual (RAG + IA). */
 @Component({
     selector: 'app-messages',
     imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, PatientPickerComponent],
@@ -327,7 +325,6 @@ export class MessagesComponent implements OnInit, OnDestroy {
     this.loadThreads();
     this.loadSettings();
     this.api.faq().subscribe((f) => (this.faqs = f));
-    // Tiempo real: la bandeja y la conversación abierta se actualizan cada 4 s.
     this.timer = setInterval(() => { this.loadThreads(); if (this.phone) this.refreshOpen(); }, 4000);
   }
 
@@ -459,7 +456,6 @@ export class MessagesComponent implements OnInit, OnDestroy {
     this.api.deleteFaq(f.id).subscribe({ next: (x) => { this.faqs = x; this.loadSettings(); } });
   }
 
-  // ---------- presentación
   dt = dateTime;
   modeLabel(m: string) { return MODE_LABEL[m] || m; }
   modeHelp(m: string) { return MODE_HELP[m] || ''; }
@@ -486,7 +482,6 @@ export class MessagesComponent implements OnInit, OnDestroy {
     return d.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit' });
   }
 
-  /** Formato de WhatsApp (*negrita*, _cursiva_, ~tachado~) sobre texto escapado. */
   wa(s: string): string {
     const esc = (s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
     return esc.replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/(^|\s)_([^_\n]+)_/g, '$1<i>$2</i>').replace(/~([^~\n]+)~/g, '<s>$1</s>');

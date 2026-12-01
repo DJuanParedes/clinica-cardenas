@@ -14,11 +14,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
-/**
- * v2.8: reporte anual de la clínica, para descargar en PDF o CSV. Compara con el año anterior:
- * ingresos y egresos, pacientes nuevos y atendidos, citas, procedimientos, odontólogos, medios de pago,
- * fuentes de captación, satisfacción y embudo de ventas.
- */
 @Service
 public class AnnualReportService {
     private static final String CITAS_ATENDIDAS = "Citas atendidas";
@@ -42,7 +37,6 @@ public class AnnualReportService {
     private static final String PROCEDURES = "procedures";
     private static final String RESULT = "result";
     private static final String SATISFACTION = "satisfaction";
-
 
     private static final String[] MES = {"Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Set", "Oct", "Nov", "Dic"};
     private static final Map<String, String> METHOD = Map.of("EFECTIVO", "Efectivo", "TARJETA", "Tarjeta", "YAPE", "Yape", "PLIN", "Plin", "TRANSFERENCIA", "Transferencia");
@@ -160,8 +154,6 @@ public class AnnualReportService {
         return out;
     }
 
-    // ------------------------------------------------------------------ descargas
-
     @SuppressWarnings("unchecked")
     @Transactional(readOnly = true)
     public byte[] pdf(int year) {
@@ -237,8 +229,6 @@ public class AnnualReportService {
             b.append(x.get(LABEL)).append(';').append(x.get("n")).append(';').append(plain(x.get(AMOUNT))).append('\n');
         return b.toString();
     }
-
-    // ------------------------------------------------------------------ utilidades
 
     private BigDecimal num(String sql, Object... a) { BigDecimal v = jdbc.queryForObject(sql, BigDecimal.class, a); return v == null ? BigDecimal.ZERO : v; }
     private long cnt(String sql, Object... a) { Long v = jdbc.queryForObject(sql, Long.class, a); return v == null ? 0 : v; }

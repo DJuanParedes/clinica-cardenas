@@ -10,15 +10,8 @@ import java.math.RoundingMode;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/**
- * Representación impresa de la boleta o factura electrónica en A4, con lo que exige SUNAT
- * (RS 097-2012/SUNAT y modificatorias): datos del emisor y recuadro con RUC, tipo y número; datos del adquiriente;
- * detalle con cantidad, unidad, descripción, valor unitario e importe; operación gravada, IGV y total; importe en
- * letras; código QR con RUC|tipo|serie|número|IGV|total|fecha|tipo doc.|n.° doc.|hash; y la leyenda de consulta.
- */
 public final class InvoicePdf {
     private static final String V_1_1_1 = "1 1 1";
-
 
     private static final String INK = "0.11 0.17 0.2";
     private static final String MUTED = "0.42 0.48 0.52";
@@ -42,7 +35,6 @@ public final class InvoicePdf {
         };
     }
 
-    /** Texto que lleva el QR según SUNAT. */
     static String qrText(Invoice i, UblBuilder.Company c) {
         return String.join("|", c.ruc(), i.docType, i.series, String.valueOf(i.number), money(i.igvAmount), money(i.totalAmount),
                 i.issueDate.toString(), i.customerDocType == null ? "" : i.customerDocType, i.customerDocNumber == null ? "" : i.customerDocNumber,
@@ -69,14 +61,12 @@ public final class InvoicePdf {
         boolean nc = "07".equals(i.docType);
         boolean factura = nc ? "01".equals(i.refDocType) : "01".equals(i.docType);
 
-        // Emisor
         float y = pageH - 58;
         pdf.text(c.tradeName() == null ? c.businessName() : c.tradeName(), left, y, 17, true, BRAND, 'L');
         pdf.text(c.businessName(), left, y - 17, 9.5f, true, INK, 'L');
         pdf.text(c.address(), left, y - 30, 9, false, MUTED, 'L');
         pdf.text("Teléfono / WhatsApp: " + phone, left, y - 42, 9, false, MUTED, 'L');
 
-        // Recuadro del comprobante
         float bx = right - 200;
         float bw = 200;
         float bh = 74;
@@ -87,7 +77,6 @@ public final class InvoicePdf {
         pdf.text(nc ? "NOTA DE CRÉDITO ELECTRÓNICA" : factura ? "FACTURA ELECTRÓNICA" : "BOLETA DE VENTA ELECTRÓNICA", bx + bw / 2, by + 31, 9.5f, true, V_1_1_1, 'C');
         pdf.text(i.series + " - " + String.format("%08d", i.number), bx + bw / 2, by + 8, 12, true, INK, 'C');
 
-        // Adquiriente
         float cy = pageH - 200;
         pdf.rect(left, cy, right - left, 74, SOFT, LINE, 0.6f);
         pdf.text(factura ? "Razón social:" : "Señor(es):", left + 10, cy + 56, 9, true, INK, 'L');
@@ -107,7 +96,6 @@ public final class InvoicePdf {
         pdf.text("Moneda:", rx, cy + 26, 9, true, INK, 'L');
         pdf.text("SOLES (PEN)", rx + 95, cy + 26, 9, false, INK, 'L');
 
-        // Detalle
         float ty = cy - 30;
         float cQty = left + 8;
         float cUnit = left + 52;
@@ -134,7 +122,6 @@ public final class InvoicePdf {
             pdf.line(left, row, right, row, LINE, 0.5f);
         }
 
-        // Totales
         float tY = row - 18;
         float tx = right - 200;
         String[][] totals = {
@@ -153,11 +140,9 @@ public final class InvoicePdf {
         pdf.text("IMPORTE TOTAL", tx, tY - 1, 10, true, INK, 'L');
         pdf.text("S/ " + money(i.totalAmount), right - 8, tY - 1, 11, true, INK, 'R');
 
-        // Importe en letras
         String son = words == null ? "" : words.toUpperCase().replaceFirst("^SON:?\\s*", "");
         pdf.text("SON: " + son, left, row - 18, 9, true, INK, 'L');
 
-        // QR y leyendas
         float qy = Math.max(tY - 130, 90);
         boolean[][] q = qr(qrText(i, c));
         if (q != null) pdf.modules(q, left, qy, 92);

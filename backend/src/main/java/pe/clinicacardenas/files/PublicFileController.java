@@ -5,7 +5,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Abre un archivo con un enlace temporal firmado (lo usa la app del paciente para verlo en el teléfono). */
 @RestController
 public class PublicFileController {
 

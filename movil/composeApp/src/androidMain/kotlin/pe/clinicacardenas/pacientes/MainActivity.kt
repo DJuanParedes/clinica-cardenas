@@ -27,7 +27,6 @@ import java.io.File
 
 class MainActivity : ComponentActivity() {
 
-    // Permiso de notificaciones (capacidad nativa de recordatorios): se resuelve en sus tres estados.
     private var pendingPermission: ((String) -> Unit)? = null
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         getSharedPreferences(PERMISOS, MODE_PRIVATE).edit().putBoolean(PREGUNTADO, true).apply()
@@ -36,14 +35,12 @@ class MainActivity : ComponentActivity() {
         cb?.invoke(if (granted) "CONCEDIDO" else notificationState())
     }
 
-    /** Estado actual del permiso: CONCEDIDO, NO_PREGUNTADO, DENEGADO o DENEGADO_PARA_SIEMPRE. */
     fun notificationState(): String {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             return if (androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()) "CONCEDIDO" else "DENEGADO_PARA_SIEMPRE"
         }
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return "CONCEDIDO"
         if (!getSharedPreferences(PERMISOS, MODE_PRIVATE).getBoolean(PREGUNTADO, false)) return "NO_PREGUNTADO"
-        // Android deja de mostrar el diálogo cuando el usuario lo negó dos veces o marcó "no volver a preguntar".
         return if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) "DENEGADO" else "DENEGADO_PARA_SIEMPRE"
     }
 
@@ -71,7 +68,6 @@ class MainActivity : ComponentActivity() {
         deliver(uri?.let { read(it, null, image = false) })
     }
 
-    // Archivos que se suben desde los módulos web (fichas, consentimientos).
     private var pendingWebPick: ((Array<Uri>?) -> Unit)? = null
     private val webChooser = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         val cb = pendingWebPick
@@ -123,12 +119,9 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    /** En Android 13+ los recordatorios necesitan permiso explícito: se pregunta una vez al abrir la app. */
     private fun askNotificationPermission() {
         if (notificationState() == "NO_PREGUNTADO") requestNotifications { }
     }
-
-    // ------------------------------------------------------------- cámara, galería y documentos
 
     fun pick(source: PickSource, onResult: (PickedFile?) -> Unit) {
         pendingPick = onResult
@@ -155,7 +148,6 @@ class MainActivity : ComponentActivity() {
         cb?.invoke(file)
     }
 
-    /** Lee el archivo elegido. Las fotos se reducen a 2000 px y JPEG para que suban rápido. */
     private fun read(uri: Uri, fallbackName: String?, image: Boolean): PickedFile? = try {
         val mime = contentResolver.getType(uri) ?: if (image) "image/jpeg" else "application/octet-stream"
         val name = fallbackName ?: displayName(uri) ?: "archivo"
@@ -188,8 +180,6 @@ class MainActivity : ComponentActivity() {
         return out.toByteArray()
     }
 
-    // ------------------------------------------------------------- huella / rostro / PIN del teléfono
-
     fun authenticate(reason: String, onResult: (Boolean) -> Unit) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
             onResult(false)
@@ -201,7 +191,6 @@ class MainActivity : ComponentActivity() {
         when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ->
                 builder.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL)
-            // Android 10 no tiene setAllowedAuthenticators: ahí se usa la API anterior a propósito.
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> @Suppress("DEPRECATION") builder.setDeviceCredentialAllowed(true)
             else -> builder.setNegativeButton("Cancelar", mainExecutor) { _, _ -> onResult(false) }
         }
@@ -227,7 +216,6 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        /** Actividad visible (para lanzar la cámara o la huella desde el código compartido). */
         @Volatile
         var current: MainActivity? = null
 

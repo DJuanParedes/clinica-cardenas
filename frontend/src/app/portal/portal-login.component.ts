@@ -11,7 +11,6 @@ import { LogoComponent } from '../shared/logo.component';
 import { OnlyDirective } from '../shared/only.directive';
 type Mode = 'login' | 'activar' | 'codigo';
 
-/** HU-22: ingreso del paciente y activación de su cuenta con un código enviado por WhatsApp. */
 @Component({
     selector: 'app-portal-login',
     imports: [OnlyDirective, FormsModule, NgTemplateOutlet, RouterLink, IconComponent, LogoComponent, LegalModalComponent],

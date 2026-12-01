@@ -23,13 +23,11 @@ data class AccountState(
     val paying: Boolean = false,
     val payError: String? = null,
     val paid: PayResultDto? = null,
-    /** Mercado Pago activo en el servidor: se paga en su página segura (tarjeta o Yape). */
     val online: Boolean = false,
     val onlineTest: Boolean = false,
     val charge: OnlineChargeDto? = null,
 )
 
-/** Estado de cuenta del paciente: cargos, pagos y saldo pendiente. */
 class AccountViewModel(private val repo: ClinicRepository) : ViewModel() {
     private val _state = MutableStateFlow(AccountState())
     val state: StateFlow<AccountState> = _state.asStateFlow()
@@ -44,7 +42,6 @@ class AccountViewModel(private val repo: ClinicRepository) : ViewModel() {
         }
     }
 
-    /** Crea el link de Mercado Pago, lo abre y espera la aprobación (consulta cada 4 s, hasta 20 minutos). */
     fun payOnline(amount: Double, open: (String) -> Unit) {
         _state.update { it.copy(paying = true, payError = null) }
         viewModelScope.launch {
@@ -89,7 +86,6 @@ class AccountViewModel(private val repo: ClinicRepository) : ViewModel() {
         }
     }
 
-    /** Pago en línea simulado (Yape, Plin o tarjeta). Si se aprueba, la clínica emite la boleta SUNAT al instante. */
     fun pay(body: PayRequest) {
         _state.update { it.copy(paying = true, payError = null) }
         viewModelScope.launch {

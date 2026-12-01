@@ -7,7 +7,6 @@ import { ModalComponent } from './modal.component';
 import { PatientPickerComponent } from './patient-picker.component';
 
 import { OnlyDirective } from './only.directive';
-/** v2.7: crear o editar una tarea (llamar, cobrar, recordar…) con responsable y fecha. */
 @Component({
     selector: 'app-task-form',
     imports: [OnlyDirective, FormsModule, ModalComponent, PatientPickerComponent],

@@ -1,19 +1,3 @@
-/*
- * Proveedores de envío.
- *   - WhatsApp: WA_PROVEEDOR=simulador (por defecto) usa el Simulador de WhatsApp propio (whatsapp-sim): la misma
- *     API que Meta, pero ningún mensaje llega a celulares reales; se ven en su panel (http://localhost:9084).
- *     WA_PROVEEDOR=meta usa la WhatsApp Cloud API oficial de Meta (graph.facebook.com) con WA_TOKEN y WA_PHONE_NUMBER_ID.
- *   - Correo: SMTP con nodemailer (Gmail con contraseña de aplicación, Outlook, Brevo, etc.).
- *
- * Si un proveedor no está configurado, el canal sigue en modo de prueba: el mensaje solo se ve en el panel.
- *
- * ¿A quién se envía de verdad? Lo decide DESTINOS_REALES:
- *   - permitidos: solo a WA_NUMEROS_PERMITIDOS / CORREOS_PERMITIDOS (pruebas).
- *   - pacientes:  a todos los pacientes registrados por el personal de la clínica, más los permitidos. Los pacientes de
- *                 ejemplo (creados por el sistema al instalar) quedan en la bandeja de prueba, porque sus números y
- *                 correos son inventados y podrían ser de personas reales.
- *   - todos:      a cualquier destino (equivale al antiguo ENVIAR_A_TODOS=true).
- */
 const env = (k, d = '') => (process.env[k] ?? d).trim();
 const list = (k) => env(k).split(/[,;\s]+/).map((s) => s.trim()).filter(Boolean);
 
@@ -21,41 +5,35 @@ const TIMEOUT_MS = Number(env('PROVEEDOR_TIMEOUT_MS', '8000'));
 const ENVIAR_A_TODOS = env('ENVIAR_A_TODOS', 'false').toLowerCase() === 'true';
 const DESTINOS = (env('DESTINOS_REALES') || (ENVIAR_A_TODOS ? 'todos' : 'permitidos')).toLowerCase();
 
-// ---------------------------------------------------------------- WhatsApp (simulador propio o Cloud API de Meta)
 const SIMULADOR = env('WA_PROVEEDOR', 'simulador').toLowerCase() !== 'meta';
 const WA = {
   token: SIMULADOR ? env('WA_SIM_TOKEN', 'token-simulador-whatsapp') : env('WA_TOKEN'),
   phoneId: SIMULADOR ? env('WA_SIM_PHONE_ID', '100000000000001') : env('WA_PHONE_NUMBER_ID'),
   version: env('WA_API_VERSION', 'v21.0'),
   base: SIMULADOR ? env('WA_SIM_URL', 'http://whatsapp-sim:8094') : env('WA_API_BASE', 'https://graph.facebook.com'),
-  // En el simulador están aprobadas las 4 plantillas de la clínica y la general "aviso_clinica".
   plantilla: SIMULADOR ? env('WA_SIM_PLANTILLA', 'aviso_clinica') : env('WA_PLANTILLA'),
   idioma: env('WA_PLANTILLA_IDIOMA', 'es'),
   wabaId: SIMULADOR ? env('WA_SIM_WABA_ID', '200000000000001') : env('WA_WABA_ID'),
-  modo: SIMULADOR ? 'plantilla' : env('WA_MODO').toLowerCase(), // plantilla | texto (por defecto: plantilla si hay WA_PLANTILLA)
+  modo: SIMULADOR ? 'plantilla' : env('WA_MODO').toLowerCase(),
   permitidos: new Set(list('WA_NUMEROS_PERMITIDOS').map((n) => localPhone(n)).filter(Boolean)),
 };
 const waActivo = () => Boolean(WA.token && WA.phoneId);
 
-/** Devuelve los 9 dígitos de un celular peruano (9XXXXXXXX) o null. */
 function localPhone(v) {
   const d = String(v || '').replace(/\D/g, '');
   const local = d.startsWith('51') && d.length === 11 ? d.slice(2) : d;
   return /^9\d{8}$/.test(local) ? local : null;
 }
 
-/** Los parámetros de plantilla no admiten saltos de línea ni más de 4 espacios seguidos. */
 const flatten = (s) => String(s).replace(/\s*\n+\s*/g, ' · ').replace(/\s{4,}/g, '   ').slice(0, 1000);
 
-// ---------------------------------------------------------------- alertas (se muestran en el panel)
-const alertas = {}; // clave → { nivel: 'error'|'aviso'|'ok', texto, desde }
+const alertas = {};
 function alerta(clave, nivel, texto) {
   if (!texto) { delete alertas[clave]; return; }
   if (alertas[clave]?.texto !== texto) alertas[clave] = { nivel, texto, desde: new Date().toISOString() };
 }
 const TOKEN_VENCIDO = 'El token de WhatsApp venció o no es válido. Genera uno nuevo en Meta (de preferencia permanente, con un usuario del sistema), pégalo en WA_TOKEN del archivo .env y ejecuta actualizar.bat.';
 
-/** Traduce los errores más comunes de Meta a instrucciones claras. */
 function explicarErrorMeta(e, status) {
   const code = e.code;
   if (code === 190 || status === 401) { alerta('wa-token', 'error', TOKEN_VENCIDO); return 'El token de WhatsApp venció o no es válido (actualízalo en el .env)'; }
@@ -73,7 +51,6 @@ async function graphGet(path) {
   return json;
 }
 
-/** Revisión periódica: token válido, número activo y estado de la plantilla. */
 async function revisarWhatsApp() {
   if (!waActivo()) return;
   try {
@@ -96,7 +73,6 @@ async function revisarWhatsApp() {
       else if (p.status === 'REJECTED') alerta('wa-plantilla', 'error', `Meta rechazó la plantilla "${WA.plantilla}"${p.rejected_reason && p.rejected_reason !== 'NONE' ? ' (' + p.rejected_reason + ')' : ''}. Edítala en WhatsApp Manager y vuelve a enviarla.`);
       else alerta('wa-plantilla', 'aviso', `La plantilla "${WA.plantilla}" está en revisión en Meta (${p.status}). Los recordatorios por WhatsApp saldrán cuando la aprueben.`);
     } catch (e) {
-      // sin permiso para leer plantillas: no es grave, solo no se muestra el estado
     }
   }
 }
@@ -136,16 +112,8 @@ async function graph(body) {
   return json.messages?.[0]?.id || null;
 }
 
-/**
- * Envía por WhatsApp. Meta solo deja enviar texto libre si el paciente escribió en las últimas 24 h; fuera de esa
- * ventana hay que usar una plantilla aprobada. Por eso, para recordatorios, el modo recomendado es "plantilla".
- * @param plantillaForzada nombre de plantilla para la prueba del panel (p. ej. hello_world)
- */
 async function enviarWhatsApp(local, cuerpo, plantillaForzada, opciones = {}) {
   const to = '51' + local;
-  // v2.6: botones de respuesta rápida (Confirmar / No podré asistir). Meta solo acepta mensajes interactivos dentro
-  // de la ventana de 24 h; fuera de ella se envía como siempre y se agrega "Responde 1… 2…" (el sistema entiende
-  // tanto el número como el texto del botón).
   const botones = Array.isArray(opciones.botones) ? opciones.botones.map((b) => String(b || '').trim()).filter(Boolean).slice(0, 3) : [];
   if (botones.length && !plantillaForzada && !opciones.chat) {
     const interactive = { type: 'button', body: { text: String(cuerpo).slice(0, 1024) },
@@ -159,20 +127,14 @@ async function enviarWhatsApp(local, cuerpo, plantillaForzada, opciones = {}) {
   }
   const nombre = plantillaForzada || WA.plantilla;
   let usarPlantilla = plantillaForzada || (WA.modo ? WA.modo === 'plantilla' : Boolean(WA.plantilla));
-  // Mensajes escritos a mano en el panel (como un chat): van como texto normal mientras la plantilla no esté
-  // aprobada. Meta solo los entrega si el paciente escribió a la clínica en las últimas 24 h.
   if (opciones.chat && !plantillaForzada && WA.estadoPlantilla !== 'APPROVED') usarPlantilla = false;
-  // En el simulador, las respuestas del chat van como texto (el paciente acaba de escribir: ventana de 24 h abierta).
   if (opciones.chat && !plantillaForzada && SIMULADOR) usarPlantilla = false;
-  // Plantilla propia del tipo de mensaje (recordatorio, cita registrada, reprogramada, cancelada) con saltos de
-  // línea y negritas. Si Meta aún no la aprobó, se usa la plantilla general con el texto en una sola línea.
   if (usarPlantilla && !plantillaForzada && opciones.plantillaWa && Array.isArray(opciones.parametrosWa) && !opciones.chat) {
     try {
       const template = { name: opciones.plantillaWa, language: { code: WA.idioma },
         components: [{ type: 'body', parameters: opciones.parametrosWa.map((t) => ({ type: 'text', text: flatten(t).slice(0, 900) || '-' })) }] };
       return { id: await graph({ messaging_product: 'whatsapp', to, type: 'template', template }), via: `plantilla ${opciones.plantillaWa}` };
     } catch (e) {
-      // 132001 plantilla inexistente / no aprobada · 132000 cantidad de parámetros distinta · 132012 formato de parámetro
       if (![132000, 132001, 132012, 132015, 132016].includes(e.codigoMeta)) throw e;
       console.warn(`plantilla ${opciones.plantillaWa} no disponible (${e.codigoMeta}); se usa ${nombre}`);
     }
@@ -188,12 +150,11 @@ async function enviarWhatsApp(local, cuerpo, plantillaForzada, opciones = {}) {
   return { id, via: 'texto' };
 }
 
-// ---------------------------------------------------------------- Correo SMTP
 const SMTP = {
   host: env('SMTP_HOST'),
   port: Number(env('SMTP_PORT', '587')),
   user: env('SMTP_USUARIO'),
-  pass: env('SMTP_CLAVE').replace(/\s+/g, ''), // las contraseñas de aplicación de Google se copian con espacios
+  pass: env('SMTP_CLAVE').replace(/\s+/g, ''),
   from: env('SMTP_REMITENTE'),
   nombre: env('SMTP_NOMBRE', 'Clínica Dental Cárdenas'),
   permitidos: new Set(list('CORREOS_PERMITIDOS').map((c) => c.toLowerCase())),
@@ -243,15 +204,8 @@ async function enviarCorreo(destino, asunto, cuerpo) {
   return { id: info.messageId, via: 'smtp' };
 }
 
-// ---------------------------------------------------------------- decisión
-/** ¿Este mensaje se envía de verdad o se queda en la bandeja de prueba? */
-/**
- * ¿Este mensaje se envía de verdad o se queda en la bandeja de prueba?
- * @param info datos del paciente que manda el sistema central: { demo: true|false } (puede faltar)
- */
 function destinoReal(canal, destinoNormalizado, info) {
   const wa = canal === 'WHATSAPP';
-  // Con el simulador todo se envía: ningún mensaje sale a un celular real.
   if (wa && SIMULADOR) return { real: true };
   if (wa && !waActivo()) return { real: false, motivo: 'WhatsApp en modo de prueba (sin credenciales de Meta)' };
   if (!wa && !correoActivo()) return { real: false, motivo: 'Correo en modo de prueba (sin SMTP configurado)' };

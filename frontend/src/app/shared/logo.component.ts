@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
-/** Isotipo de Clínica Dental Cárdenas: diente celeste con corona naranja y anillo naranja. */
 @Component({
   selector: 'app-logo',
   standalone: true,

@@ -22,7 +22,6 @@ const PERMISSIONS: { role: string; can: string }[] = [
   { role: 'Director', can: 'Inicio, agenda y pacientes (consulta)' },
 ];
 
-/** HU-27 crear, editar y desactivar cuentas · HU-25 control de bloqueos. */
 @Component({
     selector: 'app-users',
     imports: [OnlyDirective, DeleteButtonComponent, FormsModule, IconComponent, ModalComponent, RouterLink],
@@ -314,7 +313,6 @@ export class UsersComponent implements OnInit {
   }
   customFor(role: string) { return this.customRoles.filter((r) => r.baseRole === role); }
 
-  /** v2.10: un solo campo "Rol": los del sistema y los creados, agrupados por puesto. */
   assignable: any[] = [];
   roleChoice = '';
   get roleGroups() {

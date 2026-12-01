@@ -23,7 +23,6 @@ const VAR_HELP: Record<string, string> = {
   enlace_citas: 'Enlace para reservar', enlace_encuesta: 'Enlace de la encuesta',
 };
 
-/** v2.6: comunicación con el paciente: automatizaciones, plantillas, historial de envíos y enlaces públicos. */
 @Component({
     selector: 'app-communication',
     imports: [OnlyDirective, FormsModule, IconComponent],

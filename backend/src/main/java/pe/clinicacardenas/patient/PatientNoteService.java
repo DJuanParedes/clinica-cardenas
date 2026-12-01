@@ -13,15 +13,10 @@ import pe.clinicacardenas.security.PermissionService;
 
 import java.util.*;
 
-/**
- * v2.8: notas fijas de la ficha ("prefiere citas en la tarde", "viene con su hija", "pide factura") y la franja con
- * las alergias y alertas médicas. El detalle médico solo lo ve el personal clínico; el resto ve que hay una alerta.
- */
 @RestController
 @RequestMapping("/api/patients/{patientId}")
 public class PatientNoteService {
     private static final String PACIENTE = "PACIENTE";
-
 
     private final JdbcTemplate jdbc;
     private final AuditService audit;

@@ -11,10 +11,6 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-/**
- * Almacén seguro del token en Android: una clave AES-256 que vive en el Android Keystore (no se puede extraer del
- * teléfono) cifra el token con AES/GCM; en las preferencias solo queda el texto cifrado y su vector inicial.
- */
 class AndroidTokenStorage(context: Context) : TokenStorage {
     private val prefs = context.getSharedPreferences("sesion_segura", Context.MODE_PRIVATE)
 
@@ -40,7 +36,6 @@ class AndroidTokenStorage(context: Context) : TokenStorage {
             c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, iv))
             String(c.doFinal(enc), Charsets.UTF_8)
         } catch (e: Exception) {
-            // Clave del Keystore perdida (p. ej. tras restaurar el teléfono): la sesión se descarta y se pide ingresar.
             prefs.edit().remove(key).apply()
             null
         }

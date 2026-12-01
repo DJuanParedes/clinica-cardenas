@@ -1,8 +1,3 @@
-/**
- * Versión 2.6.0: plantillas de mensajes, automatizaciones (5 días, 1 día, el día, después) con botones Confirmar /
- * No podré asistir, enlace público de reserva, prerregistro y encuesta de satisfacción.
- * Uso (solo local, nunca contra producción: crea pacientes y envía mensajes): node version-2-6-e2e.js http://localhost:8080
- */
 async function v26(BASE) {
   const results = [];
   const ip = `10.${rnd(250)}.${rnd(250)}.${rnd(250)}`;
@@ -133,7 +128,6 @@ async function v26(BASE) {
       a = await j('POST', '/api/appointments', { patientId: pt.id, dentistId: slot.dId, startAt: slot.start, durationMin: 30, reason: 'Control' }, rc);
       expect(a.s === 200, 'cita ' + a.s + JSON.stringify(a.b).slice(0, 200));
     } else {
-      // Sin horarios libres hoy: se usa una cita pendiente de hoy (solo en la base local).
       const list = (await j('GET', `/api/agenda/day?date=${now.toLocaleDateString('en-CA')}`, null, rc)).b;
       const all = (list.appointments || list.items || list).flat ? (list.appointments || list.items || list) : [];
       const pend = all.find((x) => ['PROGRAMADA', 'CONFIRMADA'].includes(x.status) && x.patient?.phone);

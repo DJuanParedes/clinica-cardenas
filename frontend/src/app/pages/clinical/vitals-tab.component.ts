@@ -12,7 +12,6 @@ interface Vital {
   spo2?: number; weight?: number; height?: number; glucose?: number; notes?: string; createdBy: string; flags: string[]; bmi?: number;
 }
 
-/** v2.5: signos vitales antes de atender. Marca presión alta/baja, fiebre, saturación y glucosa fuera de rango. */
 @Component({
     selector: 'app-vitals-tab',
     imports: [OnlyDirective, FormsModule, IconComponent],

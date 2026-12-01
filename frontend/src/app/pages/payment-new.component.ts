@@ -11,7 +11,6 @@ import { LogoComponent } from '../shared/logo.component';
 import { PatientPickerComponent } from '../shared/patient-picker.component';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** HU-13: registrar un pago y su medio de pago, eligiendo la obligación que se paga. */
 @Component({
     selector: 'app-payment-new',
     imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, LogoComponent, PatientPickerComponent],
@@ -227,7 +226,7 @@ export class PaymentNewComponent implements OnInit, OnDestroy {
 
   patient: Patient | null = null;
   acc: Account | null = null;
-  sel: number | null = null; // 0 = a cuenta
+  sel: number | null = null;
   f: any = { amount: null, method: 'EFECTIVO', reference: '', notes: '' };
   received: number | null = null;
   e: Record<string, string> = {};
@@ -255,7 +254,6 @@ export class PaymentNewComponent implements OnInit, OnDestroy {
 
   get isOnline() { return !!this.online && (this.f.method === 'TARJETA' || this.f.method === 'YAPE') && this.mode === 'ONLINE'; }
 
-  /** Lo que falta cobrar del procedimiento, ya descontados los pagos a cuenta del paciente. */
   due(o: Obligation): number { return o.toPay ?? o.pending; }
 
   get payable(): Obligation[] { return (this.acc?.obligations || []).filter((o) => this.due(o) > 0); }
@@ -336,7 +334,6 @@ export class PaymentNewComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** La boleta del pago en línea la emite el servidor al aprobarse; se consulta unos segundos hasta que aparece. */
   private followInvoice(c: OnlineCharge) {
     if (c.invoiceId && c.invoice) {
       this.invoicing = false;
@@ -345,7 +342,6 @@ export class PaymentNewComponent implements OnInit, OnDestroy {
     }
     if (!this.autoInvoice || !this.auth.can('COMPROBANTES')) return;
     if (this.invoiceTries >= 5) {
-      // El servidor no la emitió (o tarda): se pide directamente; es idempotente.
       if (c.paymentId) this.issueInvoice(); else this.invoicing = false;
       return;
     }

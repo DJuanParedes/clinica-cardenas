@@ -9,7 +9,6 @@ import { hhmm, initials, parseLocal, shortDate, soles } from '../core/format';
 import { IconComponent } from '../shared/icon.component';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** HU-02: búsqueda por documento (exacta / prefijo) o por nombre (parcial). */
 @Component({
     selector: 'app-patients',
     imports: [OnlyDirective, FormsModule, RouterLink, IconComponent],
@@ -203,7 +202,6 @@ export class PatientsComponent implements OnInit, OnDestroy {
     const [k, v] = this.follow.split('=');
     return { [k]: k === 'debt' ? true : v };
   }
-  /** Filtros actuales en el formato de los segmentos de marketing. */
   segmentParams() {
     const f: any = this.followFilter();
     return { fuente: this.source || null, etiqueta: this.tag || null, tarea: f.task || null, proxima: f.next || null,

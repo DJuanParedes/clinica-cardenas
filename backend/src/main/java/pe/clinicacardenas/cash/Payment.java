@@ -5,7 +5,6 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/** HU-13: cobro con su medio de pago. */
 @Entity
 @Table(name = "payments")
 public class Payment {
@@ -25,7 +24,6 @@ public class Payment {
     @Column(name = "paid_at")
     public LocalDateTime paidAt;
     public String cashier;
-    /** VALIDO, ANULADO */
     public String status;
     @Column(name = "void_reason")
     public String voidReason;

@@ -12,7 +12,6 @@ export interface PortalPatient {
   clinic: { name: string; address: string; phone: string };
 }
 
-/* La app del paciente se usa en el celular: la sesión se recuerda en el dispositivo (localStorage). */
 function read<T>(key: string): T | null {
   try {
     const v = localStorage.getItem(key);
@@ -22,10 +21,9 @@ function read<T>(key: string): T | null {
   }
 }
 function write(key: string, v: unknown) {
-  try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* almacenamiento no disponible */ }
+  try { localStorage.setItem(key, JSON.stringify(v)); } catch { }
 }
 
-/** HU-22: sesión del paciente en la aplicación móvil. */
 @Injectable({ providedIn: 'root' })
 export class PortalAuth {
   private http = inject(HttpClient);
@@ -64,7 +62,7 @@ export class PortalAuth {
     try {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
-    } catch { /* sin almacenamiento */ }
+    } catch { }
     this.patient.set(null);
     this.router.navigate(['/app/ingresar']);
   }

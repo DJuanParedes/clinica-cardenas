@@ -13,7 +13,6 @@ import { TaskFormComponent } from '../shared/task-form.component';
 import { OnlyDirective } from '../shared/only.directive';
 const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
-/** v2.7: segmentos de pacientes, campañas y cumpleaños. */
 @Component({
     selector: 'app-marketing',
     imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, ModalComponent, TaskFormComponent],
@@ -339,7 +338,6 @@ export class MarketingComponent implements OnInit {
   ngOnInit() {
     const qp = this.route.snapshot.queryParamMap;
     this.view = qp.get('vista') || 'segmentos';
-    // filtros que vienen de la lista de pacientes
     if (qp.get('fuente')) this.f.sources = [qp.get('fuente')];
     if (qp.get('etiqueta')) this.f.tags = [qp.get('etiqueta')];
     if (qp.get('tarea')) this.f.task = qp.get('tarea');
@@ -366,7 +364,6 @@ export class MarketingComponent implements OnInit {
     if (v === 'campanas') this.loadCampaigns();
   }
 
-  // ---------- segmentos
   emptyFilter() { return { sources: [], tags: [], sex: null, ageMin: null, ageMax: null, birthdayMonth: null, visit: null, nextAppointment: null, budget: null, debt: null, task: null, marketing: null, registered: null, dentistId: null }; }
   clean() {
     const c: any = {};
@@ -400,7 +397,6 @@ export class MarketingComponent implements OnInit {
     });
   }
 
-  // ---------- campañas
   loadCampaigns() { this.api.campaigns().subscribe((c) => (this.campaigns = c)); }
   newCampaign(fromBuilder: boolean) {
     this.ce = {}; this.error = '';
@@ -443,7 +439,6 @@ export class MarketingComponent implements OnInit {
     this.api.cancelCampaign(this.camp.id).subscribe(() => { this.camp = null; this.toast.ok('Campaña cancelada.'); this.loadCampaigns(); });
   }
 
-  // ---------- cumpleaños
   loadBd() {
     this.api.birthdays(this.bdMonth).subscribe((r) => { this.bd = r; this.bs = { active: r.settings.active, time: r.settings.time, createTask: r.settings.createTask }; });
   }

@@ -14,7 +14,6 @@ public class OdontogramEntry {
     @Column(name = "patient_id")
     public Long patientId;
     public int tooth;
-    /** V vestibular, L lingual/palatino, M mesial, D distal, O oclusal/incisal, X pieza completa. */
     public String face;
     @Column(name = "condition_code")
     @JsonProperty("condition")

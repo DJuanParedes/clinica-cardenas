@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/** v2.11: eliminar cualquier registro y consultar la papelera. Solo con el permiso ELIMINAR_REGISTROS (administrador). */
 @RestController
 @RequestMapping("/api/admin/records")
 @PreAuthorize("hasAuthority('ELIMINAR_REGISTROS')")

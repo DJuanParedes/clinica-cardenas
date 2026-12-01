@@ -30,17 +30,14 @@ export function soles(v: number | string | null | undefined): string {
   return money.format(isNaN(n as number) ? 0 : (n as number));
 }
 
-/** Fecha local en formato yyyy-MM-dd (sin desfase UTC). */
 export function isoDate(d: Date = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
 export function parseLocal(iso: string): Date {
-  // "2026-11-05T09:30:00" o "2026-11-05" interpretados como hora local
   const [d, t] = iso.split('T');
   const [y, m, day] = d.split('-').map(Number);
-  // los segundos pueden faltar ("2026-11-24T10:00", así serializa Java cuando son 0)
   const [hh = 0, mm = 0, ss = 0] = (t || '00:00:00').split(':').map((x) => parseInt(x, 10) || 0);
   return new Date(y, m - 1, day, hh, mm, ss);
 }
@@ -75,7 +72,6 @@ export function apiError(err: unknown): ApiError {
   return { status: e?.status ?? 0, code: 'DESCONOCIDO', message: 'No se pudo completar la operación.' };
 }
 
-/** RUC peruano: 11 dígitos, prefijo válido y dígito verificador (módulo 11). */
 export function validRuc(ruc: string): boolean {
   if (!/^\d{11}$/.test(ruc)) return false;
   if (!['10', '15', '16', '17', '20'].includes(ruc.substring(0, 2))) return false;
@@ -121,7 +117,6 @@ export const CHANNEL_LABEL: Record<string, string> = { WHATSAPP: 'WhatsApp', EMA
 export const SETTLEMENT_LABEL: Record<string, string> = { PENDIENTE: 'Por pagar', PARCIAL: 'Pago parcial', PAGADA: 'Pagada', ANULADA: 'Anulada' };
 export const SETTLEMENT_TONE: Record<string, string> = { PENDIENTE: 'amber', PARCIAL: 'blue', PAGADA: 'green', ANULADA: 'grey' };
 
-/** Períodos rápidos para filtros de reportes. */
 export function periodPreset(key: string): { from: string; to: string } {
   const t = new Date();
   const d = (y: number, m: number, day: number) => isoDate(new Date(y, m, day));
@@ -145,7 +140,6 @@ export const PERIODS = [
   { key: 'mes-anterior', label: 'Mes anterior' }, { key: '3-meses', label: 'Últimos 3 meses' }, { key: 'anio', label: 'Este año' },
 ];
 
-/** Descarga una tabla como CSV (Excel en español usa punto y coma). */
 export function downloadCsv(filename: string, header: string[], rows: (string | number | null | undefined)[][]) {
   const cell = (v: unknown) => {
     const s = v === null || v === undefined ? '' : String(v);

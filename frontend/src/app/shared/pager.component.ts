@@ -1,6 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 
-/** Paginación de listas en pantalla: muestra de 10 en 10 (o el tamaño indicado) con anterior / siguiente. */
 @Component({
   selector: 'app-pager',
   standalone: true,
@@ -39,7 +38,6 @@ export class PagerComponent {
   go(p: number) { this.pageChange.emit(Math.min(Math.max(1, p), this.pages)); }
 }
 
-/** Corta una lista para la página indicada. */
 export function pageOf<T>(list: T[] | null | undefined, page: number, size = 10): T[] {
   const all = list || [];
   const last = Math.max(1, Math.ceil(all.length / size));
@@ -47,7 +45,6 @@ export function pageOf<T>(list: T[] | null | undefined, page: number, size = 10)
   return all.slice((p - 1) * size, p * size);
 }
 
-/** Filtra filas por texto libre: busca en todos los valores (también anidados), sin tildes ni mayúsculas. */
 export function filterRows<T>(list: T[] | null | undefined, q: string | null | undefined): T[] {
   const all = list || [];
   const n = norm(q || '');

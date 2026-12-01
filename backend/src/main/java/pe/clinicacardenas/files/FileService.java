@@ -21,10 +21,6 @@ import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-/**
- * Archivos clínicos: fotos intraorales, radiografías y documentos (subidos desde la web o la app del odontólogo),
- * y documentos generados con firma del paciente (consentimiento informado, receta, presupuesto).
- */
 @Service
 public class FileService {
     private static final String ARCHIVO = "ARCHIVO";
@@ -33,7 +29,6 @@ public class FileService {
     private static final String RECETA = "RECETA";
     private static final String APPLICATION_PDF = "application/pdf";
     private static final String SIGNATUREJPEG = "signatureJpeg";
-
 
     public static final List<String> KINDS = List.of("FOTO", "RADIOGRAFIA", "DOCUMENTO", CONSENTIMIENTO, RECETA, PRESUPUESTO);
     private static final Map<String, String> TYPES = Map.of(
@@ -110,7 +105,6 @@ public class FileService {
         }
     }
 
-    /** Consentimiento, receta o presupuesto con la firma del paciente: se genera un PDF. */
     @Transactional
     public PatientFile document(Long patientId, DocumentRequest r) {
         Patient p = patient(patientId);
@@ -149,7 +143,6 @@ public class FileService {
                 r.shareWithPatient() == null || r.shareWithPatient(), signature == null ? null : Dates.now());
     }
 
-    /** v2.8: guarda un PDF ya generado (consentimiento firmado a distancia). */
     @Transactional
     public PatientFile storeSigned(Long patientId, byte[] pdf, String kind, String title, java.time.LocalDateTime signedAt) {
         return store(patient(patientId), pdf, APPLICATION_PDF, kind, title, null, null, true, signedAt);
@@ -198,7 +191,6 @@ public class FileService {
         audit.register("HISTORIA", f.patientId, "ARCHIVO_ELIMINADO", f.title);
     }
 
-    /** Edita los datos del archivo (título, tipo, nota, pieza). El contenido no se cambia: para eso se sube otro. */
     @Transactional
     public PatientFile edit(Long id, String title, String kind, String note, Integer tooth, boolean setTooth) {
         PatientFile f = get(id);
@@ -235,9 +227,6 @@ public class FileService {
         return f;
     }
 
-    // ------------------------------------------------------------------ enlaces temporales (para abrir en el teléfono)
-
-    /** Enlace firmado que vence en 10 minutos: el teléfono lo abre en su visor sin enviar el token de sesión. */
     public String link(Long fileId) {
         return signedPath("/api/public/files/", fileId);
     }
@@ -252,7 +241,6 @@ public class FileService {
         return prefix + payload + "." + sign(prefix + payload);
     }
 
-    /** Valida el enlace firmado (y que no haya vencido) y devuelve el identificador. */
     public Long resolveId(String token) {
         return resolveId("/api/public/files/", token);
     }
@@ -281,8 +269,6 @@ public class FileService {
     private static boolean digestEquals(String a, String b) {
         return java.security.MessageDigest.isEqual(a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8));
     }
-
-    // ------------------------------------------------------------------ utilidades
 
     private static String normalizeKind(String kind, String type) {
         String k = kind == null ? "" : kind.trim().toUpperCase();

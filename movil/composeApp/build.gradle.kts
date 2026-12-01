@@ -11,10 +11,8 @@ plugins {
 }
 
 kotlin {
-    // Clock/Instant de la librería estándar (kotlin.time), que reemplazan a los de kotlinx-datetime 0.6.
     compilerOptions { optIn.add("kotlin.time.ExperimentalTime") }
 
-    // AGP 9: el código compartido es una librería multiplataforma; la app de Android vive en :androidApp.
     android {
         namespace = "pe.clinicacardenas.pacientes.shared"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -22,15 +20,12 @@ kotlin {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_11)
         }
-        // Recursos propios (ícono y canal de las notificaciones de recordatorio)
         androidResources {
             enable = true
         }
-        // Pruebas del código común y de la base local en la JVM (antes testDebugUnitTest)
         withHostTestBuilder {}
     }
 
-    // Compose Multiplatform 1.12 ya no publica para simuladores Intel (iosX64): iPhone y simulador Apple Silicon.
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.framework {
             baseName = "ComposeApp"
@@ -64,13 +59,11 @@ kotlin {
             implementation(libs.kotlinx.datetime)
             implementation(libs.sqldelight.coroutines)
         }
-        // Pruebas del código común (dominio y traducción de errores): se ejecutan en la JVM y en iOS.
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ktor.client.mock)
         }
-        // Pruebas de la capa de datos sobre una base SQLite real (en memoria) en la JVM.
         getByName("androidHostTest").dependencies { implementation(libs.sqldelight.sqlite.driver) }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)

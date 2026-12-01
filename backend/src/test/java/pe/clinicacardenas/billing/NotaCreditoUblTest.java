@@ -9,7 +9,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** v2.19: la nota de crédito se arma como CreditNote UBL 2.1 con referencia al comprobante que anula. */
 class NotaCreditoUblTest {
 
     @Test

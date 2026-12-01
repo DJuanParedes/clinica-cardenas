@@ -6,13 +6,11 @@ const T = (s: string) => `${s} · Clínica Cárdenas`;
 
 export const routes: Routes = [
   { path: 'pago/resultado', loadComponent: () => import('./pages/payment-result.component').then((m) => m.PaymentResultComponent), title: T('Resultado del pago') },
-  // ---------- v2.6: enlaces públicos (sin iniciar sesión)
   { path: 'reservar', loadComponent: () => import('./public/public-booking.component').then((m) => m.PublicBookingComponent), title: T('Reserva tu cita') },
   { path: 'registro', loadComponent: () => import('./public/public-register.component').then((m) => m.PublicRegisterComponent), title: T('Llena tu ficha') },
   { path: 'firmar/:token', loadComponent: () => import('./public/public-sign.component').then((m) => m.PublicSignComponent), title: T('Firma tu consentimiento') },
   { path: 'libro-reclamaciones', loadComponent: () => import('./public/public-complaints.component').then((m) => m.PublicComplaintsComponent), title: T('Libro de Reclamaciones') },
   { path: 'encuesta/:token', loadComponent: () => import('./public/public-survey.component').then((m) => m.PublicSurveyComponent), title: T('¿Cómo te atendimos?') },
-  // ---------- HU-22: aplicación móvil del paciente
   { path: 'app/ingresar', canActivate: [portalGuestGuard], loadComponent: () => import('./portal/portal-login.component').then((m) => m.PortalLoginComponent), title: T('Mi app') },
   {
     path: 'app',
@@ -29,7 +27,6 @@ export const routes: Routes = [
     ],
   },
 
-  // ---------- personal de la clínica
   { path: 'login', canActivate: [guestGuard], loadComponent: () => import('./pages/login.component').then((m) => m.LoginComponent), title: T('Iniciar sesión') },
   { path: 'recuperar', canActivate: [guestGuard], loadComponent: () => import('./pages/recover.component').then((m) => m.RecoverComponent), title: T('Recuperar contraseña') },
   {

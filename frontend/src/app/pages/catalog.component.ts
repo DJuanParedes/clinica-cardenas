@@ -10,7 +10,6 @@ import { ModalComponent } from '../shared/modal.component';
 import { PagerComponent, pageOf } from '../shared/pager.component';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** Catálogo de procedimientos con variantes (familias) y promociones con vigencia. */
 @Component({
     selector: 'app-catalog',
     imports: [OnlyDirective, DeleteButtonComponent, FormsModule, IconComponent, ModalComponent, PagerComponent],

@@ -8,7 +8,6 @@ import { IconComponent } from '../shared/icon.component';
 import { PagerComponent, filterRows, pageOf } from '../shared/pager.component';
 import { TableSearchComponent } from '../shared/table-search.component';
 
-/** HU-23 / HU-24: bitácora de recordatorios y avisos enviados a los pacientes. */
 @Component({
     selector: 'app-notifications',
     imports: [FormsModule, RouterLink, IconComponent, PagerComponent, TableSearchComponent],

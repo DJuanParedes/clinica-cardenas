@@ -10,7 +10,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const portal = inject(PortalAuth);
   const toast = inject(ToastService);
   const isPortal = req.url.startsWith('/api/portal');
-  // HU-22: la app del paciente usa su propio token; el personal usa el suyo.
   const token = isPortal ? portal.token : auth.token;
   const authReq = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
   return next(authReq).pipe(

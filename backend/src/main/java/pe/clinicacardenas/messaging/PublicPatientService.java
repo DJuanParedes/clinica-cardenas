@@ -22,14 +22,6 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * v2.6: lo que el paciente hace sin iniciar sesión, desde enlaces que la clínica comparte (Instagram, WhatsApp, Google):
- * reservar una cita, llenar su ficha antes de llegar (prerregistro) y calificar la atención (encuesta).
- *
- * Protecciones: consentimiento Ley 29733 obligatorio; un paciente ya registrado solo reserva si su fecha de
- * nacimiento coincide (no se revela nada de la ficha); límites por IP y por celular contra reservas masivas; la
- * cita queda "programada" y el paciente la confirma con el botón del recordatorio.
- */
 @Service
 public class PublicPatientService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -41,7 +33,6 @@ public class PublicPatientService {
     private static final String RESERVA_PUBLICA_ACTIVA = "reserva_publica_activa";
     private static final String STARTAT = "startAt";
     private static final String TEMPLATEID = "templateId";
-
 
     static final int MIN_HOURS = 2;
     static final int MAX_DAYS = 60;
@@ -94,8 +85,6 @@ public class PublicPatientService {
     public record PreregisterRequest(PersonData person, Map<String, Map<String, Object>> answers, String allergies, String medication) {}
 
     public record SurveyRequest(Integer score, String comment) {}
-
-    // ------------------------------------------------------------------ reserva
 
     public Map<String, Object> clinic() {
         return Map.of("name", clinicName, "address", clinicAddress, "phone", clinicPhone);
@@ -170,7 +159,6 @@ public class PublicPatientService {
         return m;
     }
 
-    /** Paciente nuevo: se registra. Ya registrado: debe coincidir la fecha de nacimiento (no se cambia su ficha). */
     private Patient findOrCreate(PersonData d, String ip) {
         if (d == null) throw ApiException.badRequest("SIN_DATOS", "Completa tus datos.");
         if (!Boolean.TRUE.equals(d.dataConsent())) {
@@ -198,14 +186,11 @@ public class PublicPatientService {
         return p;
     }
 
-    // ------------------------------------------------------------------ prerregistro
-
     public Map<String, Object> preregisterForm() {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("enabled", setting("prerregistro_activo"));
         m.put(CLINIC, clinic());
         m.put("sources", PatientProfileService.SOURCES);
-        // Preguntas de salud de la anamnesis general que la clínica marcó como alerta (Sí / No).
         List<Map<String, Object>> t = anamnesis.templates(false).stream().filter(x -> "ODONTOLOGIA".equals(x.get("code"))).toList();
         if (!t.isEmpty()) {
             @SuppressWarnings("unchecked")
@@ -233,7 +218,7 @@ public class PublicPatientService {
             try {
                 anamnesis.saveRecord(p.id, null, new AnamnesisService.RecordRequest(((Number) form.get(TEMPLATEID)).longValue(), r.answers()));
                 jdbc.update("update anamnesis_records set created_by = 'paciente (web)' where patient_id = ?", p.id);
-            } catch (ApiException ignored) { /* sin respuestas válidas: no se guarda la anamnesis */ }
+            } catch (ApiException ignored) { }
         }
         String allergies = clean(r.allergies(), 500);
         String medication = clean(r.medication(), 500);
@@ -245,8 +230,6 @@ public class PublicPatientService {
         return Map.of("id", p.id, FIRSTNAME, p.firstName.split(" ")[0], "hcNumber", p.hcNumber == null ? "" : p.hcNumber,
                 MESSAGE, "¡Gracias! Tu ficha quedó registrada. Ya puedes reservar tu cita.", "bookingUrl", links.bookingUrl());
     }
-
-    // ------------------------------------------------------------------ encuesta
 
     public Map<String, Object> survey(String token) {
         Appointment a = byToken(token);
@@ -287,8 +270,6 @@ public class PublicPatientService {
         return a;
     }
 
-    // ------------------------------------------------------------------ utilidades
-
     private boolean setting(String k) {
         return jdbc.queryForList("select v from app_settings where k = ?", String.class, k).stream().findFirst().map("true"::equals).orElse(false);
     }
@@ -322,7 +303,6 @@ public class PublicPatientService {
         return t.length() > max ? t.substring(0, max) : t;
     }
 
-    /** v2.7: casilla opcional "acepto recibir promociones" (aparte del consentimiento de datos). */
     private void marketingOptIn(Patient p, PersonData d, String ip) {
         if (Boolean.TRUE.equals(d.marketingConsent()) && !Boolean.TRUE.equals(p.marketingConsent))
             marketing.getObject().applyConsent(p, true, "WEB", "paciente (enlace web)", ip);

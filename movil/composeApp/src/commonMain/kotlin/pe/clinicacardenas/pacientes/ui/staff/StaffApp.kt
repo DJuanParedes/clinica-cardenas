@@ -43,10 +43,8 @@ import pe.clinicacardenas.pacientes.ui.components.Logo
 import pe.clinicacardenas.pacientes.ui.components.PrimaryButton
 import pe.clinicacardenas.pacientes.ui.theme.Brand
 
-/** Tiempo sin tocar la pantalla tras el cual se cierra la sesión del personal (datos de salud). */
 private const val INACTIVITY_MS = 15 * 60_000L
 
-/** Si la app estuvo en segundo plano más de esto, se pide la huella al volver. */
 private const val LOCK_AFTER_MS = 30_000L
 
 private enum class STab(val label: String, val icon: String, val perms: List<String>) {
@@ -58,11 +56,9 @@ private enum class STab(val label: String, val icon: String, val perms: List<Str
     CUENTA("Cuenta", "👤", emptyList()),
 }
 
-/** Navegación interna de la app del personal. */
 sealed interface StaffNav {
     data class Patient(val id: Long, val section: String = "resumen") : StaffNav
     data object NewAppointment : StaffNav
-    /** Módulo de la web dentro de la app (inventario, comprobantes, usuarios, etc.). */
     data class Web(val title: String, val path: String) : StaffNav
 }
 
@@ -83,7 +79,6 @@ fun StaffApp(user: StaffUserDto) {
     var nav by remember { mutableStateOf<StaffNav?>(null) }
     var locked by remember { mutableStateOf(session.biometric && platform.canUseBiometrics) }
 
-    // Permisos al día y bloqueo al volver del segundo plano.
     LaunchedEffect(Unit) { repo.refreshUser() }
     val foreground by AppLifecycle.foreground.collectAsState()
     LaunchedEffect(foreground) {
@@ -94,7 +89,6 @@ fun StaffApp(user: StaffUserDto) {
         if (away > INACTIVITY_MS) repo.logout()
         else if (away > LOCK_AFTER_MS && session.biometric && platform.canUseBiometrics) locked = true
     }
-    // Cierre de sesión por inactividad.
     LaunchedEffect(Unit) {
         while (true) {
             delay(30_000)

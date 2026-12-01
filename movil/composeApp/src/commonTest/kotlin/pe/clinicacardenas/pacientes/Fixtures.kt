@@ -1,9 +1,5 @@
 package pe.clinicacardenas.pacientes
 
-/**
- * Respuestas reales del servicio (capturadas del backend local con datos de demostración) para probar que el
-  * cliente y los DTO decodifican lo que el API devuelve de verdad.
- */
 object Fixtures {
     val byRoute: Map<String, String> = mapOf(
         "POST /api/v1/portal/auth/login" to """{"token": "token-de-prueba", "expiresInMinutes": 480, "patient": {"id": 1, "firstName": "María Fernanda", "fullName": "María Fernanda Quispe Huamán", "docType": "DNI", "docNumber": "••••2196", "phone": "987654321", "email": "mquispe@gmail.com", "notifyChannel": "AMBOS", "clinic": {"phone": "987 654 000", "address": "Urb. La Floresta, Chaclacayo - Lima", "name": "Clínica Dental Cárdenas"}}}""",

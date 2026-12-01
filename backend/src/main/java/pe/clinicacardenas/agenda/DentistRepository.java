@@ -15,7 +15,6 @@ public interface DentistRepository extends JpaRepository<Dentist, Long> {
     @Query("select d from Dentist d where d.active = true and d.user.active = true order by d.user.fullName")
     List<Dentist> findAvailable();
 
-    /** Bloqueo de fila: serializa la reserva de citas del mismo odontólogo y evita cruces por concurrencia. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select d from Dentist d where d.id = :id")
     Optional<Dentist> lockById(@Param("id") Long id);

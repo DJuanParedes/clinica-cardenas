@@ -15,7 +15,6 @@ public class Invoice {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     public Long id;
-    /** 01 factura, 03 boleta */
     @Column(name = "doc_type")
     public String docType;
     public String series;
@@ -42,7 +41,6 @@ public class Invoice {
     public BigDecimal igvAmount;
     @Column(name = "total_amount")
     public BigDecimal totalAmount;
-    /** GENERADO, ACEPTADO, OBSERVADO, RECHAZADO, ERROR */
     public String status;
     @JsonIgnore
     @Column(name = "xml_content")
@@ -62,7 +60,6 @@ public class Invoice {
     public LocalDateTime createdAt;
     @Column(name = "created_by")
     public String createdBy;
-    /** v2.19: nota de crédito → comprobante que modifica, motivo (catálogo 09 SUNAT) y descripción. */
     @Column(name = "ref_invoice_id")
     public Long refInvoiceId;
     @Column(name = "note_code")

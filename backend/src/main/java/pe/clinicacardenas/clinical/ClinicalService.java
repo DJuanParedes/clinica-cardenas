@@ -29,7 +29,6 @@ public class ClinicalService {
     private static final String REALIZADO = "REALIZADO";
     private static final String KEY_ITEMS = "items";
 
-
     private final PatientRepository patients;
     private final ClinicalHistoryRepository histories;
     private final DiagnosisRepository diagnoses;
@@ -64,7 +63,6 @@ public class ClinicalService {
         this.jdbc = jdbc;
     }
 
-    // ------------------------------------------------------------------ DTOs de entrada
     public record HistoryRequest(String bloodType, String allergies, String medicalBackground, String currentMedication,
                                  String surgeries, String habits, String familyBackground, String observations) {}
     public record DiagnosisRequest(String cie10Code, String description, Integer tooth) {}
@@ -88,10 +86,6 @@ public class ClinicalService {
                 .flatMap(u -> dentists.findByUserId(u.id)).orElse(null);
     }
 
-    /**
-     * Cambia el estado de un procedimiento registrando quién y cuándo lo realizó. Un procedimiento ya cobrado
-     * o liquidado en comisiones no puede volver a pendiente: se perdería la trazabilidad de caja.
-     */
     private void applyItemStatus(TreatmentItem i, String status, TreatmentPlan p, List<TreatmentItemDone.Used> used) {
         boolean wasDone = REALIZADO.equals(i.status);
         boolean nowDone = REALIZADO.equals(status);
@@ -122,7 +116,6 @@ public class ClinicalService {
             Long apptDentist = i.doneAppointmentId == null ? null : jdbc.query(
                     "select dentist_id from appointments where id = ?", rs -> rs.next() ? (Long) rs.getObject(1, Long.class) : null,
                     i.doneAppointmentId);
-            // v2.19.3: si lo registra recepción o el administrador, se atribuye al odontólogo de la cita en curso.
             i.doneByDentistId = d != null ? d.id : apptDentist != null ? apptDentist : planDentist;
         } else if (!nowDone) {
             i.doneAt = null;
@@ -133,8 +126,6 @@ public class ClinicalService {
     private static String clean(String s) {
         return s == null || s.isBlank() ? null : s.trim();
     }
-
-    // ------------------------------------------------------------------ HU-04 historia clínica
 
     @Transactional(readOnly = true)
     public Map<String, Object> history(Long patientId) {
@@ -176,7 +167,6 @@ public class ClinicalService {
         return h;
     }
 
-    /** Anula un diagnóstico registrado por error. No se borra: queda tachado con el motivo (NTS 139-MINSA). */
     @Transactional
     public Diagnosis voidDiagnosis(Long id, String reason) {
         Diagnosis d = diagnoses.findById(id).orElseThrow(() -> ApiException.notFound("El diagnóstico"));
@@ -190,7 +180,6 @@ public class ClinicalService {
         return d;
     }
 
-    /** Anula una evolución registrada por error (queda tachada con el motivo). */
     @Transactional
     public Map<String, Object> voidEvolution(Long id, String reason) {
         Evolution e = evolutions.findById(id).orElseThrow(() -> ApiException.notFound("La evolución"));
@@ -233,8 +222,6 @@ public class ClinicalService {
         audit.register(HISTORIA, patientId, "DIAGNOSTICO", (d.cie10Code == null ? "" : d.cie10Code + " ") + d.description);
         return d;
     }
-
-    // ------------------------------------------------------------------ HU-05 odontograma
 
     @Transactional(readOnly = true)
     public Map<String, Object> odontogram(Long patientId) {
@@ -286,7 +273,6 @@ public class ClinicalService {
             e.face = face;
             e.conditionCode = cond;
             e.note = clean(mk.note());
-            // Se conserva quién y cuándo registró una marca que no cambió.
             e.recordedAt = prev != null ? prev.recordedAt : now;
             e.recordedBy = prev != null ? prev.recordedBy : user;
             toSave.add(e);
@@ -297,8 +283,6 @@ public class ClinicalService {
         audit.register(HISTORIA, patientId, "ODONTOGRAMA", toSave.size() + " marcas registradas");
         return odontogramInternal(patientId);
     }
-
-    // ------------------------------------------------------------------ HU-06 plan y evolución
 
     private PromotionService promotions;
 
@@ -430,7 +414,6 @@ public class ClinicalService {
         }
         TreatmentPlan p = plan(i.planId);
         if (ANULADO.equals(p.status)) throw ApiException.badRequest(PLAN_CERRADO, "El plan está anulado.");
-        // v2.17: no se marca como realizado sin su nota clínica (evolución).
         if (REALIZADO.equals(status) && !REALIZADO.equals(i.status)) {
             Long evos = jdbc.queryForObject("select count(*) from evolutions where item_id = ? and voided_at is null", Long.class, i.id);
             if (evos == null || evos == 0) throw ApiException.badRequest("FALTA_EVOLUCION",
@@ -443,7 +426,6 @@ public class ClinicalService {
         return planView(p);
     }
 
-    /** v2.18: el paciente acepta el presupuesto (en la clínica, por WhatsApp o firmado). */
     @Transactional
     public TreatmentPlan acceptPlan(Long planId, String via) {
         TreatmentPlan p = plan(planId);
@@ -459,7 +441,6 @@ public class ClinicalService {
         return p;
     }
 
-    /** v2.17: si el procedimiento exige un consentimiento informado, debe estar firmado (último año) antes de empezar. */
     private void requireConsent(TreatmentItem i, TreatmentPlan p) {
         if (i.procedure == null || i.procedure.consentTemplateId == null) return;
         Long signed = jdbc.queryForObject("""
@@ -523,7 +504,6 @@ public class ClinicalService {
         return planView(p);
     }
 
-    /** Usado por el resumen gerencial y por caja. */
     public long countItems(String status) {
         return items.countByStatus(status);
     }

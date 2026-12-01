@@ -47,7 +47,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             if (claims != null && claims.getSubject() != null) {
                 String subject = claims.getSubject();
                 if (subject.startsWith(PatientAccount.SUBJECT_PREFIX)) {
-                    // HU-22: token de la aplicación del paciente. Solo accede a /api/portal/**.
                     Long patientId = parseId(subject.substring(PatientAccount.SUBJECT_PREFIX.length()));
                     PatientAccount acc = patientId == null ? null : patientAccounts.findById(patientId).orElse(null);
                     if (acc != null && acc.active && acc.passwordHash != null) {
@@ -56,7 +55,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                         SecurityContextHolder.getContext().setAuthentication(auth);
                     }
                 } else {
-                    // Se consulta el usuario en cada petición: si fue desactivado o cambió de rol/permisos, aplica al instante.
                     User u = users.findByUsernameIgnoreCase(subject).orElse(null);
                     if (u != null && u.active) {
                         List<GrantedAuthority> authorities = new ArrayList<>();

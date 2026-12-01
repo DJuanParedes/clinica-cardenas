@@ -15,11 +15,6 @@ import pe.clinicacardenas.pacientes.data.remote.LoginRequest
 import pe.clinicacardenas.pacientes.data.remote.PingDto
 import pe.clinicacardenas.pacientes.platform.PlatformActions
 
-/**
- * Repositorio de las funciones en línea del paciente (cuenta, pagos, documentos, reservas y reprogramación).
- * Las citas y su sincronización offline-first están en el dominio (casos de uso) y en AppointmentLocal/Remote.
- * Si el servidor responde 401 se cierra la sesión.
- */
 class ClinicRepository(
     private val api: ApiClient,
     private val store: LocalStore,
@@ -56,12 +51,8 @@ class ClinicRepository(
         session.start(api.activate(ActivateRequest(docType, docNumber.trim(), code.trim(), password, dataConsent)))
     }
 
-    // Las citas ya no se piden aquí: las lee la pantalla desde la base local (ObserveAppointmentsUseCase)
-    // y las actualiza la sincronización (SyncAppointmentsUseCase). Ver domain/usecase.
-
     suspend fun account(): AccountDto = guarded { api.account() }
 
-    // ---------------------------------------------------------------- reservas, avisos, pagos y documentos
     suspend fun bookingOptions(): BookingOptionsDto = guarded { api.bookingOptions() }
 
     suspend fun bookingSlots(dentistId: Long, date: String, reasonCode: String, excludeId: Long?): PortalSlotsDto =
@@ -100,7 +91,6 @@ class ClinicRepository(
     suspend fun sendSurvey(appointmentId: Long, score: Int, comment: String?): String =
         guarded { api.sendSurvey(SurveyRequest(appointmentId, score, comment?.ifBlank { null })) }.message
 
-    /** Avisos nuevos desde la última revisión: se muestran como notificación del teléfono. */
     suspend fun checkNewNotices(): Int {
         val list = guarded { api.notices() }
         val lastSeen = store.get(KEY_LAST_NOTICE)?.toLongOrNull() ?: 0L

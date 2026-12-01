@@ -9,7 +9,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-/** Solicitudes de insumos (odontólogo → recepción), compras a proveedores, lotes y vencimientos. */
 @RestController
 public class SupplyController {
 
@@ -30,7 +29,6 @@ public class SupplyController {
     @GetMapping("/api/supply-requests")
     @PreAuthorize("hasAnyAuthority('SOLICITAR_INSUMOS','INVENTARIO')")
     public List<Map<String, Object>> list(@RequestParam(required = false) String status, @RequestParam(defaultValue = "false") boolean mine) {
-        // Quien no administra inventario solo ve sus propias solicitudes
         boolean onlyMine = mine || !pe.clinicacardenas.security.PermissionService.has("INVENTARIO");
         return requests.list(status, onlyMine);
     }

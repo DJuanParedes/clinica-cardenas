@@ -20,11 +20,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-/**
- * v2.10: cuadre y cierre de caja. Compara lo que el sistema espera por medio de pago (fondo + cobros − egresos del día)
- * con lo que el cajero cuenta (efectivo) y declara (Yape, Plin, tarjeta, transferencia según sus apps o vouchers).
- * Una caja cerrada no acepta cobros ni egresos manuales de ese día hasta que se reabra.
- */
 @Service
 public class CashClosingService {
     private static final String EFECTIVO = "EFECTIVO";
@@ -46,7 +41,6 @@ public class CashClosingService {
     private static final String OPENINGFLOAT = "openingFloat";
     private static final String OUTGO = "outgo";
     private static final String STATUS = "status";
-
 
     public static final List<BigDecimal> DENOMINATIONS = List.of(new BigDecimal("200"), new BigDecimal("100"), new BigDecimal("50"),
             new BigDecimal("20"), new BigDecimal("10"), new BigDecimal("5"), new BigDecimal("2"), new BigDecimal("1"),
@@ -75,7 +69,6 @@ public class CashClosingService {
 
     public record ReopenRequest(String reason) {}
 
-    /** ¿La caja de ese día está cerrada? (los cobros y egresos manuales de ese día se rechazan). */
     public boolean isClosed(LocalDate day) {
         Integer n = jdbc.queryForObject("select count(*) from cash_closings where day = ? and status = 'CERRADA'", Integer.class, day);
         return n != null && n > 0;
@@ -96,7 +89,6 @@ public class CashClosingService {
                 "La caja del " + day.format(DMY) + " ya se cerró. Si hace falta registrar algo, pide al administrador que la reabra.");
     }
 
-    /** Lo que debería haber hoy en cada medio de pago y, si ya se cerró, lo que se contó. */
     @Transactional(readOnly = true)
     public Map<String, Object> summary(LocalDate day) {
         return summaryInternal(day);
@@ -178,7 +170,6 @@ public class CashClosingService {
         if (counted != null && next.compareTo(counted) > 0) e.put(NEXTFLOAT, "No puedes dejar más de lo que hay en caja.");
         if (!e.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDACION", "Revisa el cuadre.", e);
 
-        // Recalcula lo esperado con el fondo indicado (no se confía en lo que manda el navegador).
         Map<String, Object> rep = cash.report(day, day);
         Map<String, BigDecimal> expected = new LinkedHashMap<>();
         for (String m : CashService.METHODS) expected.put(m, BigDecimal.ZERO);
@@ -192,7 +183,6 @@ public class CashClosingService {
             BigDecimal other = r.declared() == null ? null : r.declared().get(x.getKey());
             if (other == null) other = x.getValue();
             BigDecimal declared = EFECTIVO.equals(x.getKey()) ? counted : other;
-            // Un medio distinto al efectivo puede quedar en negativo (se pagaron egresos por Yape o transferencia).
             BigDecimal d = declared.subtract(x.getValue());
             diff = diff.add(d);
             lines.add(Map.of(METHOD, x.getKey(), LABEL, CashService.METHOD_LABEL.get(x.getKey()),
@@ -251,7 +241,6 @@ public class CashClosingService {
         return out;
     }
 
-    /** Días anteriores con movimientos que todavía no se cerraron (últimos 14 días). */
     public List<LocalDate> pendingDays() {
         LocalDate today = Dates.today();
         return jdbc.queryForList("""
@@ -301,8 +290,6 @@ public class CashClosingService {
         return p.build();
     }
 
-    // ------------------------------------------------------------------ internos
-
     private Map<String, Object> find(LocalDate day) {
         List<Map<String, Object>> l = jdbc.query("select * from cash_closings where day = ?", (rs, i) -> {
             Map<String, Object> m = new LinkedHashMap<>();
@@ -343,7 +330,6 @@ public class CashClosingService {
         return m;
     }
 
-    /** Fondo sugerido: lo que se dejó en el último cierre o, si no hay, el fondo configurado. */
     private BigDecimal suggestedFloat(LocalDate day) {
         List<BigDecimal> l = jdbc.queryForList("select next_float from cash_closings where day < ? and status = 'CERRADA' order by day desc limit 1",
                 BigDecimal.class, day);

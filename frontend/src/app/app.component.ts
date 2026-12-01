@@ -38,10 +38,6 @@ export class AppComponent implements OnInit, OnDestroy {
   private obs?: MutationObserver;
   private timer: any;
 
-  /**
-   * v2.10: en celular y tablet cada fila de tabla se muestra como tarjeta; para que se entienda, cada celda lleva
-   * el nombre de su columna (data-label), que el CSS muestra delante del valor.
-   */
   ngOnInit() {
     this.zone.runOutsideAngular(() => {
       const label = () => {

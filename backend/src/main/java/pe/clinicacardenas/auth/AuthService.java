@@ -30,7 +30,6 @@ public class AuthService {
     private static final String MESSAGE = "message";
     private static final String METHOD = "method";
 
-
     private static final String GENERIC_RECOVER_MSG =
             "Si los datos corresponden a una cuenta activa, enviamos un código de 6 dígitos a su correo.";
 
@@ -111,9 +110,6 @@ public class AuthService {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "CREDENCIALES_INVALIDAS",
                     "Usuario o contraseña incorrectos. Te " + (left == 1 ? "queda 1 intento." : "quedan " + left + " intentos."));
         }
-        // Verificación en 2 pasos: además de la contraseña, un código de 6 dígitos.
-        //   APP    → el de Google Authenticator / Microsoft Authenticator (cambia cada 30 s)
-        //   CORREO → uno de un solo uso que se envía al correo de la cuenta (vence en 10 min); no hay que instalar nada
         String method = u.twoFactorMethod;
         if (method == null && u.totpEnabled) method = "APP";
         if ("APP".equals(method)) {
@@ -146,8 +142,6 @@ public class AuthService {
         return new LoginResult(jwt.generate(u.username, u.role.name()), jwt.getExpirationMinutes(), profile(u));
     }
 
-    // ------------------------------------------------------------------ verificación en 2 pasos
-
     private User user(String username) {
         return users.findByUsernameIgnoreCase(username).orElseThrow(() -> ApiException.notFound("El usuario"));
     }
@@ -176,7 +170,6 @@ public class AuthService {
         return true;
     }
 
-    /** Paso 1 para activar (o desactivar) el código por correo: se envía un código de prueba. */
     @Transactional
     public Map<String, Object> startEmail2fa(String username) {
         User u = user(username);
@@ -282,12 +275,12 @@ public class AuthService {
         res.put(MESSAGE, GENERIC_RECOVER_MSG);
         Optional<User> found = findByLogin(login);
         if (found.isEmpty() || !found.get().active) {
-            return res; // misma respuesta: no se revela si la cuenta existe
+            return res;
         }
         User u = found.get();
         LocalDateTime now = Dates.now();
         for (PasswordResetCode old : codes.findByUserIdAndUsedAtIsNull(u.id)) {
-            old.usedAt = now; // invalida códigos anteriores
+            old.usedAt = now;
         }
         String code = String.format("%06d", random.nextInt(1_000_000));
         PasswordResetCode prc = new PasswordResetCode();

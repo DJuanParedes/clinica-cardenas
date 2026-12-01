@@ -1,5 +1,4 @@
 ﻿# Análisis de calidad con SonarQube (Docker): backend Java (con pruebas y cobertura), web Angular, microservicios
-# Node y app Kotlin. Deja el resultado en sonar/reporte-sonar.json y sonar/resumen.txt.
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $root = (Get-Location).Path
@@ -20,7 +19,6 @@ if (Test-Path $claveArchivo) { $clave = (Get-Content $claveArchivo -Raw).Trim() 
   $clave = 'Sonar-' + [guid]::NewGuid().ToString('N').Substring(0, 16) + '!'
   Set-Content $claveArchivo $clave
 }
-# Si SonarQube es nuevo (contraseña admin/admin), se cambia a la de sonar/.clave.
 $valida = Invoke-RestMethod "$url/api/authentication/validate" -Headers @{ Authorization = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("admin:$clave")) }
 if (-not $valida.valid) {
   $b = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes('admin:admin'))

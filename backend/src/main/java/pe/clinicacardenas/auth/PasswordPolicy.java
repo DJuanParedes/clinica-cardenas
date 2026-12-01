@@ -5,7 +5,6 @@ import pe.clinicacardenas.common.ApiException;
 public final class PasswordPolicy {
     private PasswordPolicy() {}
 
-    /** Mínimo 8 caracteres, con al menos una letra y un número. */
     public static boolean isValid(String pwd) {
         if (pwd == null || pwd.length() < 8 || pwd.length() > 72) return false;
         boolean letter = false;

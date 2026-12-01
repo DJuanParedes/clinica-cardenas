@@ -6,7 +6,6 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
-    <!-- Abrir WhatsApp, el marcador y el calendario desde la app (Android 11+) -->
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -52,7 +51,6 @@
 
         <receiver android:name=".platform.ReminderReceiver" android:exported="false" />
 
-        <!-- Fotos de la cámara y archivos que se abren con otra app (PDF de recetas, radiografías) -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.archivos"

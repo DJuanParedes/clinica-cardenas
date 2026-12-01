@@ -255,7 +255,6 @@ export class DashboardComponent implements OnInit {
     });
   }
 
-  /** Avisos que piden acción: reprogramaciones, lista de espera, stock bajo y satisfacción. */
   alerts(): { text: string; link: string; icon: string; warn: boolean }[] {
     const d = this.data; if (!d) return [];
     const out: { text: string; link: string; icon: string; warn: boolean }[] = [];

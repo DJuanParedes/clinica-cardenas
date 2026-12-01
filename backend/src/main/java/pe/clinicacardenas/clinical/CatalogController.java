@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/** Catálogo de procedimientos (variantes) y promociones. */
 @RestController
 @RequestMapping("/api/catalog")
 public class CatalogController {

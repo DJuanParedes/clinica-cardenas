@@ -29,10 +29,6 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/**
- * Contrato entre la app y el servicio: el cliente HTTP usa /api/v1, envía el token y la clave de idempotencia,
- * y los DTO decodifican las respuestas reales del servicio (Fixtures). Los errores llegan traducidos al dominio.
- */
 class ApiContractTest {
     private val requests = mutableListOf<HttpRequestData>()
 
@@ -44,7 +40,6 @@ class ApiContractTest {
         return ApiClient(createHttpClient(engine), { "https://clinica.test/" }, { "token-de-prueba" })
     }
 
-    /** Responde con la captura real que corresponde al método y la ruta (sin parámetros de consulta). */
     private val fromFixtures: suspend MockRequestHandleScope.(HttpRequestData) -> io.ktor.client.request.HttpResponseData = { req ->
         val path = req.url.encodedPath
         val key = "${req.method.value} $path"

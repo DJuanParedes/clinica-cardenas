@@ -2,8 +2,6 @@ package pe.clinicacardenas.pacientes.data.remote
 
 import kotlinx.serialization.Serializable
 
-/* Modelos del API REST de la clínica (/api/portal). Los nombres siguen el JSON del backend Spring Boot. */
-
 @Serializable
 data class ClinicDto(val name: String, val address: String, val phone: String)
 
@@ -94,8 +92,6 @@ data class ApiErrorDto(
     val fields: Map<String, String>? = null,
 )
 
-// ---------------------------------------------------------------- reservas desde la app
-
 @Serializable
 data class BookingDentistDto(val id: Long, val fullName: String, val specialty: String = "", val color: String = "#00A3D4")
 
@@ -119,8 +115,6 @@ data class CancelRequest(val reason: String)
 
 @Serializable
 data class MessageDto(val message: String = "", val id: Long? = null)
-
-// ---------------------------------------------------------------- avisos, pagos, documentos y encuesta
 
 @Serializable
 data class NoticeDto(val id: Long, val kind: String, val title: String, val body: String, val createdAt: String, val readAt: String? = null)
@@ -179,7 +173,6 @@ data class SurveyPendingDto(val pending: PendingSurveyDto? = null)
 @Serializable
 data class SurveyRequest(val appointmentId: Long, val score: Int, val comment: String?)
 
-/** Promoción vigente publicada por la clínica (/api/public/promotions). */
 @Serializable
 data class PromoDto(
     val id: Long,
@@ -193,11 +186,9 @@ data class PromoDto(
     val conditions: String? = null,
 )
 
-/** Documento legal vigente (/api/public/legal/{code}). */
 @Serializable
 data class LegalDto(val code: String, val version: String, val title: String, val body: String)
 
-// ---------- Mi historia: tratamientos, pagos y ficha (/api/portal/treatments)
 @Serializable
 data class PortalItemDto(val id: Long, val procedure: String, val tooth: Int? = null, val price: Double = 0.0, val status: String = "",
                          val doneAt: String? = null, val doneBy: String? = null, val paid: Double = 0.0, val balance: Double = 0.0)
@@ -223,7 +214,6 @@ data class ClinicalSummaryDto(val allergies: String? = null, val medication: Str
 data class TreatmentsDto(val plans: List<PortalPlanDto> = emptyList(), val total: Double = 0.0, val paid: Double = 0.0, val balance: Double = 0.0,
                          val payments: List<PortalPaymentDto> = emptyList(), val visits: List<PortalVisitDto> = emptyList(), val clinical: ClinicalSummaryDto? = null)
 
-// ---------- consentimientos y archivos solicitados
 @Serializable
 data class ConsentRecordDto(val id: Long, val code: String, val version: String = "", val channel: String? = null, val acceptedBy: String? = null,
                             val acceptedAt: String? = null, val fileId: Long? = null, val title: String? = null)

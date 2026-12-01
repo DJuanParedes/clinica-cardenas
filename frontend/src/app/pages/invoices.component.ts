@@ -10,7 +10,6 @@ import { OnlyDirective } from '../shared/only.directive';
 import { ModalComponent } from '../shared/modal.component';
 import { SeriesAdminComponent } from '../shared/series-admin.component';
 import { AuthService } from '../core/auth.service';
-/** HU-12: consultar comprobantes por número, cliente, estado y fecha. */
 @Component({
     selector: 'app-invoices',
     imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, ModalComponent, SeriesAdminComponent],

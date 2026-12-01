@@ -5,10 +5,6 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Cálculo de importes con IGV incluido en el precio (servicios de salud gravados, tasa 18 %).
- * valor de venta = total / (1 + IGV); IGV = total - valor de venta.
- */
 public final class InvoiceCalculator {
 
     private InvoiceCalculator() {}

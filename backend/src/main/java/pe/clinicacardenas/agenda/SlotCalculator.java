@@ -6,10 +6,6 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Calcula los horarios libres de un odontólogo (HU-07).
- * Lógica pura, sin base de datos, para que sea fácil de probar.
- */
 public final class SlotCalculator {
 
     private SlotCalculator() {}
@@ -27,7 +23,7 @@ public final class SlotCalculator {
     }
 
     public static boolean fitsInBlocks(List<Block> blocks, LocalTime start, LocalTime end) {
-        if (!end.isAfter(start)) return false; // la cita no puede cruzar la medianoche
+        if (!end.isAfter(start)) return false;
         for (Block b : blocks) {
             if (!start.isBefore(b.start()) && !end.isAfter(b.end())) return true;
         }

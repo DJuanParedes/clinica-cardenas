@@ -45,10 +45,6 @@ import pe.clinicacardenas.pacientes.ui.theme.Brand
 
 data class NoticesState(val loading: Boolean = true, val items: List<NoticeDto> = emptyList(), val unread: Int = 0, val error: String? = null)
 
-/**
- * Bandeja de avisos de la clínica (notificaciones "push" simuladas): la app consulta cada minuto mientras está
- * abierta y muestra en el teléfono los avisos nuevos (cita reservada, espacio liberado, control, cuota…).
- */
 class NoticesViewModel(private val repo: ClinicRepository) : ViewModel() {
     private val _state = MutableStateFlow(NoticesState())
     val state: StateFlow<NoticesState> = _state.asStateFlow()

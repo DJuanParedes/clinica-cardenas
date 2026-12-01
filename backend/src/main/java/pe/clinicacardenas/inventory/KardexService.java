@@ -11,17 +11,11 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.*;
 
-/**
- * v2.8: kardex valorizado por material (entradas, salidas y saldo en cantidad y en soles) y consumo de materiales
- * por paciente, por servicio (procedimiento) y por material, con el margen de cada servicio.
- * Las salidas se valorizan al costo de los lotes que consumen (primero el que vence antes).
- */
 @Service
 public class KardexService {
     private static final String UNIT_COST = "unit_cost";
     private static final String VALUE = "value";
     private static final String VALUE_AFTER = "value_after";
-
 
     private final JdbcTemplate jdbc;
 
@@ -38,7 +32,6 @@ public class KardexService {
         LocalDate f = from == null ? Dates.today().withDayOfMonth(1) : from;
         LocalDate t = to == null ? Dates.today() : to;
         if (t.isBefore(f)) throw ApiException.field("to", "La fecha final no puede ser anterior a la inicial.");
-        // saldo inicial: el último movimiento antes del período
         List<Map<String, Object>> open = jdbc.queryForList(
                 "select stock_after, value_after from inventory_moves where item_id = ? and created_at < ? order by id desc limit 1", itemId, f.atStartOfDay());
         BigDecimal qty0;
@@ -47,7 +40,6 @@ public class KardexService {
             qty0 = (BigDecimal) open.get(0).get("stock_after");
             val0 = open.get(0).get(VALUE_AFTER) == null ? BigDecimal.ZERO : (BigDecimal) open.get(0).get(VALUE_AFTER);
         } else {
-            // sin movimientos antes: el saldo inicial es lo que había antes del primer movimiento (stock cargado al crear el material)
             List<Map<String, Object>> first = jdbc.queryForList(
                     "select stock_after - quantity as q, coalesce(value_after, 0) - coalesce(total_cost, 0) as v from inventory_moves where item_id = ? order by id limit 1", itemId);
             qty0 = first.isEmpty() ? (BigDecimal) it.get(0).get("stock") : ((BigDecimal) first.get(0).get("q"));
@@ -108,7 +100,6 @@ public class KardexService {
         return out;
     }
 
-    /** Valor total del inventario al día de hoy, por categoría. */
     @Transactional(readOnly = true)
     public Map<String, Object> valuation() {
         List<Map<String, Object>> items = jdbc.queryForList("""
@@ -126,7 +117,6 @@ public class KardexService {
         return Map.of("total", total, "byCategory", byCat, "items", items);
     }
 
-    /** Consumo de materiales en un período: por servicio (con su margen), por paciente y por material. */
     @Transactional(readOnly = true)
     public Map<String, Object> consumption(LocalDate from, LocalDate to, Long patientId) {
         LocalDate f = from == null ? Dates.today().withDayOfMonth(1) : from;

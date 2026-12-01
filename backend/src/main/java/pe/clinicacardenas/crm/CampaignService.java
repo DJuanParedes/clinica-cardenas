@@ -19,11 +19,6 @@ import pe.clinicacardenas.security.CurrentUser;
 import java.time.LocalDateTime;
 import java.util.*;
 
-/**
- * v2.7: campañas a un segmento. Solo llegan a quienes aceptaron publicidad (Ley 29733; art. 58 del Código de
- * Protección al Consumidor), cada mensaje dice cómo darse de baja y el resultado se mide en citas reservadas.
- * Estados: BORRADOR → PROGRAMADA → ENVIADA, o CANCELADA.
- */
 @Service
 public class CampaignService {
     private static final String BORRADOR_2 = "BORRADOR";
@@ -37,14 +32,11 @@ public class CampaignService {
     private static final String STATUS = "status";
     private static final String SUBJECT = "subject";
 
-
-    /** Proxy de Spring de esta misma clase: las llamadas internas por aquí sí respetan @Transactional. */
     private final org.springframework.beans.factory.ObjectProvider<CampaignService> selfProvider;
 
     private CampaignService self() {
         return selfProvider.getObject();
     }
-
 
     private static final Logger log = LoggerFactory.getLogger(CampaignService.class);
     public static final int MAX_RECIPIENTS = 2000;
@@ -70,8 +62,6 @@ public class CampaignService {
     public record ScheduleRequest(LocalDateTime scheduledAt) {}
 
     public record PreviewRequest(String subject, String body) {}
-
-    // ------------------------------------------------------------------ consultas
 
     public List<Map<String, Object>> list() {
         List<Map<String, Object>> out = new ArrayList<>();
@@ -112,7 +102,6 @@ public class CampaignService {
         return m;
     }
 
-    /** Entregados, leídos y fallidos; bajas después del envío; y pacientes que reservaron una cita en los 30 días siguientes. */
     private Map<String, Object> stats(Long id, LocalDateTime sentAt) {
         Map<String, Object> s = new LinkedHashMap<>();
         Map<String, Long> by = new LinkedHashMap<>();
@@ -147,8 +136,6 @@ public class CampaignService {
                 "footer", "Responde *BAJA* si no deseas recibir más promociones.", "variables", NotificationService.PATIENT_VARS);
     }
 
-    // ------------------------------------------------------------------ escritura
-
     @Transactional
     public Map<String, Object> create(CampaignRequest r) {
         Clean c = validate(r);
@@ -173,7 +160,6 @@ public class CampaignService {
         return get(id);
     }
 
-    /** Programa la campaña; sin fecha (o con una ya pasada) se envía ahora mismo. */
     @Transactional
     public Map<String, Object> schedule(Long id, ScheduleRequest r) {
         String st = status(id);
@@ -211,7 +197,6 @@ public class CampaignService {
         }
     }
 
-    /** Envía una campaña PROGRAMADA. El cambio de estado condicionado evita que dos procesos la envíen a la vez. */
     @Transactional
     public synchronized int send(Long id) {
         return sendInternal(id);
@@ -239,8 +224,6 @@ public class CampaignService {
         log.info("Campaña {} enviada a {} pacientes", id, people);
         return people;
     }
-
-    // ------------------------------------------------------------------ validación
 
     private record Clean(String name, SegmentFilter filters, String channel, String subject, String body) {}
 

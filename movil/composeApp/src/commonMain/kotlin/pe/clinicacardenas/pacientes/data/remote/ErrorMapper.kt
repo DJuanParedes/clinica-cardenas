@@ -3,10 +3,6 @@ package pe.clinicacardenas.pacientes.data.remote
 import kotlinx.coroutines.CancellationException
 import pe.clinicacardenas.pacientes.domain.error.DomainError
 
-/**
- * Traduce los errores del API (ApiException, con el formato único de error del servicio) a la jerarquía sellada del
- * dominio. Es la única frontera entre HTTP y las reglas de la app.
- */
 fun ApiException.toDomain(): DomainError = when {
     code == "SIN_CONEXION" -> DomainError.SinConexion(message)
     status == 401 -> DomainError.SesionVencida()
@@ -18,7 +14,6 @@ fun ApiException.toDomain(): DomainError = when {
     else -> DomainError.Desconocido(message)
 }
 
-/** Ejecuta una llamada al API y entrega cualquier falla ya traducida al dominio. */
 suspend fun <T> domainCall(block: suspend () -> T): T = try {
     block()
 } catch (e: CancellationException) {

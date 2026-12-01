@@ -6,15 +6,9 @@ import java.security.MessageDigest;
 import java.util.Base64;
 import java.util.List;
 
-/**
- * Genera el XML UBL 2.1 del comprobante (formato SUNAT, versión de personalización 2.0).
- * El nodo de firma queda como bloque de extensión: la firma digital con certificado
- * se incorpora al pasar al entorno beta/producción (spike SP-01).
- */
 public final class UblBuilder {
     private static final String CBC_ID_CAC_PARTYIDENTIFICATION = "</cbc:ID></cac:PartyIdentification>";
     private static final String CBC_TAXAMOUNT = "</cbc:TaxAmount>";
-
 
     private UblBuilder() {}
 
@@ -119,7 +113,6 @@ public final class UblBuilder {
         return x.toString();
     }
 
-    /** Resumen (hash) del XML que se imprime en la representación del comprobante. */
     public static String digest(String xml) {
         try {
             byte[] d = MessageDigest.getInstance("SHA-256").digest(xml.getBytes(StandardCharsets.UTF_8));

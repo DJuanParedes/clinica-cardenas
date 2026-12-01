@@ -1,13 +1,8 @@
--- Persistencia local multiplataforma (SQLDelight). Es la fuente única de verdad de la app:
--- la pantalla lee de aquí con consultas observables y nunca espera a la red para dibujar.
-
 CREATE TABLE ajuste (
     clave TEXT NOT NULL PRIMARY KEY,
     valor TEXT NOT NULL
 );
 
--- Citas del paciente. id < 0 = reserva creada sin conexión (identificador provisional que el servicio nunca emite).
--- pendiente = 1: hay un cambio local que todavía no llegó al servicio.
 CREATE TABLE cita (
     id INTEGER NOT NULL PRIMARY KEY,
     inicio TEXT NOT NULL,
@@ -27,7 +22,6 @@ CREATE TABLE cita (
     odontologo_id INTEGER
 );
 
--- Cola de escrituras pendientes (offline-first). Se envían en orden de creación antes de bajar datos.
 CREATE TABLE operacion_pendiente (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     tipo TEXT NOT NULL,

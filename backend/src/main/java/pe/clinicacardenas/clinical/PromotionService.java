@@ -14,13 +14,6 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.*;
 
-/**
- * Catálogo de procedimientos con variantes (familia) y promociones con vigencia.
- * Una promoción puede bajar el precio en %, en un monto o fijar un precio promocional; aplica a un procedimiento
- * o a toda una familia. Si hay varias vigentes se aplica la que deja el menor precio (no se acumulan).
- * El precio de lista se guarda junto al precio final en el plan de tratamiento, así el paciente ve el descuento
- * (Código de Protección al Consumidor, Ley 29571: información de precios veraz y condiciones visibles).
- */
 @Service
 public class PromotionService {
     private static final String PORCENTAJE = "PORCENTAJE";
@@ -29,7 +22,6 @@ public class PromotionService {
     private static final String PROCEDUREID = "procedureId";
     private static final String VALIDTO = "validTo";
     private static final String VALUE = "value";
-
 
     public static final List<String> TYPES = List.of(PORCENTAJE, "MONTO", "PRECIO");
 
@@ -51,7 +43,6 @@ public class PromotionService {
 
     public record Applied(BigDecimal price, BigDecimal listPrice, Long promotionId, String promotionName) {}
 
-    /** Precio final de un procedimiento hoy, con la mejor promoción vigente. */
     public Applied priceFor(Procedure p, LocalDate day) {
         BigDecimal best = p.price;
         Map<String, Object> bestPromo = null;
@@ -82,7 +73,6 @@ public class PromotionService {
                   from promotions where active = true and ? between valid_from and valid_to""", day);
     }
 
-    /** Catálogo para elegir en el plan: cada procedimiento con su promoción vigente, agrupado por familia en el front. */
     @Transactional(readOnly = true)
     public List<Procedure> catalog(boolean includeInactive) {
         List<Procedure> list = includeInactive ? procedures.findAll() : procedures.findByActiveTrueOrderByCategoryAscNameAsc();

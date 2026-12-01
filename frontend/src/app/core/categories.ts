@@ -1,7 +1,3 @@
-/**
- * v2.10: categorías de procedimientos. Las mismas en el motivo de la cita, la agenda, el plan de tratamiento y las
- * reglas de comisión, con un color fijo cada una para reconocerlas de un vistazo.
- */
 export const CATEGORY_ORDER = ['Diagnóstico', 'Prevención', 'Operatoria', 'Endodoncia', 'Periodoncia', 'Cirugía', 'Ortodoncia',
   'Prótesis', 'Implantología', 'Estética'];
 
@@ -19,7 +15,6 @@ export const CATEGORY_HINT: Record<string, string> = {
 
 export function categoryColor(c?: string | null): string { return (c && COLORS[c]) || '#64748b'; }
 
-/** Ordena las categorías que existen en el catálogo según el orden clínico habitual. */
 export function sortCategories(list: (string | null | undefined)[]): string[] {
   const set = [...new Set(list.filter((c): c is string => !!c))];
   return set.sort((a, b) => (CATEGORY_ORDER.indexOf(a) + 1 || 99) - (CATEGORY_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b));

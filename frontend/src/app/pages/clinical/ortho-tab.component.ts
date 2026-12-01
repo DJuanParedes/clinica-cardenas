@@ -7,7 +7,6 @@ import { ModalComponent } from '../../shared/modal.component';
 
 import { OnlyDirective } from '../../shared/only.directive';
 import { DeleteButtonComponent } from '../../shared/delete-button.component';
-/** v2.8: ortodoncia del paciente: caso, controles y álbumes de fotos por etapa (las fotos son archivos de su ficha). */
 @Component({
     selector: 'app-ortho-tab',
     imports: [OnlyDirective, FormsModule, ModalComponent, DeleteButtonComponent],

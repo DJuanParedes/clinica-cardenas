@@ -29,11 +29,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
-/**
- * Historia de operación de los últimos 4 meses para que caja, comisiones e indicadores tengan datos reales
- * que mostrar: citas atendidas y canceladas, procedimientos realizados, cobros, egresos, reglas de comisión,
- * liquidaciones y el acceso a la app de una paciente. Datos ficticios, generados con semilla fija.
- */
 @Component
 public class HistorySeeder {
     private static final String CHACLACAYO = "Chaclacayo";
@@ -46,9 +41,7 @@ public class HistorySeeder {
     private static final String TRANSFERENCIA = "TRANSFERENCIA";
     private static final String ORTODON = "ortodon";
 
-
     private static final Logger log = LoggerFactory.getLogger(HistorySeeder.class);
-    /** Contraseña de la cuenta de prueba del portal: viene de la configuración (APP_SEED_PATIENT_PASSWORD), no del código. */
     @org.springframework.beans.factory.annotation.Value("${app.seed-patient-password}")
     private String patientAppPassword;
 
@@ -126,7 +119,6 @@ public class HistorySeeder {
         Map<String, Procedure> proc = new HashMap<>();
         for (Procedure p : procedures.findAll()) proc.put(p.code, p);
 
-        // Procedimientos más frecuentes por especialidad (con repetición para dar peso).
         Map<Long, List<String>> menu = new HashMap<>();
         for (Dentist d : ds) {
             boolean ortho = d.specialty.toLowerCase().contains(ORTODON);
@@ -139,7 +131,6 @@ public class HistorySeeder {
                 "Reprogramará por teléfono", "Odontólogo en congreso");
         List<String> methods = List.of(EFECTIVO, EFECTIVO, EFECTIVO, "YAPE", "YAPE", "YAPE", TARJETA, TARJETA, "PLIN", TRANSFERENCIA);
 
-        // Un plan histórico por paciente y odontólogo.
         Map<String, TreatmentPlan> planOf = new HashMap<>();
         LocalDate today = Dates.today();
         LocalDate start = today.minusDays(120);
@@ -164,7 +155,6 @@ public class HistorySeeder {
                 a.startAt = at;
                 a.durationMin = code.startsWith("END") || code.startsWith("CIR-002") || code.startsWith("EST") ? 60 : 30;
                 a.endAt = at.plusMinutes(a.durationMin);
-                // Los datos de demostración también respetan la regla: sin cruces del odontólogo ni del paciente.
                 if (!appointments.findDentistOverlaps(d.id, a.startAt, a.endAt, AppointmentStatus.BLOCKING, null).isEmpty()
                         || !appointments.findPatientOverlaps(p.id, a.startAt, a.endAt, AppointmentStatus.BLOCKING, null).isEmpty()) {
                     continue;
@@ -199,13 +189,11 @@ public class HistorySeeder {
                 it.sortOrder = 100 + created;
                 items.save(it);
 
-                // Cobro: la mayoría paga al terminar; algunos pagan la mitad y otros quedan debiendo.
                 int pay = rnd.nextInt(100);
                 if (pay < 82) addPayment(p.id, it.id, it.price, pick(methods), it.doneAt.plusMinutes(8));
                 else if (pay < 92) addPayment(p.id, it.id, it.price.divide(BigDecimal.valueOf(2), 2, RoundingMode.HALF_UP), pick(methods), it.doneAt.plusMinutes(8));
             }
         }
-        // Algún procedimiento pendiente en planes activos (para el indicador de pendientes).
         for (TreatmentPlan tp : planOf.values()) {
             if (rnd.nextInt(100) < 45) {
                 TreatmentItem it = new TreatmentItem();
@@ -221,14 +209,12 @@ public class HistorySeeder {
                 plans.save(tp);
             }
         }
-        // Un par de pagos a cuenta.
         addPayment(ps.get(1).id, null, m(200), "YAPE", today.minusDays(9).atTime(12, 10));
         addPayment(ps.get(3).id, null, m(150), EFECTIVO, today.minusDays(3).atTime(16, 40));
 
         seedExpenses(today);
         seedCommissions(ds, today);
 
-        // Acceso a la app para María Fernanda Quispe (DNI 45872196) y avisos por WhatsApp y correo.
         patients.findByDocTypeAndDocNumber("DNI", "45872196").ifPresent(p -> {
             p.notifyChannel = "AMBOS";
             patients.save(p);
@@ -309,13 +295,10 @@ public class HistorySeeder {
                                 "Endodoncias multirradiculares")));
             }
         }
-        // Liquidaciones de los dos meses anteriores: la más antigua pagada; la del mes pasado, pendiente para uno.
         LocalDate prev = today.minusMonths(1).withDayOfMonth(1);
         LocalDate prevEnd = prev.plusMonths(1).minusDays(1);
         LocalDate prev2 = today.minusMonths(2).withDayOfMonth(1);
         LocalDate prev2End = prev2.plusMonths(1).minusDays(1);
-        // Las excepciones dentro de servicios transaccionales marcarían toda la carga para revertirse:
-        // por eso se verifica antes que haya comisiones por liquidar.
         for (Dentist d : ds) {
             if (!hasLines(d.id, prev2, prev2End)) continue;
             Map<String, Object> s2 = commissions.settle(new CommissionService.SettleRequest(d.id, prev2, prev2End, null, "Liquidación mensual"));

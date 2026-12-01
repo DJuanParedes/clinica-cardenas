@@ -7,7 +7,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Índices del periodontograma: solo cuentan las piezas presentes (6 sitios por pieza). */
 class PeriodontogramIndicesTest {
 
     @Test
@@ -18,14 +17,14 @@ class PeriodontogramIndicesTest {
         t11.v.ps = List.of(5, 3, 2);
         PeriodontogramService.Tooth t18 = new PeriodontogramService.Tooth();
         t18.missing = true;
-        t18.v.plaque = List.of(true, true, true); // no cuenta: pieza ausente
+        t18.v.plaque = List.of(true, true, true);
         var data = PeriodontogramService.normalize(Map.of("11", t11, "18", t18));
         var ix = PeriodontogramService.indices(data);
         assertEquals(31, ix.teeth());
         assertEquals(31 * 6, ix.sites());
         assertEquals(1, ix.deepSites());
-        assertEquals(new java.math.BigDecimal("1.08"), ix.plaque());   // 2 de 186 sitios
-        assertEquals(new java.math.BigDecimal("0.54"), ix.bleeding()); // 1 de 186
+        assertEquals(new java.math.BigDecimal("1.08"), ix.plaque());
+        assertEquals(new java.math.BigDecimal("0.54"), ix.bleeding());
     }
 
     @Test
@@ -35,6 +34,6 @@ class PeriodontogramIndicesTest {
         assertThrows(pe.clinicacardenas.common.ApiException.class, () -> PeriodontogramService.normalize(Map.of("21", t)));
         PeriodontogramService.Tooth m = new PeriodontogramService.Tooth();
         m.furcation = 2;
-        assertEquals(0, PeriodontogramService.normalize(Map.of("11", m)).get("11").furcation); // incisivo: sin furca
+        assertEquals(0, PeriodontogramService.normalize(Map.of("11", m)).get("11").furcation);
     }
 }

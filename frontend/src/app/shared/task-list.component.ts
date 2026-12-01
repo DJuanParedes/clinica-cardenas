@@ -7,7 +7,6 @@ import { ModalComponent } from './modal.component';
 import { TaskFormComponent } from './task-form.component';
 
 import { OnlyDirective } from './only.directive';
-/** v2.7: tareas de un paciente o de un lead, para su ficha. */
 @Component({
     selector: 'app-task-list',
     imports: [OnlyDirective, FormsModule, ModalComponent, TaskFormComponent],

@@ -7,7 +7,6 @@ import { apiError } from '../core/format';
 import { IconComponent } from './icon.component';
 
 import { OnlyDirective } from './only.directive';
-/** v2.11: confirmación de eliminación con todo lo que se borra junto, lo que lo impide y la papelera. */
 @Component({
     selector: 'app-delete-dialog',
     imports: [OnlyDirective, FormsModule, IconComponent],

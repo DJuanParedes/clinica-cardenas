@@ -63,8 +63,6 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleIntegrity(DataIntegrityViolationException ex, HttpServletRequest req) {
         String cause = String.valueOf(ex.getMostSpecificCause().getMessage());
         log.warn("Violación de integridad: {}", cause);
-        // Texto más largo que la columna (MySQL: "Data too long for column 'x'") o valor fuera de rango:
-        // es un dato inválido del usuario, no un conflicto; se responde 400 indicando el campo.
         java.util.regex.Matcher m = TOO_LONG.matcher(cause);
         if (m.find()) {
             String field = toCamel(m.group(1));
@@ -84,7 +82,6 @@ public class GlobalExceptionHandler {
     private static final java.util.regex.Pattern TOO_LONG = java.util.regex.Pattern.compile("Data too long for column '([^']+)'");
     private static final java.util.regex.Pattern OUT_OF_RANGE = java.util.regex.Pattern.compile("Out of range value for column '([^']+)'");
 
-    /** first_name -> firstName, para que el frontend marque la casilla correcta. */
     static String toCamel(String column) {
         StringBuilder sb = new StringBuilder();
         boolean up = false;

@@ -2,7 +2,6 @@ import { Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@
 import { Api } from '../core/api.service';
 import { dateTime, soles } from '../core/format';
 
-/** HU-22 (complemento de HU-14): el paciente ve su saldo y sus pagos. */
 @Component({
   selector: 'app-portal-account',
   standalone: true,

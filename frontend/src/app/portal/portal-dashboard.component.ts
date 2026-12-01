@@ -5,7 +5,6 @@ import { PortalAuth } from '../core/portal-auth.service';
 import { hhmm, longDay } from '../core/format';
 import { IconComponent } from '../shared/icon.component';
 
-/** Resumen de acciones del paciente; no expone datos de otras historias ni pacientes. */
 @Component({
     selector: 'app-portal-dashboard', imports: [RouterLink, IconComponent],
     template: `

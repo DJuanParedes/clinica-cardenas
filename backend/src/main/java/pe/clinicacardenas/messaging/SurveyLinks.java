@@ -9,10 +9,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Base64;
 
-/**
- * Enlace firmado para calificar una cita sin iniciar sesión: /encuesta/{token}. El token lleva el id de la cita y
- * una firma HMAC con el secreto del servidor, así nadie puede calificar citas ajenas cambiando el número.
- */
 @Component
 public class SurveyLinks {
 
@@ -29,7 +25,6 @@ public class SurveyLinks {
         return id + "." + sign(id);
     }
 
-    /** Id de la cita si la firma es válida; si no, null. */
     public Long parse(String token) {
         if (token == null || !token.matches("^[0-9a-z]{1,13}\\.[A-Za-z0-9_-]{16}$")) return null;
         String[] p = token.split("\\.");

@@ -6,7 +6,6 @@ import { apiError } from '../core/format';
 import { OnlyDirective } from './only.directive';
 import { DeleteButtonComponent } from './delete-button.component';
 
-/** v2.16: administración de series de comprobantes (B001, F001…). Solo administrador. */
 @Component({
     selector: 'app-series-admin',
     imports: [FormsModule, OnlyDirective, DeleteButtonComponent],

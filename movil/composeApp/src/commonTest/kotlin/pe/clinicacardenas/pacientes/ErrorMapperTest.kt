@@ -9,7 +9,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-/** Traducción de los errores del API a la jerarquía sellada del dominio. */
 class ErrorMapperTest {
 
     @Test

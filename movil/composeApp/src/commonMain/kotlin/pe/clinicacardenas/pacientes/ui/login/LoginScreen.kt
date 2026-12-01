@@ -91,7 +91,6 @@ fun LoginScreen(vm: LoginViewModel = koinViewModel()) {
     }
 }
 
-/** Paciente o personal de la clínica: misma app, dos formas de ingresar. */
 @Composable
 private fun WhoSwitch(staff: Boolean, onSelect: (Boolean) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -256,7 +255,6 @@ private fun ActivateForm(s: LoginState, vm: LoginViewModel) {
     }
 }
 
-/** Inserta las barras mientras se escribe: 15031990 → 15/03/1990. */
 private fun formatBirth(raw: String): String {
     val d = raw.filter(Char::isDigit).take(8)
     return buildString {
@@ -267,9 +265,6 @@ private fun formatBirth(raw: String): String {
     }
 }
 
-
-
-/** Términos completos en una ventana con desplazamiento: el botón "Acepto" se habilita al llegar al final. */
 @Composable
 private fun TermsDialog(s: LoginState, vm: LoginViewModel) {
     val scroll = rememberScrollState()

@@ -1,8 +1,3 @@
-/**
- * Versión 2.11: el administrador puede eliminar cualquier registro y administrar roles y permisos; nadie más.
- * Solo local, nunca contra producción (crea y elimina un paciente, roles y una tarea).
- * Uso: node version-2-11-e2e.js http://localhost:8080
- */
 async function v211(BASE) {
   const results = [];
   const j = async (m, u, b, t) => {

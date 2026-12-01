@@ -1,5 +1,3 @@
-# SonarQube local para analizar la calidad del código (no forma parte del sistema de la clínica).
-# Lo usa analizar-sonarqube.bat. Panel: http://localhost:9000 (usuario admin, contraseña en sonar/.clave)
 name: clinica-sonar
 services:
   sonarqube:
@@ -12,7 +10,6 @@ services:
       - sonar-data-cb:/opt/sonarqube/data
       - sonar-ext-cb:/opt/sonarqube/extensions
     mem_limit: 3g
-# Volúmenes nuevos: la base embebida de la 10.7 no se puede migrar a la Community Build.
 volumes:
   sonar-data-cb:
   sonar-ext-cb:

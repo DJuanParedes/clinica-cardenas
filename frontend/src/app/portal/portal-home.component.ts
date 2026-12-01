@@ -6,7 +6,6 @@ import { ToastService } from '../core/toast.service';
 import { STATUS_LABEL, STATUS_TONE, apiError, hhmm, longDay, parseLocal, saveBlob, shortDate } from '../core/format';
 import { IconComponent } from '../shared/icon.component';
 
-/** HU-22: el paciente consulta sus próximas citas (fecha, hora y odontólogo) y confirma su asistencia. */
 @Component({
     selector: 'app-portal-home',
     imports: [IconComponent, RouterLink],
@@ -129,7 +128,6 @@ export class PortalHomeComponent implements OnInit {
     });
   }
 
-  /** Archivo .ics para agregar la cita al calendario del celular. */
   ics(a: PortalAppointment) {
     const f = (iso: string) => {
       const d = parseLocal(iso);

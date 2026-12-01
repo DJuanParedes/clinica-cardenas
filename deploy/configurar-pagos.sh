@@ -1,8 +1,4 @@
 #!/bin/bash
-# Activa los pagos en línea con Mercado Pago (Checkout Pro: tarjeta, Yape y saldo de Mercado Pago).
-# Pide el Access Token sin mostrarlo en pantalla y lo guarda en el .env del servidor. Uso:
-#   sudo bash /opt/clinica/deploy/configurar-pagos.sh
-# Para volver al simulador:  sudo bash /opt/clinica/deploy/configurar-pagos.sh simulado
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ENVF=.env
@@ -29,7 +25,6 @@ case "$TOKEN" in
   APP_USR-*) echo "Token APP_USR-: puede ser de prueba (credenciales de prueba nuevas) o de producción." ;;
   *) echo "El token debe empezar con TEST- o APP_USR-. No se cambió nada."; exit 1 ;;
 esac
-# Verifica el token contra la API de Mercado Pago antes de guardarlo.
 CODE=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" https://api.mercadopago.com/users/me || true)
 if [ "$CODE" != "200" ]; then echo "Mercado Pago rechazó el token (HTTP $CODE). No se cambió nada."; exit 1; fi
 read -r -p "¿Es la credencial de PRUEBA (pestaña Prueba del panel)? [s/N]: " ESPRUEBA

@@ -1,30 +1,3 @@
-/*
- * Simulador de WhatsApp · Clínica Dental Cárdenas
- * -----------------------------------------------------------------------------
- * Reemplaza a WhatsApp Cloud API de Meta para pruebas y demostraciones: el sistema le envía los mensajes con el
- * mismo formato que a Meta, pero NADA llega a celulares reales. Todo se ve en un panel tipo chat, donde se puede
- * responder como si fuera el paciente ("1" confirma la cita, "2" pide reprogramar).
- *
- * API compatible con WhatsApp Cloud API (subconjunto que usa el microservicio de notificaciones):
- *   POST /{version}/{phoneNumberId}/messages          envía texto o plantilla       (Authorization: Bearer TOKEN)
- *   GET  /{version}/{phoneNumberId}?fields=...        datos del número de la clínica
- *   GET  /{version}/{wabaId}/message_templates?name=  plantillas aprobadas (las 4 de la clínica + hello_world + aviso_clinica)
- *   POST /{version}/{wabaId}/message_templates        crea una plantilla (queda aprobada al instante)
- * Webhook hacia el sistema (igual que Meta, firmado con X-Hub-Signature-256 si hay APP_SECRET):
- *   estados  sent → delivered → read   y   mensajes que escribe el "paciente" desde el panel
- * Panel y API del simulador:
- *   GET  /                      panel tipo WhatsApp
- *   GET  /sim/chats             conversaciones (JSON)
- *   POST /sim/responder         {telefono, texto, nombre?}  el paciente escribe a la clínica
- *   POST /sim/leer              {telefono}                  el paciente abre el chat (marca "leído")
- *   POST /sim/telefono          {telefono, apagado}         celular apagado: los mensajes quedan "enviados"
- *   POST /sim/sin-whatsapp      {telefono, activo}          número sin WhatsApp: Meta acepta y luego avisa "failed"
- *   GET  /sim/plantillas                                    plantillas aprobadas del simulador
- *   POST /sim/modo              {modo: normal|caido|lento}  simula caídas o lentitud del proveedor
- *   POST /sim/borrar                                        vacía las conversaciones
- *   GET  /health
- * Node 24, sin dependencias.
- */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -38,15 +11,13 @@ const PHONE_ID = env('SIM_PHONE_ID', '100000000000001');
 const WABA_ID = env('SIM_WABA_ID', '200000000000001');
 const NUMERO = env('SIM_NUMERO', '+51 987 654 000');
 const NOMBRE = env('SIM_NOMBRE', 'Clínica Dental Cárdenas');
-const WEBHOOK_URL = env('WEBHOOK_URL');            // p. ej. http://notificaciones:8093/webhook/whatsapp
-const APP_SECRET = env('APP_SECRET');              // firma de los avisos (igual que WA_APP_SECRET)
-const CONTACTOS_URL = env('CONTACTOS_URL');        // nombres de los pacientes (agenda del microservicio)
-// Con AUTH_URL (login del sistema), el panel pide usuario y contraseña del personal: admin o con permiso NOTIFICACIONES.
-const AUTH_URL = env('AUTH_URL');                  // p. ej. http://backend:8080/api/auth/login
+const WEBHOOK_URL = env('WEBHOOK_URL');
+const APP_SECRET = env('APP_SECRET');
+const CONTACTOS_URL = env('CONTACTOS_URL');
+const AUTH_URL = env('AUTH_URL');
 const VENTANA_24H = env('SIM_VENTANA_24H', 'false').toLowerCase() === 'true';
 const DEMORA_ENTREGA_MS = Number(env('SIM_DEMORA_ENTREGA_MS', '1500'));
 
-// Plantillas aprobadas (las mismas que notificaciones/crear-plantillas.js crea en Meta). {{n}} = parámetro n.
 const PLANTILLAS = {
   hello_world: { idioma: 'en_US', texto: 'Hello World\n\nWelcome and congratulations!! This message demonstrates your ability to send a WhatsApp message notification from the Cloud API, hosted by Meta. Thank you for taking the time to test with us.' },
   aviso_clinica: { texto: 'Hola, te escribe Clínica Dental Cárdenas: {{1}} Gracias por tu preferencia.' },
@@ -54,7 +25,6 @@ const PLANTILLAS = {
   cita_registrada: { texto: 'Hola {{1}} 👋\n\nTu cita en *Clínica Dental Cárdenas* quedó registrada ✅\n\n📅 *{{2}}*\n🦷 {{3}}\n📍 {{4}}\n\nTe enviaremos un recordatorio antes de tu cita.' },
   cita_reprogramada: { texto: 'Hola {{1}}, tu cita en *Clínica Dental Cárdenas* fue reprogramada 🔁\n\nAntes: {{2}}\n📅 Nuevo horario: *{{3}}*\n🦷 {{4}}\n📍 {{5}}\n\nSi el nuevo horario no te acomoda, respóndenos por aquí.' },
   cita_cancelada: { texto: 'Hola {{1}}, tu cita del *{{2}}* con {{3}} en *Clínica Dental Cárdenas* fue cancelada.\n\nPara programar una nueva cita, reserva desde la app o llámanos al {{4}}. ¡Te esperamos!' },
-  // v2.9: campañas, cumpleaños y documentos por firmar (fuera de la ventana de 24 h)
   novedad_clinica: { categoria: 'MARKETING', texto: 'Hola, te escribe *{{1}}* con una novedad para ti:\n\n{{2}}\n\nPuedes responder a este mensaje para separar tu cita. Si ya no deseas recibir promociones, responde BAJA.' },
   cumpleanos_clinica: { categoria: 'MARKETING', texto: '¡Feliz cumpleaños! 🎂 Te saluda todo el equipo de *{{1}}*:\n\n{{2}}\n\nSi ya no deseas recibir estos mensajes, responde BAJA.' },
   documento_por_firmar: { categoria: 'UTILITY', texto: 'Hola {{1}}, *{{2}}* te envía el documento *{{3}}* para que lo revises y firmes desde tu celular:\n\n{{4}}\n\nEl enlace vence en {{5}} días. Si tienes dudas, escríbenos por aquí antes de firmar.' },
@@ -82,7 +52,6 @@ function save() {
 
 const nowIso = () => new Date().toISOString();
 const wamid = () => 'wamid.SIM' + crypto.randomBytes(12).toString('base64url');
-/** "51987654321" o "987 654 321" → "987654321" (celular peruano) o null. */
 function local(v) {
   const d = String(v || '').replace(/\D/g, '');
   const l = d.startsWith('51') && d.length === 11 ? d.slice(2) : d;
@@ -93,7 +62,6 @@ function chat(tel) {
   return db.chats[tel];
 }
 
-// ---------------------------------------------------------------- nombres de los pacientes
 let contactos = {};
 async function cargarContactos() {
   if (!CONTACTOS_URL) return;
@@ -104,14 +72,13 @@ async function cargarContactos() {
     const m = {};
     for (const c of Array.isArray(list) ? list : []) { const t = local(c.telefono); if (t) m[t] = c.nombre; }
     contactos = m;
-  } catch { /* el microservicio aún no arranca */ }
+  } catch { }
 }
 setInterval(cargarContactos, 30_000).unref();
 setTimeout(cargarContactos, 3_000).unref();
 const nombreDe = (tel) => db.chats[tel]?.nombre || contactos[tel] || null;
 
-// ---------------------------------------------------------------- webhook (igual que Meta)
-const pendientes = []; // avisos que no se pudieron entregar: se reintentan
+const pendientes = [];
 async function webhook(value) {
   if (!WEBHOOK_URL) return false;
   const body = JSON.stringify({ object: 'whatsapp_business_account', entry: [{ id: WABA_ID, changes: [{ field: 'messages', value: {
@@ -144,16 +111,13 @@ function estado(m, nuevo, extra) {
   webhook({ statuses: [{ id: m.id, status: nuevo, timestamp: String(Math.floor(Date.now() / 1000)), recipient_id: '51' + m.telefono, ...(extra || {}) }] });
 }
 
-// ---------------------------------------------------------------- API compatible con Meta
 function metaError(res, status, code, message, details) {
   send(res, status, { error: { message, type: 'OAuthException', code, error_data: details ? { messaging_product: 'whatsapp', details } : undefined, fbtrace_id: 'SIM' + crypto.randomBytes(5).toString('hex') } });
 }
 
-/** Arma el texto que vería el paciente. Devuelve {error} con el mismo código que usaría Meta si algo no cuadra. */
 function texto(body) {
   if (body.type === 'text') return { texto: String(body.text?.body || ''), plantilla: null };
   if (body.type === 'interactive') {
-    // Igual que Meta: mensaje con hasta 3 botones de respuesta de máximo 20 caracteres.
     const it = body.interactive || {};
     const bts = (it.action && it.action.buttons) || [];
     if (it.type !== 'button' || !bts.length || bts.length > 3) return { error: [400, 131009, '(#131009) Parameter value is not valid', 'Los mensajes interactivos llevan de 1 a 3 botones.'] };
@@ -200,10 +164,8 @@ async function enviar(req, res, body) {
   save();
   console.log(`${nowIso()} → ${tel}: ${m.plantilla ? '[' + m.plantilla + '] ' : ''}${m.texto.slice(0, 80).replace(/\n/g, ' ')}`);
   send(res, 200, { messaging_product: 'whatsapp', contacts: [{ input: body.to, wa_id: '51' + tel }], messages: [{ id: m.id, message_status: 'accepted' }] });
-  // Igual que Meta: primero "enviado" y, si el celular está encendido, "entregado" un momento después.
   setTimeout(() => {
     if (db.sinWhatsapp.includes(tel)) {
-      // Meta acepta el envío y luego avisa que no se pudo entregar.
       return estado(m, 'failed', { errors: [{ code: 131026, title: 'Message undeliverable', message: 'El número no tiene WhatsApp (simulado)' }] });
     }
     estado(m, 'sent');
@@ -211,7 +173,6 @@ async function enviar(req, res, body) {
   }, 300);
 }
 
-/** El paciente escribe a la clínica desde el panel: llega al sistema como un mensaje entrante de Meta. */
 async function responder(body) {
   const tel = local(body && body.telefono);
   const txt = String(body && body.texto || '').trim();
@@ -219,7 +180,6 @@ async function responder(body) {
   if (!txt) return { status: 400, body: { error: 'Escribe el mensaje.' } };
   const c = chat(tel);
   if (body.nombre) c.nombre = String(body.nombre).trim().slice(0, 60);
-  // Al responder, el paciente ya leyó lo anterior.
   for (const m of c.mensajes) if (m.dir === 'out' && m.estado !== 'failed') { if (!m.estado || m.estado === 'sent') estado(m, 'delivered'); estado(m, 'read'); }
   const m = { id: wamid(), dir: 'in', telefono: tel, texto: txt.slice(0, 4096), estado: 'received', creadoEn: nowIso() };
   c.mensajes.push(m);
@@ -234,7 +194,6 @@ async function responder(body) {
   return { status: 200, body: { enviado: true, entregadoAlSistema: ok, id: m.id } };
 }
 
-// ---------------------------------------------------------------- panel
 function panel() {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulador de WhatsApp · Clínica Cárdenas</title>
@@ -358,8 +317,7 @@ load();setInterval(()=>{if(!(document.activeElement?.id==='txt'&&document.getEle
 </script></body></html>`;
 }
 
-// ---------------------------------------------------------------- acceso al panel
-const sesiones = new Map(); // hash(usuario:clave) → vence (ms)
+const sesiones = new Map();
 async function panelAutorizado(req) {
   if (!AUTH_URL) return { ok: true };
   const h = req.headers.authorization || '';
@@ -379,7 +337,6 @@ async function panelAutorizado(req) {
   } catch (e) { return { ok: false, motivo: 'No se pudo validar el usuario con el sistema (' + e.message + ').' }; }
 }
 
-// ---------------------------------------------------------------- servidor
 function send(res, status, body, type = 'application/json; charset=utf-8') {
   res.writeHead(status, { 'Content-Type': type, 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type,Authorization' });
   res.end(typeof body === 'string' ? body : JSON.stringify(body));
@@ -443,7 +400,6 @@ const server = http.createServer((req, res) => {
       }
       if (p === '/sim/borrar' && req.method === 'POST') { db.chats = {}; save(); return send(res, 200, { ok: true }); }
 
-      // ----- API compatible con WhatsApp Cloud API
       const mMsg = p.match(/^\/v\d+\.\d+\/([^/]+)\/messages$/);
       if (mMsg && req.method === 'POST') {
         if (mMsg[1] !== PHONE_ID) return metaError(res, 400, 100, `(#100) Unsupported post request. Object with ID '${mMsg[1]}' does not exist.`);

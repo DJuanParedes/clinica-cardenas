@@ -4,7 +4,6 @@ import org.springframework.http.HttpStatus;
 
 import java.util.Map;
 
-/** Error de negocio con formato único de respuesta. */
 public class ApiException extends RuntimeException {
 
     private final HttpStatus status;

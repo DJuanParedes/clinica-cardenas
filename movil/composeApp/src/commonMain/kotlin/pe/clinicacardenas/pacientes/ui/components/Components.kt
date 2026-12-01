@@ -139,7 +139,6 @@ fun ErrorState(message: String, onRetry: () -> Unit) {
     }
 }
 
-/** Encabezado de pantalla con botón para volver. */
 @Composable
 fun BackHeader(title: String, onBack: () -> Unit, subtitle: String? = null) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
@@ -151,7 +150,6 @@ fun BackHeader(title: String, onBack: () -> Unit, subtitle: String? = null) {
     }
 }
 
-/** Opción seleccionable en forma de píldora (motivos, métodos de pago, fechas). */
 @Composable
 fun Pill(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Box(
@@ -175,8 +173,6 @@ fun Pill(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifie
     }
 }
 
-
-/** Cifra grande con su etiqueta (resúmenes de caja y dirección). */
 @Composable
 fun Stat(value: String, label: String, modifier: Modifier = Modifier, color: Color = Brand.Tinta) {
     Column(modifier.background(Color.White, RoundedCornerShape(16.dp)).border(1.dp, Brand.Linea, RoundedCornerShape(16.dp)).padding(14.dp)) {

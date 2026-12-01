@@ -10,7 +10,6 @@ import { IconComponent } from '../shared/icon.component';
 import { PagerComponent, filterRows, pageOf } from '../shared/pager.component';
 import { TableSearchComponent } from '../shared/table-search.component';
 
-/** HU-15: ingresos y egresos de caja por período. */
 @Component({
     selector: 'app-cash-report',
     imports: [FormsModule, RouterLink, IconComponent, BarsComponent, HBarsComponent, PagerComponent, TableSearchComponent],

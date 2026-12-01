@@ -4,10 +4,8 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Verificación en 2 pasos: vectores oficiales del RFC 6238 (SHA-1, 6 dígitos). */
 class TotpTest {
 
-    /** "12345678901234567890" en base32. */
     private static final String SECRETO_RFC = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
 
     @Test

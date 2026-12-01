@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.Map;
 
-/** Promociones vigentes para el portal y la app del paciente (solo lo que se publica: nombre, precio y condiciones). */
 @RestController
 public class PublicPromotionsController {
 

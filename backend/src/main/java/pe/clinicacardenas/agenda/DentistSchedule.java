@@ -15,7 +15,6 @@ public class DentistSchedule {
     @Column(name = "dentist_id")
     public Long dentistId;
 
-    /** 1 = lunes ... 7 = domingo (ISO-8601). */
     public int weekday;
 
     @JsonFormat(pattern = "HH:mm")

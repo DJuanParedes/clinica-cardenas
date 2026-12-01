@@ -4,7 +4,6 @@ import { PortalAuth } from '../core/portal-auth.service';
 import { IconComponent } from '../shared/icon.component';
 import { LogoComponent } from '../shared/logo.component';
 
-/** HU-22: marco de la aplicación móvil del paciente (instalable desde el navegador del celular). */
 @Component({
     selector: 'app-portal-shell',
     imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, LogoComponent],

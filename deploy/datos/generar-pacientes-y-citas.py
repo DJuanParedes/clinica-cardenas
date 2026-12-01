@@ -71,7 +71,6 @@ out.append("SELECT 'pacientes', COUNT(*) FROM patients UNION ALL SELECT 'citas',
 open('seed.sql','w').write("\n".join(out))
 from collections import Counter
 print(len(pats), len(appts), Counter(a[6] for a in appts))
-# self-check overlaps
 for den in (1,2):
     L=sorted(busy_d[den]); assert all(L[i][1]<=L[i+1][0] for i in range(len(L)-1))
 for pi in busy_p:

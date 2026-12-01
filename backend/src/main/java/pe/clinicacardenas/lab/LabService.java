@@ -16,13 +16,6 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.*;
 
-/**
- * v2.5: órdenes de laboratorio dental. Cada trabajo (corona, prótesis, placa…) se envía a un laboratorio con fecha
- * de entrega, pasa por pruebas en boca y se entrega al paciente. Lo que se le paga al laboratorio se registra como
- * egreso de caja (categoría LABORATORIO), así el flujo de caja y el saldo por pagar siempre coinciden.
- *
- * Estados: POR_ENVIAR → ENVIADA ⇄ EN_PRUEBA → RECIBIDA → ENTREGADA. Cualquiera sin entregar puede ANULARSE.
- */
 @Service
 public class LabService {
     private static final String ANULADA = "ANULADA";
@@ -39,7 +32,6 @@ public class LabService {
     private static final String TEETH = "teeth";
     private static final String TREATMENTITEMID = "treatmentItemId";
     private static final String WORKTYPE = "workType";
-
 
     private static final Map<String, String> WORK_TYPES_EDIT = new LinkedHashMap<>();
     public static final Map<String, String> WORK_TYPES = java.util.Collections.unmodifiableMap(WORK_TYPES_EDIT);
@@ -88,8 +80,6 @@ public class LabService {
 
     public record PaymentRequest(BigDecimal amount, String method, String reference, LocalDate date) {}
 
-    // ------------------------------------------------------------------ laboratorios
-
     public List<Map<String, Object>> labs(boolean all) {
         return jdbc.queryForList("""
                 select l.id, l.name, l.ruc, l.phone, l.email, l.contact, l.address, l.notes, l.active,
@@ -132,8 +122,6 @@ public class LabService {
         return labs(true).stream().filter(l -> fid.equals(((Number) l.get("id")).longValue())).findFirst().orElseThrow();
     }
 
-    // ------------------------------------------------------------------ órdenes
-
     private static final String ORDER_SELECT = """
             select o.id, concat('LAB-', lpad(o.id, 5, '0')) as code, o.patient_id as patientId,
                    concat(p.first_name, ' ', p.last_name) as patientName, p.hc_number as hcNumber, p.phone as patientPhone,
@@ -174,7 +162,6 @@ public class LabService {
     }
 
     public Map<String, Object> summary(Long patientId) {
-        // Filtro por paciente siempre como parámetro enlazado (nunca concatenado en el SQL).
         String pf = patientId == null ? "" : " and o.patient_id = ?";
         Object[] pa = patientId == null ? new Object[0] : new Object[]{patientId};
         Map<String, Object> s = new LinkedHashMap<>();
@@ -285,7 +272,6 @@ public class LabService {
         event(id, to, note);
         if (RECIBIDA_2.equals(to)) taskToSchedule(id);
         if (ENTREGADA_2.equals(to) || ANULADA.equals(to)) {
-            // v2.19.3: si el trabajo ya se instaló (o se anuló la orden), la tarea de citar al paciente deja de estar pendiente.
             boolean delivered = ENTREGADA_2.equals(to);
             jdbc.update("update tasks set status = ?, result = ?, completed_at = ?, completed_by = ?, updated_at = ?"
                             + " where origin = 'LABORATORIO' and origin_ref = ? and status = 'PENDIENTE'",
@@ -296,7 +282,6 @@ public class LabService {
         return get(id);
     }
 
-    /** Pago al laboratorio: se registra como egreso de caja (LABORATORIO) y queda ligado a la orden. */
     @Transactional
     public Map<String, Object> pay(Long id, PaymentRequest r) {
         Map<String, Object> o = get(id);
@@ -317,8 +302,6 @@ public class LabService {
         event(id, (String) o.get(STATUS), "Pago al laboratorio S/ " + amount + " (" + r.method() + ")");
         return get(id);
     }
-
-    // ------------------------------------------------------------------ utilidades
 
     private record Values(Long dentistId, Long planId, Long itemId, String workType, String description, String teeth, String shade,
                           String material, BigDecimal cost, String notes) {}
@@ -386,10 +369,6 @@ public class LabService {
     }
     private static BigDecimal nz(BigDecimal v) { return v == null ? BigDecimal.ZERO : v; }
 
-    /**
-     * v2.18: cuando el trabajo llega del laboratorio se crea una tarea para llamar al paciente y citarlo
-     * para la prueba o instalación. Se asigna a quien creó la orden (o queda sin responsable).
-     */
     private void taskToSchedule(Long orderId) {
         List<Map<String, Object>> o = jdbc.queryForList("""
                 select o.patient_id, o.description, u.id as user_id from lab_orders o

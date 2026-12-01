@@ -14,10 +14,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
-/**
- * "Mis ganancias" del odontólogo que inició sesión: cuánto gana por cada tratamiento realizado, por día y por mes,
- * en soles (no solo el porcentaje), según sus reglas de comisión vigentes. Solo ve lo suyo.
- */
 @RestController
 public class MyEarningsController {
 
@@ -40,7 +36,6 @@ public class MyEarningsController {
         LocalDate f = from == null ? t.withDayOfMonth(1) : from;
         Map<String, Object> c = commissions.calculate(ids.get(0), f, t);
 
-        // Une lo pendiente de liquidar y lo ya liquidado: es lo que el odontólogo ganó en el período.
         List<Map<String, Object>> lines = new ArrayList<>();
         for (Map<String, Object> l : (List<Map<String, Object>>) c.get("lines")) { l.put("state", "POR_LIQUIDAR"); lines.add(l); }
         for (Map<String, Object> l : (List<Map<String, Object>>) c.get("alreadySettled")) { l.put("state", "LIQUIDADO"); lines.add(l); }

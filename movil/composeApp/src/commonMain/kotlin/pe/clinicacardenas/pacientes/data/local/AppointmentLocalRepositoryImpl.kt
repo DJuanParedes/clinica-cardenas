@@ -16,7 +16,6 @@ import pe.clinicacardenas.pacientes.domain.model.OperationType
 import pe.clinicacardenas.pacientes.domain.model.PendingOperation
 import pe.clinicacardenas.pacientes.domain.repository.AppointmentLocalRepository
 
-/** Implementación SQLDelight del repositorio local de citas: fuente única de verdad de la app. */
 class AppointmentLocalRepositoryImpl(private val store: LocalStore) : AppointmentLocalRepository {
     private val q = store.q
     private val lastSync = MutableStateFlow(store.get(KEY_LAST_SYNC)?.toLongOrNull())
@@ -100,7 +99,6 @@ class AppointmentLocalRepositoryImpl(private val store: LocalStore) : Appointmen
         lastSync.value = at
     }
 
-    /** Al cerrar sesión. */
     fun resetLastSync() {
         store.put(KEY_LAST_SYNC, null)
         lastSync.value = null

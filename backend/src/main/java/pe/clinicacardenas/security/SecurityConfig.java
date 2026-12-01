@@ -28,7 +28,6 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder(10);
     }
 
-    /** Evita que Spring Boot registre el filtro JWT también como filtro de servlet global. */
     @Bean
     public FilterRegistrationBean<JwtAuthFilter> jwtFilterRegistration(JwtAuthFilter filter) {
         FilterRegistrationBean<JwtAuthFilter> reg = new FilterRegistrationBean<>(filter);
@@ -47,8 +46,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/api/auth/login", "/api/auth/recover", "/api/auth/reset").permitAll()
                 .requestMatchers("/api/portal/auth/**").permitAll()
-                .requestMatchers("/api/public/**").permitAll()   // enlaces temporales firmados
-                .requestMatchers("/api/internal/**").permitAll()   // webhooks entre servicios: validan su propio token
+                .requestMatchers("/api/public/**").permitAll()
+                .requestMatchers("/api/internal/**").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                 .requestMatchers("/api/portal/**").hasRole("PACIENTE")
                 .requestMatchers("/api/**").hasRole("PERSONAL")

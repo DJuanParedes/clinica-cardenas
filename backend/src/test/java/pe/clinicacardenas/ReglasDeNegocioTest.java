@@ -21,7 +21,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Pruebas de las reglas del Sprint 1 que no requieren base de datos. */
 class ReglasDeNegocioTest {
 
     private static final LocalDate HOY = LocalDate.of(2026, 11, 5);
@@ -56,9 +55,9 @@ class ReglasDeNegocioTest {
                 List.of(new SlotCalculator.Block(LocalTime.of(9, 0), LocalTime.of(11, 0))),
                 List.of(new SlotCalculator.Busy(d.atTime(9, 30), d.atTime(10, 0))), 30, HOY.atStartOfDay());
         assertEquals(4, slots.size());
-        assertTrue(slots.get(0).available());   // 09:00
-        assertFalse(slots.get(1).available());  // 09:30 ocupado
-        assertTrue(slots.get(2).available());   // 10:00
+        assertTrue(slots.get(0).available());
+        assertFalse(slots.get(1).available());
+        assertTrue(slots.get(2).available());
     }
 
     @Test
@@ -138,15 +137,12 @@ class ReglasDeNegocioTest {
         var sig = javax.xml.crypto.dsig.XMLSignatureFactory.getInstance("DOM").unmarshalXMLSignature(ctx);
         assertTrue(sig.validate(ctx), "la firma debe validar con el certificado incluido");
 
-        // Alterar el monto invalida la firma
         var tampered = s.xml().replace("150.00", "15.00");
         var doc2 = f.newDocumentBuilder().parse(new java.io.ByteArrayInputStream(tampered.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         var ctx2 = new javax.xml.crypto.dsig.dom.DOMValidateContext(ctx.getKeySelector(),
                 doc2.getElementsByTagNameNS(javax.xml.crypto.dsig.XMLSignature.XMLNS, "Signature").item(0));
         assertFalse(javax.xml.crypto.dsig.XMLSignatureFactory.getInstance("DOM").unmarshalXMLSignature(ctx2).validate(ctx2));
     }
-
-    // ------------------------------------------------------------------ versión completa
 
     @Test
     void hu23_recordatorio24HorasAntesO2HorasSiLaCitaEsPronto() {

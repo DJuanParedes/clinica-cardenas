@@ -26,18 +26,12 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
-/**
- * HU-22: aplicación del paciente. El paciente activa su cuenta con su documento, su fecha de nacimiento y un
- * código que recibe por WhatsApp (o correo), y luego entra con documento y contraseña para ver sus citas.
- * Solo puede ver y modificar su propia información: el identificador sale del token, nunca de la URL.
- */
 @Service
 public class PortalService {
     private static final String EMAIL = "EMAIL";
     private static final String PACIENTE = "PACIENTE";
     private static final String DOCNUMBER = "docNumber";
     private static final String PHONE = "phone";
-
 
     private static final int MAX_ATTEMPTS = 5;
     private static final int LOCK_MINUTES = 15;
@@ -112,8 +106,6 @@ public class PortalService {
         return Map.of("ok", true, "clinic", Map.of("name", clinicName, "address", clinicAddress, PHONE, clinicPhone));
     }
 
-    // ------------------------------------------------------------------ activación con código
-
     private final Map<String, List<LocalDateTime>> failedLookups = new java.util.concurrent.ConcurrentHashMap<>();
 
     @Transactional
@@ -123,7 +115,6 @@ public class PortalService {
         if (r.birthDate() == null) throw ApiException.field("birthDate", "Ingresa tu fecha de nacimiento.");
         LocalDateTime now = Dates.now();
         String key = (r.docType() == null ? "DNI" : r.docType().trim().toUpperCase()) + ":" + r.docNumber().trim();
-        // Freno a quien prueba documentos o fechas al azar: 5 intentos fallidos en 15 minutos por documento
         failedLookups.entrySet().removeIf(e -> e.getValue().stream().allMatch(t -> t.isBefore(now.minusMinutes(15))));
         List<LocalDateTime> fails = failedLookups.computeIfAbsent(key, k -> new java.util.concurrent.CopyOnWriteArrayList<>());
         fails.removeIf(t -> t.isBefore(now.minusMinutes(15)));
@@ -132,7 +123,6 @@ public class PortalService {
                     "Demasiados intentos con datos que no coinciden. Espera 15 minutos o comunícate con la clínica al " + clinicPhone + ".");
         }
         Optional<Patient> byDoc = find(r.docType(), r.docNumber());
-        // v2.19.3: un solo mensaje para documento inexistente o fecha distinta, para no revelar quién es paciente de la clínica.
         if (byDoc.isEmpty() || !r.birthDate().equals(byDoc.get().birthDate)) {
             fails.add(now);
             throw ApiException.badRequest("DATOS_NO_COINCIDEN",
@@ -149,7 +139,7 @@ public class PortalService {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "DEMASIADOS_CODIGOS",
                     "Ya pediste varios códigos. Espera 15 minutos o comunícate con la clínica al " + clinicPhone + ".");
         }
-        for (PortalCode c : open) c.usedAt = now; // invalida los anteriores
+        for (PortalCode c : open) c.usedAt = now;
         String code = String.format("%06d", random.nextInt(1_000_000));
         PortalCode pc = new PortalCode();
         pc.patientId = p.id;
@@ -198,7 +188,6 @@ public class PortalService {
         accounts.save(acc);
         pc.usedAt = now;
         codes.save(pc);
-        // Aceptó términos y política de privacidad (Ley N.° 29733) al activar: queda registro con versión y canal.
         consents.register(p, "TERMINOS", "APP", "paciente:" + p.id, null);
         if (!p.dataConsent || !consents.currentVersion("PRIVACIDAD").equals(p.consentVersion)) {
             consents.register(p, "PRIVACIDAD", "APP", "paciente:" + p.id, null);
@@ -247,9 +236,6 @@ public class PortalService {
         return m;
     }
 
-    // ------------------------------------------------------------------ datos del paciente autenticado
-
-    /** Horas de anticipación máximas para que el paciente confirme su cita. */
     public static final int CONFIRM_HOURS = 2;
 
     public static Long patientIdFrom(String subject) {
@@ -289,7 +275,6 @@ public class PortalService {
         m.put("reason", a.reason);
         m.put("status", a.status);
         m.put("dentist", Map.of("fullName", a.dentist.getFullName(), "specialty", a.dentist.specialty, "color", a.dentist.color));
-        // El paciente confirma hasta 2 horas antes; después, recepción lo llama (ver Agenda → por confirmar).
         m.put("canConfirm", a.status == AppointmentStatus.PROGRAMADA && a.startAt.isAfter(now.plusHours(CONFIRM_HOURS)));
         m.put("confirmDeadline", a.startAt.minusHours(CONFIRM_HOURS));
         boolean changeable = (a.status == AppointmentStatus.PROGRAMADA || a.status == AppointmentStatus.CONFIRMADA)
@@ -327,7 +312,7 @@ public class PortalService {
     public Map<String, Object> confirm(String subject, Long appointmentId) {
         Patient p = me(subject);
         Appointment a = appointments.findById(appointmentId).orElseThrow(() -> ApiException.notFound("La cita"));
-        if (!a.patient.id.equals(p.id)) throw ApiException.notFound("La cita"); // no se revela que existe
+        if (!a.patient.id.equals(p.id)) throw ApiException.notFound("La cita");
         if (a.status != AppointmentStatus.PROGRAMADA || !a.startAt.isAfter(Dates.now())) {
             throw ApiException.conflict("NO_CONFIRMABLE", "Esta cita ya no se puede confirmar.");
         }

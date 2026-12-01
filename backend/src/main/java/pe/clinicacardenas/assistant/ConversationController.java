@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/** Página Mensajes: conversaciones de WhatsApp con los pacientes y configuración del asistente virtual. */
 @RestController
 @RequestMapping("/api")
 @PreAuthorize("hasAuthority('MENSAJES')")

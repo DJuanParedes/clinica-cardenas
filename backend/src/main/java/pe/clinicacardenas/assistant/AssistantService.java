@@ -16,16 +16,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-/**
- * Asistente virtual de WhatsApp de la clínica (RAG + modelo de lenguaje).
- *
- *  1. Entiende la intención del mensaje (cita, horario, precio, pago, ubicación, urgencia, hablar con alguien...).
- *  2. Ejecuta solo acciones seguras: confirmar la próxima cita, registrar el pedido de reprogramación, consultar
- *     horarios libres y el saldo, o avisar a recepción. Nunca cancela ni cobra.
- *  3. Recupera lo relevante de la base de conocimiento (datos reales de la clínica + preguntas frecuentes) con BM25.
- *  4. Arma una respuesta base fiel a los datos. Si hay un modelo de lenguaje configurado, este la redacta de forma
- *     natural usando solo ese contexto; si no, o si falla, se envía la respuesta base.
- */
 @Service
 public class AssistantService {
     private static final String DESPEDIDA = "DESPEDIDA";
@@ -33,13 +23,11 @@ public class AssistantService {
     private static final String PRECIO = "PRECIO";
     private static final String HORARIO = "horario";
 
-
     private static final Logger log = LoggerFactory.getLogger(AssistantService.class);
     private static final Locale ES = new Locale("es", "PE");
     private static final DateTimeFormatter CUANDO = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM 'a las' h:mm a", ES);
     private static final DateTimeFormatter CORTO = DateTimeFormatter.ofPattern("EEE d/MM h:mm a", ES);
 
-    /** Puntaje mínimo de BM25 para responder con la base de conocimiento sin pasar la consulta al personal. */
     private static final double MIN_SCORE = 1.6;
 
     public record Reply(String text, String intent, boolean needsHuman, boolean pauseAi, String engine, List<String> sources) {}
@@ -62,8 +50,6 @@ public class AssistantService {
         this.patients = patients;
         this.jdbc = jdbc;
     }
-
-    // ------------------------------------------------------------------ 1. intención
 
     static String intent(String text) {
         String n = TextSearch.normalize(text);
@@ -90,10 +76,6 @@ public class AssistantService {
     private static final String RX_UBICACION = ".*\\b(donde (estan|quedan|queda)|direccion|ubicacion|ubicados|como llego)\\b.*";
     private static final String RX_PRECIO = ".*\\b(cuanto|precio\\w*|costo\\w*|cuesta|tarifa\\w*|cobran)\\b.*";
 
-    /**
-     * v2.20: un mismo mensaje puede traer varias preguntas informativas ("¿horario y cuánto cuesta una limpieza?").
-     * Se responde la principal y se agregan las demás, en vez de ignorarlas.
-     */
     void extras(String intent, Turn t) {
         if (!Set.of(PRECIO, "HORARIO", "UBICACION", "PAGO", "SALUDO").contains(intent)) return;
         String n = TextSearch.normalize(t.text);
@@ -106,9 +88,6 @@ public class AssistantService {
         if (!"UBICACION".equals(intent) && n.matches(RX_UBICACION)) t.out.append("\n\n📍 Estamos en *").append(kb.address).append("*.");
     }
 
-    // ------------------------------------------------------------------ 2-4. respuesta
-
-    /** Datos de un mensaje mientras se arma la respuesta. */
     private static final class Turn {
         final String text;
         final boolean simulate;
@@ -134,9 +113,6 @@ public class AssistantService {
         String comaNombre() { return name == null ? "" : ", " + name; }
     }
 
-    /**
-     * @param simulate true para el probador de la web: no ejecuta acciones (no confirma ni marca reprogramación).
-     */
     public Reply answer(String text, Long patientId, List<Map<String, Object>> history, boolean simulate) {
         String intent = intent(text);
         Patient p = patientId == null ? null : patients.findById(patientId).orElse(null);
@@ -178,8 +154,6 @@ public class AssistantService {
         List<String> sources = hits.stream().map(h -> h.doc().title().split(" ·")[0]).toList();
         return new Reply(finalText, intent, t.human, t.pause, engine, sources);
     }
-
-    // ------------------------------------------------------------------ una respuesta por intención
 
     private void saludo(Turn t) {
         t.out.append(t.name == null ? "¡Hola! 👋" : "¡Hola, " + t.name + "! 👋")
@@ -223,7 +197,6 @@ public class AssistantService {
         }
     }
 
-    /** Reprogramar o cancelar: se registra el pedido y lo concreta recepción (el asistente nunca cancela solo). */
     private void cambio(Turn t, boolean cancelar) {
         Appointment next = t.next;
         if (next == null) {
@@ -252,7 +225,6 @@ public class AssistantService {
     }
 
     private void disponibilidad(Turn t) {
-        // Paciente identificado: se le guía a reservar (fecha → odontólogo y hora → confirmación).
         if (t.patient != null && booking != null) {
             t.out.append(booking.start(t.patient.id, t.simulate));
             return;
@@ -305,7 +277,6 @@ public class AssistantService {
         t.pause = true;
     }
 
-    /** Cualquier otra consulta: responde con la base de conocimiento si hay una coincidencia clara; si no, pasa al personal. */
     private void otraConsulta(Turn t) {
         TextSearch.Hit best = t.hits.isEmpty() ? null : t.hits.get(0);
         if (best != null && best.score() >= MIN_SCORE) {
@@ -319,8 +290,6 @@ public class AssistantService {
                 .append(". No tengo esa información a la mano, así que ya se la pasé a recepción y te responderán por aquí en breve. 🙌");
         t.human = true;
     }
-
-    // ------------------------------------------------------------------ prompts del modelo de lenguaje
 
     private String systemPrompt() {
         return "Eres el asistente virtual de WhatsApp de " + kb.clinic + " (Perú). Respondes a pacientes por WhatsApp.\n"
@@ -355,8 +324,6 @@ public class AssistantService {
         return u.toString();
     }
 
-    // ------------------------------------------------------------------ acciones y datos
-
     private String doc(String id) {
         return kb.docs().stream().filter(d -> d.id().equals(id)).map(TextSearch.Doc::text).findFirst().orElse("");
     }
@@ -384,7 +351,6 @@ public class AssistantService {
         jdbc.update("update appointments set reschedule_requested_at = ? where id = ?", Dates.now(), a.id);
     }
 
-    /** Próximos horarios libres de un odontólogo (respetando que el paciente no tenga otra cita a esa hora). */
     List<String> freeSlots(Dentist d, Long patientId, int duration, Long excludeId, int max) {
         List<String> out = new ArrayList<>();
         LocalDateTime min = Dates.now().plusHours(2);

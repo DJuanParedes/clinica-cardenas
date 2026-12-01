@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/** v2.5: anamnesis por plantillas y signos vitales (datos de salud: solo el personal asistencial). */
 @RestController
 @RequestMapping("/api")
 @PreAuthorize("hasAuthority('HISTORIA_CLINICA')")

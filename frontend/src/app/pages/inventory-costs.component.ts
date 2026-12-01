@@ -4,7 +4,6 @@ import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
 import { apiError, dateTime, downloadCsv, isoDate, soles } from '../core/format';
 
-/** v2.8: kardex valorizado de un material y consumo de materiales por servicio, paciente y material. */
 @Component({
     selector: 'app-inventory-costs',
     imports: [FormsModule, RouterLink],
