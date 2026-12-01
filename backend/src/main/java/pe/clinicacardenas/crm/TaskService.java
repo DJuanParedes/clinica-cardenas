@@ -18,11 +18,6 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.*;
 
-/**
- * v2.7: tareas de seguimiento (llamar, cobrar, recordar…) con responsable y fecha.
- * Pueden ser de un paciente, de un lead del embudo o generales. Se crean a mano, desde un segmento,
- * por cumpleaños o desde un lead.
- */
 @Service
 public class TaskService {
     private static final String HECHA = "HECHA";
@@ -36,7 +31,6 @@ public class TaskService {
     private static final String RESULT = "result";
     private static final String STATUS = "status";
     private static final String TITLE = "title";
-
 
     private static final Map<String, String> KINDS_EDIT = new LinkedHashMap<>();
     public static final Map<String, String> KINDS = java.util.Collections.unmodifiableMap(KINDS_EDIT);
@@ -63,11 +57,8 @@ public class TaskService {
 
     public record CloseRequest(String result) {}
 
-    /** Datos ya validados para insertar (también los usan segmentos, cumpleaños y leads). */
     public record NewTask(Long patientId, Long leadId, String kind, String title, String notes, Long assigneeId,
                           LocalDate dueDate, LocalTime dueTime, String priority, String origin, String originRef) {}
-
-    // ------------------------------------------------------------------ consultas
 
     private static final String SELECT = """
             select t.id, t.kind, t.title, t.notes, t.due_date, t.due_time, t.priority, t.status, t.result, t.origin, t.origin_ref,
@@ -99,7 +90,7 @@ public class TaskService {
             switch (sc) {
                 case "mine" -> { c.add("t.assignee_id = ?"); a.add(me == null ? -1L : me); }
                 case "unassigned" -> c.add("t.assignee_id is null");
-                default -> { /* los demás casos no requieren acción */ }
+                default -> { }
             }
         }
         if (assigneeId != null) { c.add("t.assignee_id = ?"); a.add(assigneeId); }
@@ -119,7 +110,6 @@ public class TaskService {
         return out;
     }
 
-    /** Contadores para el menú y el inicio: mis tareas vencidas, de hoy, próximas y sin asignar. */
     public Map<String, Object> counts(Long me) {
         LocalDate today = Dates.today();
         Map<String, Object> m = new LinkedHashMap<>();
@@ -178,7 +168,6 @@ public class TaskService {
         return m;
     }
 
-    /** Caja ve el teléfono enmascarado en la ficha (minimización de datos); para llamar y cobrar lo necesita completo. */
     private static boolean showPhone() {
         return PermissionService.has("PACIENTES_EDITAR") || PermissionService.has("HISTORIA_CLINICA") || PermissionService.has("CAJA_COBRAR");
     }
@@ -187,7 +176,6 @@ public class TaskService {
         return phone == null || phone.length() < 4 ? null : "*****" + phone.substring(phone.length() - 4);
     }
 
-    /** Personal activo que puede tener tareas (para elegir responsable). */
     public List<Map<String, Object>> assignees() {
         List<Map<String, Object>> out = new ArrayList<>();
         for (Map<String, Object> u : jdbc.queryForList("select id, full_name, role_code, access_role_code from users where active = true order by full_name")) {
@@ -197,8 +185,6 @@ public class TaskService {
         }
         return out;
     }
-
-    // ------------------------------------------------------------------ escritura
 
     @Transactional
     public Map<String, Object> create(TaskRequest r) {
@@ -257,7 +243,6 @@ public class TaskService {
         return l.get(0);
     }
 
-    /** Inserta sin validar (quien llama ya validó). Devuelve el id. */
     public Long insert(NewTask t, String by) {
         GeneratedKeyHolder kh = new GeneratedKeyHolder();
         LocalDateTime now = Dates.now();
@@ -284,7 +269,6 @@ public class TaskService {
         return Objects.requireNonNull(kh.getKey()).longValue();
     }
 
-    /** Valida los campos comunes. {@code fresh}: al crear la fecha no puede ser pasada. */
     public NewTask validate(TaskRequest r, boolean fresh) {
         Map<String, String> e = new LinkedHashMap<>();
         String kind = r.kind() == null ? "" : r.kind().trim().toUpperCase();

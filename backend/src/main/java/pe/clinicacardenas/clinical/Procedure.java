@@ -15,7 +15,6 @@ public class Procedure {
     public String category;
     public BigDecimal price;
     public boolean active = true;
-    /** Agrupa variantes del mismo servicio (p. ej. "Limpieza dental": simple, profunda, con ultrasonido). */
     public String family;
     public String description;
     @Column(name = "duration_min")
@@ -23,7 +22,6 @@ public class Procedure {
     @jakarta.persistence.Column(name = "consent_template_id")
     public Long consentTemplateId;
 
-    /** Promoción vigente hoy (la calcula PromotionService al listar el catálogo). */
     @Transient
     public java.util.Map<String, Object> promotion;
 }

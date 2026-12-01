@@ -22,7 +22,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Base SQLite real (en memoria) con el mismo esquema SQLDelight que usa la app. */
 object MemoryDriver : DriverFactory {
     override fun create(): SqlDriver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).also { ClinicaDb.Schema.create(it) }
 }
@@ -33,7 +32,6 @@ class MemoryTokens : TokenStorage {
     override fun write(key: String, value: String?) { if (value == null) values.remove(key) else values[key] = value }
 }
 
-/** Capa de datos local: fuente única de verdad, cola de pendientes y sesión. */
 class LocalDataTest {
     private val store = LocalStore(MemoryDriver)
     private val local = AppointmentLocalRepositoryImpl(store)
@@ -115,7 +113,6 @@ class LocalDataTest {
 
     @Test
     fun laSesionUsaElAlmacenSeguroYCerrarSesionBorraLosDatos() = runTest {
-        // una versión anterior dejó el token en SQLite: se migra al almacén seguro
         store.put("token", "viejo")
         val tokens = MemoryTokens()
         val session = SessionRepository(store, FakePlatform(), tokens) { local.resetLastSync() }

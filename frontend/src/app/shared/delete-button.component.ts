@@ -2,7 +2,6 @@ import { Component, EventEmitter, Input, Output, inject, ChangeDetectionStrategy
 import { DeleteService } from '../core/delete.service';
 import { IconComponent } from './icon.component';
 
-/** v2.11: botón Eliminar. Solo aparece para quien tiene ELIMINAR_REGISTROS (el administrador). */
 @Component({
     selector: 'app-delete-button',
     imports: [IconComponent],

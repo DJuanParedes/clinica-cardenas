@@ -15,21 +15,12 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.*;
 
-/**
- * Modelo de lenguaje que redacta las respuestas del asistente (la "G" de RAG). Proveedores:
- *   - claude: API de Anthropic (ANTHROPIC_API_KEY; modelo ASISTENTE_MODELO, por defecto claude-haiku-5-5).
- *   - openai: cualquier API compatible con OpenAI Chat Completions: OpenAI, Groq, o un modelo local con Ollama /
- *     LM Studio (ASISTENTE_URL, p. ej. http://host.docker.internal:11434/v1; ASISTENTE_API_KEY opcional).
- *   - local: sin modelo externo; el asistente responde con su modelo propio de intenciones + búsqueda (siempre disponible).
- * Si el proveedor falla o tarda, se usa la respuesta local: el paciente nunca se queda sin respuesta.
- */
 @Component
 public class LanguageModel {
     private static final String CLAUDE = "claude";
     private static final String CONTENT = "content";
     private static final String LOCAL = "local";
     private static final String OPENAI = "openai";
-
 
     private static final Logger log = LoggerFactory.getLogger(LanguageModel.class);
 
@@ -76,7 +67,6 @@ public class LanguageModel {
         return m;
     }
 
-    /** Redacta con el modelo externo. Devuelve null si no hay modelo o si falló (se usa la respuesta local). */
     public String complete(String system, List<Map<String, String>> messages) {
         if (!enabled()) return null;
         try {

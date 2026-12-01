@@ -21,12 +21,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * v2.10: fotos reales para los materiales de ejemplo. Al arrancar, a cada material sin foto cuyo nombre empieza como
- * una de estas claves se le descarga su foto de Wikimedia Commons (licencias libres; créditos en
- * docs/CREDITOS_IMAGENES.md). Si no hay internet, no pasa nada: se intenta en el siguiente arranque. La clínica puede
- * cambiar cualquier foto desde Inventario → Ver material.
- */
 @Component
 public class MaterialPhotoSeeder {
 

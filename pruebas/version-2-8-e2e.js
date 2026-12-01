@@ -1,9 +1,3 @@
-/**
- * Versión 2.8.0: kardex valorizado y consumo por paciente, ortodoncia con álbumes por etapa, consentimientos con
- * firma a distancia, notas fijas y alertas en la ficha, y reporte anual descargable.
- * Uso (solo local, nunca contra producción: crea pacientes, materiales y envía mensajes): node version-2-8-e2e.js http://localhost:8080
- */
-// JPEG blanco de 1x1 (para la firma)
 const JPEG_1x1 = '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=';
 
 async function v28(BASE) {
@@ -41,7 +35,6 @@ async function v28(BASE) {
     expect((await j('POST', `/api/inventory/${item.id}/moves`, { kind: 'ENTRADA', quantity: 5, reason: 'x', unitCost: 40, patientId: p1.id }, ad)).s === 400, 'aceptó una entrada atribuida a un paciente');
     expect((await j('POST', `/api/inventory/${item.id}/moves`, { kind: 'ENTRADA', quantity: 10, reason: 'Compra', unitCost: 40 }, ad)).s === 200, 'entrada 1');
     expect((await j('POST', `/api/inventory/${item.id}/moves`, { kind: 'ENTRADA', quantity: 10, reason: 'Compra', unitCost: 50 }, ad)).s === 200, 'entrada 2');
-    // sale 12: 10 del primer lote (S/ 40) + 2 del segundo (S/ 50) = S/ 500
     r = await j('POST', `/api/inventory/${item.id}/moves`, { kind: 'SALIDA', quantity: 12, reason: 'Uso en atención', patientId: p1.id }, ad);
     expect(r.s === 200, 'salida ' + r.s + ' ' + JSON.stringify(r.b).slice(0, 160));
     const k = (await j('GET', `/api/inventory/${item.id}/kardex?from=${day(-1)}&to=${day(0)}`, null, ad)).b;
@@ -67,10 +60,8 @@ async function v28(BASE) {
     fd.append('file', new Blob([jpeg], { type: 'image/jpeg' }), 'sonrisa.jpg'); fd.append('stage', 'INICIAL'); fd.append('view', 'SONRISA');
     r = await j('POST', `/api/ortho/cases/${cs.id}/photos`, fd, dr);
     expect(r.s === 200 && r.b.photos.length === 1 && r.b.photos[0].view === 'SONRISA', 'subir foto ' + r.s + ' ' + JSON.stringify(r.b).slice(0, 160));
-    // la foto quedó también en los archivos del paciente
     const files = (await j('GET', `/api/patients/${p1.id}/files`, null, dr)).b;
     expect(files.some((f) => f.id === r.b.photos[0].fileId && f.kind === 'FOTO'), 'la foto no está en sus archivos');
-    // reutilizar una foto que ya tenía
     const fd2 = new FormData(); fd2.append('file', new Blob([jpeg], { type: 'image/jpeg' }), 'intraoral.jpg'); fd2.append('kind', 'FOTO');
     const f2 = (await j('POST', `/api/patients/${p1.id}/files`, fd2, dr)).b;
     r = await j('POST', `/api/ortho/cases/${cs.id}/photos/link`, { fileId: f2.id, stage: 'INICIAL', view: 'INTRA_FRONTAL' }, dr);
@@ -143,7 +134,6 @@ async function v28(BASE) {
     const fk = (await j('GET', `/api/patients/${pid}/flags`, null, cj)).b;
     expect(fk.hasMedicalAlert && fk.allergies === undefined && fk.notes.length === 1, 'caja ve el detalle médico o no ve la alerta');
     expect((await j('POST', `/api/patients/${pid}/notes`, { text: 'Nota de caja' }, cj)).s === 403, 'caja escribió una nota');
-    // v2.11: borrar es exclusivo del administrador
     r = await j('DELETE', `/api/patients/${pid}/notes/${fc.notes[0].id}`, null, rc);
     expect(r.s === 403, 'recepción no puede borrar');
     r = await j('DELETE', `/api/patients/${pid}/notes/${fc.notes[0].id}`, null, ad);

@@ -18,7 +18,6 @@ public final class Dates {
         return LocalDate.now(ZONE);
     }
 
-    /** Convierte el valor de una columna DATETIME/DATE leída con JDBC (según la versión del driver) a LocalDateTime. */
     public static LocalDateTime toLocalDateTime(Object v) {
         if (v == null) return null;
         if (v instanceof LocalDateTime l) return l;

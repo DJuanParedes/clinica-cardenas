@@ -43,14 +43,8 @@ import pe.clinicacardenas.pacientes.MainActivity
 import pe.clinicacardenas.pacientes.ui.theme.Brand
 import java.io.File
 
-/** Texto como literal de JavaScript (con comillas y caracteres escapados). */
 private fun js(s: String): String = Json.encodeToString(String.serializer(), s)
 
-/**
- * Guiones que se ejecutan al terminar de cargar cada página del sistema web:
- * 1) deja iniciada la sesión del personal (la web la guarda en sessionStorage: cc.token y cc.user);
- * 2) las descargas (CSV, XML, PDF) y "Imprimir" pasan por la app, porque el WebView no las maneja solo.
- */
 private fun setupScript(url: String, token: String, userJson: String) = """
 (function(){
   try {
@@ -85,7 +79,6 @@ private fun setupScript(url: String, token: String, userJson: String) = """
 })();
 """.trimIndent()
 
-/** Puente que la página web usa para guardar archivos e imprimir. */
 private class Bridge(private val context: Context, private val web: () -> WebView?) {
     private val main = Handler(Looper.getMainLooper())
 
@@ -125,7 +118,6 @@ private class Bridge(private val context: Context, private val web: () -> WebVie
         main.post { Toast.makeText(context, "No se pudo descargar el archivo.", Toast.LENGTH_SHORT).show() }
     }
 
-    /** Android 10+: copia en la carpeta Descargas del teléfono. */
     private fun saveToDownloads(name: String, mime: String, bytes: ByteArray): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
         return runCatching {
@@ -195,7 +187,6 @@ actual fun ClinicWebView(url: String, token: String, userJson: String, onExit: (
                         override fun shouldOverrideUrlLoading(v: WebView, request: WebResourceRequest): Boolean {
                             val u = request.url
                             if (u.host == host && (u.scheme == "https" || u.scheme == "http")) return false
-                            // WhatsApp, teléfono, correo y otros sitios: con la app que corresponda.
                             try {
                                 ctx.startActivity(Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                             } catch (e: ActivityNotFoundException) {
@@ -219,7 +210,6 @@ actual fun ClinicWebView(url: String, token: String, userJson: String, onExit: (
                             progress = newProgress
                         }
 
-                        /** Subir fotos, radiografías y PDF a la ficha del paciente desde la web. */
                         override fun onShowFileChooser(
                             v: WebView,
                             callback: ValueCallback<Array<Uri>>,

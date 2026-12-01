@@ -16,13 +16,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-/**
- * HU-23 recordatorio de cita · HU-24 aviso cuando cambia la cita.
- *
- * Las notificaciones se guardan en la misma transacción que la cita (bandeja de salida). Al confirmar la
- * transacción se envían al microservicio de notificaciones; si no responde, se reintentan con espera creciente.
- * Cada mensaje lleva una clave de idempotencia: el microservicio no envía dos veces el mismo mensaje.
- */
 @Service
 public class NotificationService {
     private static final String ANULADO = "ANULADO";
@@ -41,7 +34,6 @@ public class NotificationService {
     private static final String PACIENTE = "paciente";
     private static final String PACIENTE_COMPLETO = "paciente_completo";
     private static final String TELEFONO_CLINICA = "telefono_clinica";
-
 
     public static final List<String> CHANNEL_PREFS = List.of(WHATSAPP_2, EMAIL_2, "AMBOS", NINGUNO);
     private static final Locale ES = Locale.forLanguageTag("es-PE");
@@ -81,7 +73,6 @@ public class NotificationService {
         this.clinicPhone = clinicPhone;
     }
 
-    /** Evento que dispara el envío inmediato una vez confirmada la transacción. */
     public enum Queued { INSTANCE }
 
     public record Target(String channel, String destination) {}
@@ -92,10 +83,10 @@ public class NotificationService {
         boolean hasEmail = p.email != null && !p.email.isBlank();
         boolean hasPhone = p.phone != null && !p.phone.isBlank();
         switch (pref) {
-            case NINGUNO -> { /* el paciente no quiere avisos */ }
+            case NINGUNO -> { }
             case EMAIL_2 -> {
                 if (hasEmail) t.add(new Target(EMAIL_2, p.email));
-                else if (hasPhone) t.add(new Target(WHATSAPP_2, p.phone)); // sin correo: se usa WhatsApp
+                else if (hasPhone) t.add(new Target(WHATSAPP_2, p.phone));
             }
             case "AMBOS" -> {
                 if (hasPhone) t.add(new Target(WHATSAPP_2, p.phone));
@@ -121,11 +112,6 @@ public class NotificationService {
         return a.dentist.getFullName() + (a.dentist.specialty == null || a.dentist.specialty.isBlank() ? "" : " (" + a.dentist.specialty + ")");
     }
 
-    /** Por WhatsApp el paciente puede responder 1 o 2 (lo procesa el webhook del microservicio). */
-    /**
-     * Mensaje libre a un paciente por sus canales preferidos (recordatorios de control, lista de espera, cuotas).
-     * La clave evita enviar dos veces el mismo aviso.
-     */
     @Transactional
     public int message(Patient p, String type, String subject, String text, String key) {
         int n = 0;
@@ -144,15 +130,12 @@ public class NotificationService {
         add(p, appointmentId, type, operation, t, subject, body, key, scheduledFor, null);
     }
 
-    /** Plantilla de WhatsApp con formato (saltos de línea, negritas) y sus parámetros, en orden {{1}}, {{2}}… */
     private record Wa(String template, List<String> params) {}
 
-    /** v2.9: plantillas de WhatsApp que la clínica debe tener aprobadas en Meta (ver docs/PLANTILLAS_WHATSAPP.md). */
     public static final String WA_PROMOCION = "novedad_clinica";
     public static final String WA_CUMPLEANOS = "cumpleanos_clinica";
     public static final String WA_DOCUMENTO = "documento_por_firmar";
 
-    /** Texto libre como parámetro de plantilla: una sola línea, sin el pie de baja (ya está en la plantilla), máx. 700. */
     private static String waText(String s) {
         String t = s == null ? "" : s.replaceAll("[ \\t]*+\\r?+\\n[ \\t\\r\\n]*+", " · ").replaceAll(" {2,}+", " ").trim();
         return t.length() > 700 ? t.substring(0, 699) + "…" : t;
@@ -162,10 +145,6 @@ public class NotificationService {
         return new Wa(template, List.of(params));
     }
 
-    /**
-     * v2.10: horario de silencio (21:00 a 08:00). Lo programado de noche se corre a las 08:00; si es un aviso previo a
-     * una cita y a las 08:00 ya sería tarde, se adelanta a las 20:00 de la noche anterior.
-     */
     static final java.time.LocalTime QUIET_FROM = java.time.LocalTime.of(21, 0);
     static final java.time.LocalTime QUIET_TO = java.time.LocalTime.of(8, 0);
 
@@ -186,7 +165,7 @@ public class NotificationService {
 
     private void add(Patient p, Long appointmentId, String type, String operation, Target t, String subject, String body,
                      String key, LocalDateTime scheduledFor, Wa wa) {
-        if (repo.existsByIdempotencyKey(key)) return; // ya encolado: no se duplica
+        if (repo.existsByIdempotencyKey(key)) return;
         Notification n = new Notification();
         n.patientId = p.id;
         n.appointmentId = appointmentId;
@@ -212,9 +191,6 @@ public class NotificationService {
         events.publishEvent(Queued.INSTANCE);
     }
 
-    // ------------------------------------------------------------------ v2.6: plantillas editables
-
-    /** Plantilla que reemplaza a "Cita registrada" en esta petición (p. ej. RESERVA_WEB desde el enlace público). */
     private static final ThreadLocal<String> CREATED_TEMPLATE = new ThreadLocal<>();
 
     public static <T> T withCreatedTemplate(String code, java.util.function.Supplier<T> action) {
@@ -222,7 +198,6 @@ public class NotificationService {
         try { return action.get(); } finally { CREATED_TEMPLATE.remove(); }
     }
 
-    /** v2.7: variables que no dependen de una cita (campañas y cumpleaños). */
     public Map<String, String> patientVars(Patient p) {
         Map<String, String> v = new LinkedHashMap<>();
         v.put(PACIENTE, firstName(p));
@@ -236,7 +211,6 @@ public class NotificationService {
 
     public static final List<String> PATIENT_VARS = List.of(PACIENTE, PACIENTE_COMPLETO, CLINICA, DIRECCION, TELEFONO_CLINICA, ENLACE_CITAS);
 
-    /** Destinos según el canal de la campaña: PREFERIDO (el del paciente), WHATSAPP o EMAIL. */
     public static List<Target> targets(Patient p, String channel) {
         if (channel == null || "PREFERIDO".equals(channel)) return targets(p);
         if (NINGUNO.equals(p.notifyChannel)) return List.of();
@@ -247,10 +221,6 @@ public class NotificationService {
 
     public record Sent(String channel, Long notificationId) {}
 
-    /**
-     * v2.7: mensaje de marketing (campaña o cumpleaños) con su texto ya escrito y variables del paciente.
-     * Lleva al final cómo darse de baja. La clave evita repetir el envío. Devuelve lo que quedó en cola.
-     */
     @Transactional
     public List<Sent> marketing(Patient p, String type, String templateCode, String subject, String body, String channel, String key) {
         Map<String, String> v = patientVars(p);
@@ -264,7 +234,6 @@ public class NotificationService {
                     ? text + "\n\n_Responde *BAJA* si no deseas recibir más promociones._"
                     : text.replace("*", "") + signature()
                       + "\n\nSi no deseas recibir más promociones, respóndenos BAJA por WhatsApp o avísanos en recepción.";
-            // v2.9: fuera de la ventana de 24 h Meta solo acepta plantillas aprobadas de categoría marketing.
             Wa meta = "CUMPLEANOS".equals(type) ? wa(WA_CUMPLEANOS, clinicName, waText(text))
                     : wa(WA_PROMOCION, clinicName, waText(text));
             add(p, null, type, ENVIAR, t, subj, b, k, null, meta);
@@ -277,10 +246,6 @@ public class NotificationService {
         return out;
     }
 
-    /**
-     * v2.8: mensaje directo a un paciente por un canal concreto (p. ej. el enlace para firmar un consentimiento).
-     * No es publicidad: no lleva pie de baja. Devuelve lo que quedó en cola.
-     */
     @Transactional
     public List<Sent> direct(Patient p, String type, String channel, String destination, String subject, String body, String key) {
         return directInternal(p, type, channel, destination, subject, body, key);
@@ -290,7 +255,6 @@ public class NotificationService {
         return directInternal(p, type, channel, destination, subject, body, key, null);
     }
 
-    /** Igual que {@link #direct}, con la plantilla de WhatsApp aprobada y sus parámetros (nombre, p1, p2, ...). */
     @Transactional
     public List<Sent> direct(Patient p, String type, String channel, String destination, String subject, String body, String key,
                              List<String> waTemplate) {
@@ -310,7 +274,6 @@ public class NotificationService {
         return out;
     }
 
-    /** Variables de la plantilla para una cita. */
     public Map<String, String> vars(Appointment a) {
         Map<String, String> v = new LinkedHashMap<>();
         v.put(PACIENTE, firstName(a.patient));
@@ -330,7 +293,6 @@ public class NotificationService {
         return v;
     }
 
-    /** Arma el aviso desde la plantilla. En WhatsApp real se usa la plantilla aprobada por Meta solo si el texto no se editó. */
     private void addFromTemplate(Patient p, Long appointmentId, String type, String operation, Target t, String templateCode,
                                  Map<String, String> vars, String key, LocalDateTime scheduledFor, Wa metaTemplate) {
         var r = templates.render(templateCode, vars);
@@ -341,13 +303,12 @@ public class NotificationService {
         repo.findByIdempotencyKey(key).ifPresent(n -> {
             n.templateCode = templateCode;
             if (WHATSAPP_2.equals(t.channel()) && !r.buttons().isEmpty()) {
-                try { n.waButtons = JSON.writeValueAsString(r.buttons()); } catch (Exception ignored) { /* sin botones: se envía solo el texto */ }
+                try { n.waButtons = JSON.writeValueAsString(r.buttons()); } catch (Exception ignored) { }
             }
             repo.save(n);
         });
     }
 
-    /** Programa en el microservicio los avisos "antes" y "el día" de la cita según las automatizaciones activas. */
     private void scheduleAutomations(Appointment a) {
         LocalDateTime now = Dates.now();
         for (var rule : automations.rules()) {
@@ -357,7 +318,6 @@ public class NotificationService {
             for (Target t : targets(a.patient)) {
                 String base = "AUTO_1D".equals(rule.code()) ? reminderKey(a, t.channel())
                         : "auto:" + rule.code() + ":" + a.id + ":" + a.startAt.format(KEY) + ":" + t.channel();
-                // si ese aviso se anuló (regla o texto editados), se programa de nuevo con otra clave
                 String key = base;
                 for (int i = 2; repo.findByIdempotencyKey(key).map(x -> ANULADO.equals(x.status)).orElse(false); i++) key = base + ":r" + i;
                 Wa meta = "AUTO_1D".equals(rule.code()) ? wa("recordatorio_cita", firstName(a.patient), when(a.startAt), dentistText(a), clinicAddress) : null;
@@ -366,7 +326,6 @@ public class NotificationService {
         }
     }
 
-    /** Al quedar atendida: agradecimiento y encuesta según las automatizaciones "después". */
     @Transactional(propagation = Propagation.MANDATORY)
     public void appointmentAttended(Appointment a) {
         LocalDateTime now = Dates.now();
@@ -382,10 +341,6 @@ public class NotificationService {
         }
     }
 
-    /**
-     * Tras editar una automatización o una plantilla: se vuelven a programar los avisos de las citas futuras (60 días)
-     * con el horario y el texto nuevos. Devuelve cuántas citas se reprogramaron.
-     */
     @Transactional
     public int rescheduleFuture() {
         List<Long> ids = jdbc.queryForList("select id from appointments where status in ('PROGRAMADA','CONFIRMADA') and start_at > ? and start_at < ?",
@@ -408,7 +363,6 @@ public class NotificationService {
         this.appointmentLoader = id -> appts.findById(id).orElse(null);
     }
 
-    /** Momento del recordatorio: 24 h antes; si la cita es antes de eso, 2 h antes; si ya no da tiempo, ninguno. */
     public static LocalDateTime reminderTime(LocalDateTime start, LocalDateTime now) {
         LocalDateTime d24 = start.minusHours(24);
         if (d24.isAfter(now.plusMinutes(5))) return d24;
@@ -425,7 +379,6 @@ public class NotificationService {
         scheduleAutomations(a);
     }
 
-    /** Anula los recordatorios programados de la cita (al reprogramarla o cancelarla). */
     private void unscheduleReminders(Appointment a) {
         for (Notification old : repo.findByAppointmentIdAndOperationAndStatusIn(a.id, PROGRAMAR, List.of(PENDIENTE, "PROGRAMADO", FALLIDO))) {
             boolean neverReached = PENDIENTE.equals(old.status) || FALLIDO.equals(old.status);
@@ -450,8 +403,6 @@ public class NotificationService {
         }
         events.publishEvent(Queued.INSTANCE);
     }
-
-    // ------------------------------------------------------------------ eventos de la agenda
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void appointmentCreated(Appointment a) {
@@ -487,7 +438,6 @@ public class NotificationService {
         }
     }
 
-    /** Recordatorio inmediato solicitado por recepción. La clave evita enviarlo dos veces para la misma cita y hora. */
     @Transactional
     public Map<String, Object> remindNow(Appointment a) {
         List<Target> ts = targets(a.patient);
@@ -512,7 +462,6 @@ public class NotificationService {
         return m;
     }
 
-    /** HU-22: código para activar la cuenta de la aplicación del paciente. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void accessCode(Patient p, String code) {
         Target t = null;
@@ -524,8 +473,6 @@ public class NotificationService {
         add(p, null, "CODIGO_ACCESO", ENVIAR, t, "Código de acceso · " + clinicName, text,
                 "codigo:" + p.id + ":" + System.currentTimeMillis(), null);
     }
-
-    // ------------------------------------------------------------------ consulta y reenvío
 
     public List<Notification> latest(String status, String type, int size) {
         return repo.findAllByOrderByCreatedAtDesc(PageRequest.of(0, Math.min(size, 500))).stream()
@@ -544,7 +491,6 @@ public class NotificationService {
         return m;
     }
 
-    /** Reenvío manual de un mensaje fallido: nueva clave, para que sea un envío intencional y no un duplicado. */
     @Transactional
     public Notification retry(Long id) {
         Notification n = repo.findById(id).orElseThrow(() -> ApiException.notFound("La notificación"));

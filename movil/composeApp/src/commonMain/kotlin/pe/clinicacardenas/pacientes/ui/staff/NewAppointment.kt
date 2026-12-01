@@ -67,7 +67,6 @@ data class NewApptState(
     val done: String? = null,
 )
 
-/** Recepción: programa una cita desde el teléfono con los horarios libres reales (HU-07). */
 class NewAppointmentViewModel(private val repo: StaffRepository, session: StaffSession) : ViewModel() {
     private val _state = MutableStateFlow(NewApptState(days = (0 until 21).map { today().plus(DatePeriod(days = it)) }.filter { it.dayOfWeek.ordinal != 6 }))
     val state: StateFlow<NewApptState> = _state.asStateFlow()

@@ -11,7 +11,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pe.clinicacardenas.pacientes.ui.theme.Brand
 
-/** Logo de la clínica dibujado como vector (el mismo de la web), compartido por Android e iOS. */
 val ClinicLogo: ImageVector by lazy {
     fun nodes(d: String) = PathParser().parsePathString(d).toNodes()
     ImageVector.Builder(

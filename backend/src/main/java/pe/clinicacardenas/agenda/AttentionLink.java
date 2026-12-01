@@ -7,10 +7,6 @@ import pe.clinicacardenas.common.Dates;
 import java.util.List;
 import java.util.Map;
 
-/**
- * v2.17: amarra lo que pasa en la atención con la cita del día. Busca la cita de hoy del paciente que está
- * en atención (o ya atendida, o en espera) para registrar en ella los procedimientos, evoluciones, cobros y recetas.
- */
 @Component
 public class AttentionLink {
     private final JdbcTemplate jdbc;
@@ -31,7 +27,6 @@ public class AttentionLink {
         return ids.isEmpty() ? null : ids.get(0);
     }
 
-    /** Resumen de la atención: procedimientos realizados, evoluciones, cobros y recetas de la cita. */
     public Map<String, Object> summary(Long appointmentId) {
         return Map.of(
             "procedures", jdbc.queryForList("""

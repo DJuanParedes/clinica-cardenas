@@ -19,11 +19,6 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
-/**
- * v2.8: ortodoncia. Caso (aparato, diagnóstico, inicio y duración estimada), controles con arcos y elásticos,
- * y álbumes de fotos por etapa y vista. Las fotos se suben como archivos del paciente (FOTO o RADIOGRAFIA) o se
- * toman de los que ya tiene, y aquí solo se clasifican.
- */
 @Service
 public class OrthoService {
     private static final String ETAPA_NO_VALIDA = "Etapa no válida.";
@@ -44,7 +39,6 @@ public class OrthoService {
     private static final String STAGE = "stage";
     private static final String STARTDATE = "startDate";
     private static final String STATUS = "status";
-
 
     public static final Map<String, String> APPLIANCES = ordered(
             "BRACKETS_METALICOS", "Brackets metálicos", "BRACKETS_ESTETICOS", "Brackets estéticos (cerámicos o zafiro)",
@@ -88,9 +82,6 @@ public class OrthoService {
         return o;
     }
 
-    // ------------------------------------------------------------------ casos
-
-    /** Casos del paciente (el activo primero) con controles y fotos. */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> forPatient(Long patientId) {
         List<Map<String, Object>> out = new ArrayList<>();
@@ -155,7 +146,6 @@ public class OrthoService {
         return m;
     }
 
-    /** Casos activos o en retención de la clínica, con su último control y su próxima cita. */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> active(Long dentistId) {
         List<Map<String, Object>> out = new ArrayList<>();
@@ -263,9 +253,6 @@ public class OrthoService {
         return getInternal(id);
     }
 
-    // ------------------------------------------------------------------ fotos
-
-    /** Sube una foto o radiografía como archivo del paciente y la ubica en el álbum de la etapa. */
     @Transactional
     public Map<String, Object> upload(Long id, MultipartFile file, String stage, String view, LocalDate takenOn) {
         Map<String, Object> cur = getInternal(id);
@@ -281,7 +268,6 @@ public class OrthoService {
         return getInternal(id);
     }
 
-    /** Agrega al álbum una foto que el paciente ya tenía en sus archivos. */
     @Transactional
     public Map<String, Object> linkExisting(Long id, LinkRequest r) {
         Map<String, Object> cur = getInternal(id);
@@ -307,7 +293,6 @@ public class OrthoService {
         return getInternal(id);
     }
 
-    /** Quita la foto del álbum (el archivo sigue en la ficha del paciente). */
     @Transactional
     public Map<String, Object> unlink(Long id, Long photoId) {
         getInternal(id);
@@ -320,8 +305,6 @@ public class OrthoService {
         jdbc.update("insert into ortho_photos (case_id, file_id, stage, view_code, taken_on, created_by, created_at) values (?, ?, ?, ?, ?, ?, ?)",
                 caseId, fileId, stage, view, takenOn, CurrentUser.usernameOrSystem(), Dates.now());
     }
-
-    // ------------------------------------------------------------------ validación
 
     private record Clean(Long dentistId, String appliance, String angleClass, String diagnosis, String objectives, LocalDate startDate,
                          Integer estimatedMonths, String stage, Long planId) {}

@@ -12,7 +12,6 @@ import java.util.Optional;
 public interface InvoiceSeriesRepository extends JpaRepository<InvoiceSeries, Long> {
     List<InvoiceSeries> findByActiveTrueOrderBySeriesAsc();
 
-    /** Numeración controlada: bloquea la serie mientras se asigna el correlativo. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select s from InvoiceSeries s where s.series = :series and s.active = true")
     Optional<InvoiceSeries> lockBySeries(@Param("series") String series);

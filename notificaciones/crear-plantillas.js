@@ -1,9 +1,3 @@
-/**
- * Crea en Meta (WhatsApp Manager) las plantillas con formato que usa el sistema. Se ejecuta una vez en el servidor:
- *   sudo docker exec clinica-cardenas-completo-notificaciones-1 node crear-plantillas.js
- * Usa WA_TOKEN y WA_WABA_ID del entorno (no los muestra). Meta las revisa en minutos; mientras tanto el sistema
- * sigue enviando con la plantilla general (WA_PLANTILLA).
- */
 const TOKEN = process.env.WA_TOKEN;
 const WABA = process.env.WA_WABA_ID;
 const VERSION = process.env.WA_API_VERSION || 'v21.0';

@@ -6,10 +6,9 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Reserva por WhatsApp: el paciente escribe la fecha como le sale natural. */
 class ReservaWhatsappTest {
 
-    private static final LocalDate HOY = LocalDate.of(2026, 11, 18); // miércoles
+    private static final LocalDate HOY = LocalDate.of(2026, 11, 18);
 
     private static LocalDate p(String text) {
         return BookingFlow.parseDate(TextSearch.normalize(text), HOY);
@@ -25,7 +24,7 @@ class ReservaWhatsappTest {
     @Test
     void entiendeDiasDeLaSemanaComoElProximo() {
         assertEquals(LocalDate.of(2026, 11, 23), p("el lunes"));
-        assertEquals(LocalDate.of(2026, 11, 25), p("miércoles"));   // hoy es miércoles: el de la próxima semana
+        assertEquals(LocalDate.of(2026, 11, 25), p("miércoles"));
         assertEquals(LocalDate.of(2026, 11, 21), p("sábado en la mañana"));
     }
 
@@ -33,7 +32,7 @@ class ReservaWhatsappTest {
     void entiendeFechasNumericasYConMes() {
         assertEquals(LocalDate.of(2026, 11, 28), p("28/11"));
         assertEquals(LocalDate.of(2026, 12, 3), p("3-12-2026"));
-        assertEquals(LocalDate.of(2027, 1, 5), p("5/1"));             // enero ya pasó este año: el próximo
+        assertEquals(LocalDate.of(2027, 1, 5), p("5/1"));
         assertEquals(LocalDate.of(2026, 12, 2), p("2 de diciembre"));
         assertEquals(LocalDate.of(2027, 9, 10), p("10 de setiembre"));
     }

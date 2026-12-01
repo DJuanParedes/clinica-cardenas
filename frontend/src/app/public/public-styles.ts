@@ -1,4 +1,3 @@
-/** Estilos comunes de las páginas públicas (reservar, prerregistro, encuesta). */
 export const PUBLIC_STYLES = `
   :host { display: block; min-height: 100vh; background: linear-gradient(180deg, #e8f6fb 0, #f5f9fb 260px); }
   .top { display: flex; align-items: center; gap: 12px; max-width: 720px; margin: 0 auto; padding: 18px 16px 6px; }

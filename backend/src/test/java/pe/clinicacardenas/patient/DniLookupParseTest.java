@@ -7,7 +7,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** La respuesta de los proveedores de consulta RENIEC se lee igual aunque los campos se llamen distinto. */
 class DniLookupParseTest {
 
     private final ObjectMapper json = new ObjectMapper();

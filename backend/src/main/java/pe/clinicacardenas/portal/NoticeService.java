@@ -11,10 +11,6 @@ import pe.clinicacardenas.common.Dates;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/**
- * Avisos para la app del paciente. Cada cambio importante de su cita deja un aviso en su bandeja; la app los
- * consulta al abrirse y en segundo plano, y los muestra como notificaciones del teléfono (push simulado).
- */
 @Service
 public class NoticeService {
 
@@ -30,7 +26,6 @@ public class NoticeService {
         save(patientId, kind, title, body, refId);
     }
 
-    /** Las llamadas internas guardan directo: ya corren dentro de la transacción del evento. */
     private void save(Long patientId, String kind, String title, String body, Long refId) {
         PatientNotice n = new PatientNotice();
         n.patientId = patientId;
@@ -74,7 +69,7 @@ public class NoticeService {
                     "Se canceló tu cita del " + when(a) + (a.statusReason == null ? "." : ": " + a.statusReason + "."), a.id);
             case ATENDIDA -> save(a.patient.id, "ENCUESTA", "¿Cómo te atendimos?",
                     "Califica tu cita con " + a.dentist.getFullName() + ". Nos ayuda a mejorar.", a.id);
-            default -> { /* los demás casos no requieren acción */ }
+            default -> { }
         }
     }
 }

@@ -281,7 +281,6 @@ private fun CancelDialog(a: Appointment, onDismiss: () -> Unit, onConfirm: (Stri
     )
 }
 
-/** Encuesta: ¿cómo te atendimos? (1 a 5 estrellas y comentario). */
 @Composable
 private fun SurveyCard(p: PendingSurveyDto, busy: Boolean, onSend: (Int, String) -> Unit) {
     var score by remember(p.appointmentId) { mutableStateOf(0) }
@@ -321,7 +320,6 @@ private fun encode(s: String): String = buildString {
     }
 }
 
-/** Estado de la sincronización: pendientes por enviar, antigüedad de los datos y lo que no se pudo enviar. */
 @Composable
 private fun SyncPanel(sync: SyncStatus, offline: Boolean, onSync: () -> Unit, onRetry: (Long) -> Unit, onDiscard: (Long) -> Unit) {
     val age = sync.lastSyncAt?.let { ageText(it) } ?: "todavía no se sincronizó"
@@ -371,7 +369,6 @@ private fun ageText(at: Long): String {
     }
 }
 
-/** Permiso de notificaciones en sus estados: sin preguntar, denegado y denegado para siempre. */
 @Composable
 private fun PermissionCard(p: PermissionStatus, onEnable: () -> Unit) {
     Panel(padding = PaddingValues(12.dp)) {

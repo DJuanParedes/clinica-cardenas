@@ -8,7 +8,6 @@ import { IconComponent } from './icon.component';
 import { initials } from '../core/format';
 
 import { OnlyDirective } from './only.directive';
-/** Buscador de pacientes reutilizable (HU-02) para cita y comprobante. */
 @Component({
     selector: 'app-patient-picker',
     imports: [OnlyDirective, FormsModule, IconComponent, RouterLink],
@@ -62,7 +61,6 @@ import { OnlyDirective } from './only.directive';
   `]
 })
 export class PatientPickerComponent implements OnDestroy {
-  /** Edad: la que manda el servidor o, si no viene, calculada con la fecha de nacimiento. */
   ageOf(p: any): number | null {
     if (p?.age != null) return p.age;
     if (!p?.birthDate) return null;

@@ -7,7 +7,6 @@ import pe.clinicacardenas.security.JwtService;
 
 import java.util.Map;
 
-/** HU-22: API de la aplicación móvil del paciente (SP-03: acceso según el rol del usuario). */
 @RestController
 @RequestMapping("/api/portal")
 public class PortalController {
@@ -20,7 +19,6 @@ public class PortalController {
         this.jwt = jwt;
     }
 
-    /** La app móvil comprueba la conexión con el servidor de la clínica. */
     @GetMapping("/auth/ping")
     public Map<String, Object> ping() {
         return service.ping();

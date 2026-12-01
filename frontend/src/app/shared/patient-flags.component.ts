@@ -7,7 +7,6 @@ import { ToastService } from '../core/toast.service';
 import { ModalComponent } from './modal.component';
 
 import { OnlyDirective } from './only.directive';
-/** v2.8: franja fija arriba de la ficha: alergias, medicación y notas fijadas. Se ve en todas las pestañas. */
 @Component({
     selector: 'app-patient-flags',
     imports: [OnlyDirective, FormsModule, ModalComponent],

@@ -1,14 +1,4 @@
 #!/bin/bash
-# Copia de seguridad diaria de la clínica (la ejecuta clinica-respaldo.timer a las 03:00 y actualizar.sh).
-#   1. Base de datos  -> /opt/clinica-respaldos/clinica-AAAA-MM-DD-HHMM.sql.gz
-#   2. Archivos (fotos, PDF firmados, adjuntos) -> /opt/clinica-respaldos/archivos-AAAA-MM-DD-HHMM.tar.gz
-#   3. Copia fuera del servidor en Azure Storage, si /etc/clinica-respaldo.conf define RESPALDO_BLOB.
-#      Usa la identidad administrada de la VM: no hay claves ni tokens guardados en el servidor.
-#   4. Prueba de restauración: los domingos (o con --probar) carga la copia en un MySQL temporal
-#      y compara la cantidad de pacientes, citas y comprobantes con la base real.
-# Se guardan las últimas 14 copias de cada tipo en el servidor.
-#
-# Uso: respaldo.sh [--probar] [--sin-nube]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 D=/opt/clinica-respaldos
@@ -24,13 +14,11 @@ RESPALDO_BLOB=""
 [ -f "$CONF" ] && . "$CONF"
 DC="docker compose -f docker-compose.yml -f deploy/docker-compose.nube.yml"
 
-# ---------------------------------------------------------------- 1. base de datos
 F="$D/clinica-$SELLO.sql.gz"
 $DC exec -T db sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers clinica 2>/dev/null' | gzip > "$F"
 gzip -t "$F"
 echo "copia: $F ($(du -h "$F" | cut -f1))"
 
-# ---------------------------------------------------------------- 2. archivos
 VOL=$(docker volume ls -q | grep -E '_files-data$' | head -1 || true)
 A=""
 if [ -n "$VOL" ]; then
@@ -45,7 +33,6 @@ fi
 ls -1t "$D"/clinica-*.sql.gz 2>/dev/null | tail -n +15 | xargs -r rm -f
 ls -1t "$D"/archivos-*.tar.gz 2>/dev/null | tail -n +15 | xargs -r rm -f
 
-# ---------------------------------------------------------------- 3. copia fuera del servidor
 subir() { # $1 archivo local; usa el token de la identidad administrada de la VM
   local nombre token
   nombre="$(hostname)/$(basename "$1")"
@@ -65,7 +52,6 @@ if [ "$NUBE" = 1 ] && [ -n "$RESPALDO_BLOB" ]; then
   [ "$ERR" = 0 ] || echo "AVISO: la copia en la nube falló; la copia local sí quedó" >&2
 fi
 
-# ---------------------------------------------------------------- 4. prueba de restauración
 if [ "$PROBAR" = 1 ]; then
   P=clinica-prueba-restauracion
   docker rm -f "$P" >/dev/null 2>&1 || true
@@ -75,7 +61,6 @@ if [ "$PROBAR" = 1 ]; then
     --innodb-buffer-pool-size=32M --performance-schema=OFF --skip-log-bin >/dev/null
   trap 'docker rm -f '"$P"' >/dev/null 2>&1 || true' EXIT
   for _ in $(seq 1 60); do
-    # el primer arranque levanta un servidor temporal (sin puerto); esperamos al definitivo en el 3306
     docker logs "$P" 2>&1 | grep -q 'port: 3306' && docker exec "$P" mysql -uroot -pprueba -e 'select 1' clinica >/dev/null 2>&1 && break; sleep 2
   done
   gunzip -c "$F" | docker exec -i "$P" mysql -uroot -pprueba clinica 2>/dev/null
@@ -85,7 +70,6 @@ if [ "$PROBAR" = 1 ]; then
   REAL=$($DC exec -T db sh -c "exec mysql -uroot -p\"\$MYSQL_ROOT_PASSWORD\" -N -e \"$Q\" clinica 2>/dev/null")
   if [ -n "$A" ]; then tar tzf "$A" >/dev/null && T="archivos OK" || T="ARCHIVOS DAÑADOS"; else T="sin archivos"; fi
   echo "prueba de restauración: copia=[tablas pacientes citas comprobantes] $COPIA · real=$REAL · $T"
-  # Las cifras pueden diferir si alguien registró algo durante la prueba; lo grave es que la copia esté vacía.
   set -- $COPIA
   if [ "${1:-0}" -lt 30 ]; then echo "ERROR: la copia no se pudo restaurar" >&2; exit 1; fi
   echo "$(date '+%F %T') OK $COPIA | $T" >> "$D/pruebas-restauracion.log"

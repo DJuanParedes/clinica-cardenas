@@ -8,7 +8,6 @@ import { ToastService } from '../core/toast.service';
 import { ModalComponent } from './modal.component';
 
 import { OnlyDirective } from './only.directive';
-/** v2.8: consentimientos informados del paciente: enviar para firmar a distancia o en la tablet, y su estado. */
 @Component({
     selector: 'app-informed-consents',
     imports: [OnlyDirective, FormsModule, ModalComponent],

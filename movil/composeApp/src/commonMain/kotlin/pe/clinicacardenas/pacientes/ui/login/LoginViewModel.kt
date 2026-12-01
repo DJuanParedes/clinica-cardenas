@@ -37,7 +37,6 @@ data class LoginState(
     val fieldErrors: Map<String, String> = emptyMap(),
 )
 
-/** HU del portal: ingreso con documento y contraseña, y activación de cuenta con código. */
 class LoginViewModel(
     private val repo: ClinicRepository,
     private val session: SessionRepository,
@@ -47,7 +46,6 @@ class LoginViewModel(
     private val _state = MutableStateFlow(LoginState())
     val state: StateFlow<LoginState> = _state.asStateFlow()
 
-    /** Abre los términos y la política vigentes: se aceptan después de leerlos (Ley 29733). */
     fun openTerms() {
         _state.update { it.copy(termsOpen = true) }
         if (_state.value.terms != null) return
@@ -58,7 +56,6 @@ class LoginViewModel(
         }
     }
 
-    /** Regresa al paso anterior: de "código" a "documento y fecha". */
     fun back() = _state.update { it.copy(codeSent = false, code = "", newPassword = "", error = null, fieldErrors = emptyMap()) }
 
     fun edit(f: LoginState.() -> LoginState) = _state.update { it.f().copy(error = null) }
@@ -110,7 +107,6 @@ class LoginViewModel(
 
     fun setStaff(on: Boolean) = _state.update { it.copy(staff = on, error = null, fieldErrors = emptyMap(), mode = if (on) LoginMode.INGRESAR else it.mode) }
 
-    /** Ingreso del personal: usuario y contraseña, y el código de 6 dígitos si activó la verificación en 2 pasos. */
     fun staffLogin() {
         val s = _state.value
         val errors = buildMap {

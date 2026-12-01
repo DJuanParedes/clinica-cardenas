@@ -4,7 +4,6 @@ import { RouterLink } from '@angular/router';
 import { Api } from '../core/api.service';
 import { dateTime, shortDate } from '../core/format';
 
-/** v2.8: pacientes en tratamiento de ortodoncia, con su último control y si están atrasados. */
 @Component({
     selector: 'app-ortho-cases',
     imports: [FormsModule, RouterLink],

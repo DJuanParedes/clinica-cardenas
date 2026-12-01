@@ -59,7 +59,6 @@ public class AgendaController {
         return service.get(id);
     }
 
-    /** v2.17: lo que se hizo y se cobró en la cita. */
     @GetMapping("/appointments/{id}/attention")
     @PreAuthorize("hasAuthority('AGENDA_VER')")
     public Map<String, Object> attention(@PathVariable Long id) {

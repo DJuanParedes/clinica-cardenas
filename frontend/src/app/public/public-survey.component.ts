@@ -6,7 +6,6 @@ import { LogoComponent } from '../shared/logo.component';
 import { PUBLIC_STYLES } from './public-styles';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** v2.6: encuesta de satisfacción desde el enlace del mensaje (sin iniciar sesión). */
 @Component({
     selector: 'app-public-survey',
     imports: [OnlyDirective, FormsModule, LogoComponent],

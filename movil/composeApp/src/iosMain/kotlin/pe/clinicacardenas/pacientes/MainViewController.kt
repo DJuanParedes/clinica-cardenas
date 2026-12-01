@@ -10,7 +10,6 @@ import pe.clinicacardenas.pacientes.platform.IosPlatformActions
 import pe.clinicacardenas.pacientes.platform.PlatformActions
 import platform.UIKit.UIViewController
 
-/** Lo llama ContentView.swift: monta la misma interfaz Compose dentro de la app de iOS. */
 fun MainViewController(): UIViewController {
     initKoin(
         module {

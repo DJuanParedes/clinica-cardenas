@@ -5,15 +5,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlin.time.Clock
 
-/**
- * Estado de la app (primer plano o segundo plano) y última vez que el usuario tocó la pantalla.
- * Lo usan el bloqueo con huella al volver a la app y el cierre de sesión por inactividad del personal.
- */
 object AppLifecycle {
     private val _foreground = MutableStateFlow(true)
     val foreground: StateFlow<Boolean> = _foreground.asStateFlow()
 
-    /** Momento (epoch ms) en que la app pasó a segundo plano; 0 si está en primer plano. */
     var backgroundSince: Long = 0L
         private set
 

@@ -70,7 +70,6 @@ data class AgendaState(
     val message: String? = null,
 )
 
-/** Agenda del día: el odontólogo ve la suya; recepción marca llegadas y estados. */
 class AgendaViewModel(private val repo: StaffRepository, private val session: StaffSession) : ViewModel() {
     private val _state = MutableStateFlow(AgendaState())
     val state: StateFlow<AgendaState> = _state.asStateFlow()

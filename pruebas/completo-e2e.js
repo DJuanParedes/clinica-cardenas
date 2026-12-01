@@ -1,17 +1,8 @@
-/*
- * Pruebas end-to-end de las historias de la versión completa · Clínica Dental Cárdenas
- * HU-13/14/15 caja · HU-16/17/18 comisiones · HU-19/20/21 indicadores · HU-22 app del paciente
- * HU-23/24 notificaciones · HU-26 roles y permisos
- *
- * Uso con Node 18+:   node pruebas/completo-e2e.js http://localhost:9081
- * También se puede pegar en la consola del navegador estando en http://localhost:9081
- * (las pruebas que apagan el microservicio de notificaciones solo corren desde Node).
- */
 async function completoE2E(BASE, NOTIF = BASE.replace(/:(\d+)$/, (m, p) => ':' + (Number(p) + 2))) {
   const PWD = 'Clinica2026';
   const results = [];
   const uid = Date.now().toString().slice(-6);
-  const tag = uid.split('').map((d) => 'abcdefghij'[Number(d)]).join(''); // los nombres solo admiten letras
+  const tag = uid.split('').map((d) => 'abcdefghij'[Number(d)]).join('');
   const inNode = typeof window === 'undefined';
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -31,7 +22,6 @@ async function completoE2E(BASE, NOTIF = BASE.replace(/:(\d+)$/, (m, p) => ':' +
     catch (e) { results.push({ hu, name, ok: false, detail: String(e.message || e) }); }
   }
   const expect = (c, m) => { if (!c) throw new Error(m); };
-  // Enviado, o ya entregado / leído (el simulador de WhatsApp confirma la entrega en segundos, como Meta).
   const OK_ENVIO = ['ENVIADO', 'ENTREGADO', 'LEIDO'];
   const expectStatus = (r, s, ctx) => { if (r.status !== s) throw new Error(`${ctx}: esperaba ${s}, llegó ${r.status} ${JSON.stringify(r.body).slice(0, 200)}`); };
   const login = async (u, p = PWD) => { const r = await api('POST', '/api/auth/login', { username: u, password: p }); expectStatus(r, 200, 'login ' + u); return r.body.token; };
@@ -45,7 +35,6 @@ async function completoE2E(BASE, NOTIF = BASE.replace(/:(\d+)$/, (m, p) => ':' +
   const caja = await login('caja'), director = await login('director');
   const me = (await api('GET', '/api/auth/me', undefined, odo)).body;
 
-  // ---------------------------------------------------------------- HU-26 roles y permisos
   await check('HU-26', 'Matriz de permisos: catálogo y administrador protegido', async () => {
     const r = await api('GET', '/api/permissions', undefined, admin);
     expectStatus(r, 200, 'matriz');
@@ -81,24 +70,20 @@ async function completoE2E(BASE, NOTIF = BASE.replace(/:(\d+)$/, (m, p) => ':' +
     return '6 accesos bloqueados';
   });
 
-  // ---------------------------------------------------------------- preparación: paciente con plan
   const dni = randDni();
   const birth = '1990-06-15';
   const patRes = await api('POST', '/api/patients', { dataConsent: true, docType: 'DNI', docNumber: dni, firstName: 'Prueba', lastName: 'Completa ' + tag,
     birthDate: birth, sex: 'F', phone: '987' + uid.slice(0, 6), email: 'prueba' + uid + '@correo.pe', district: 'Chaclacayo' }, recep);
   if (patRes.status !== 201) throw new Error('No se pudo crear el paciente de prueba: ' + JSON.stringify(patRes.body));
   const pat = patRes.body;
-  // Avisos por WhatsApp y correo para este paciente (HU-23).
   await api('PATCH', `/api/patients/${pat.id}/notification-channel`, { channel: 'AMBOS' }, recep);
   const procs = (await api('GET', '/api/procedures', undefined, odo)).body;
   const pid = (c) => procs.find((p) => p.code === c).id;
   const plan = (await api('POST', `/api/patients/${pat.id}/plans`, { title: 'Plan E2E', items: [{ procedureId: pid('CON-001') }, { procedureId: pid('OPE-002'), tooth: 36 }] }, odo)).body;
   const [item1, item2] = plan.items;
-  // v2.17/v2.18: presupuesto aceptado y evolución registrada antes de marcar realizado
   await api('POST', `/api/plans/${plan.plan.id}/accept`, { via: 'PRESENCIAL' }, odo);
   await api('POST', `/api/plans/${plan.plan.id}/evolutions`, { itemId: item1.id, notes: 'Evaluación (E2E)', markDone: true }, odo);
 
-  // ---------------------------------------------------------------- HU-13 / HU-14 caja
   await check('HU-14', 'Saldo pendiente: cargos de lo realizado y obligaciones', async () => {
     const a = (await api('GET', `/api/cash/patients/${pat.id}/account`, undefined, caja)).body;
     expect(a.charges == 50 && a.balance == 50 && a.credits == 0, 'saldo ' + JSON.stringify([a.charges, a.credits, a.balance]));
@@ -148,7 +133,6 @@ async function completoE2E(BASE, NOTIF = BASE.replace(/:(\d+)$/, (m, p) => ':' +
     expect(a.credits == 130 && a.inFavor == 80, JSON.stringify([a.credits, a.inFavor]));
   });
 
-  // ---------------------------------------------------------------- HU-15 egresos y flujo
   let exp;
   await check('HU-15', 'Registrar egreso con concepto y validaciones', async () => {
     const bad = await api('POST', '/api/cash/expenses', { expenseDate: '2999-01-01', category: 'XX', concept: 'a', amount: -1, method: 'EFECTIVO' }, caja);
@@ -171,14 +155,12 @@ async function completoE2E(BASE, NOTIF = BASE.replace(/:(\d+)$/, (m, p) => ':' +
     return `60 días: ingresos ${b.income} · egresos ${b.outgo}`;
   });
 
-  // ---------------------------------------------------------------- HU-16 / 17 / 18 comisiones
   const dra = me.dentistId;
   await check('HU-16', 'Reglas: validación, prioridad por procedimiento y sin superposición', async () => {
     const bad = await api('POST', '/api/commissions/rules', { dentistId: dra, calcType: 'PORCENTAJE', value: 150, base: 'REALIZADO', validFrom: today }, admin);
     expect(bad.status === 400 && bad.body.fields.value, 'porcentaje > 100');
     const over = await api('POST', '/api/commissions/rules', { dentistId: dra, calcType: 'PORCENTAJE', value: 30, base: 'REALIZADO', validFrom: today }, admin);
     expect(over.status === 409 && over.body.code === 'REGLA_SUPERPUESTA', 'regla general superpuesta: ' + over.status);
-    // Repetible: desactiva la regla E2E que haya quedado de una corrida anterior.
     for (const r of ((await api('GET', '/api/commissions/rules', undefined, admin)).body || [])) {
       if (r.notes === 'E2E' && r.active && r.procedure?.id === pid('OPE-002') && r.dentist?.id === dra) {
         await api('PUT', `/api/commissions/rules/${r.id}`, { dentistId: dra, procedureId: r.procedure.id, calcType: r.calcType, value: r.value, base: r.base,
@@ -217,7 +199,6 @@ async function completoE2E(BASE, NOTIF = BASE.replace(/:(\d+)$/, (m, p) => ':' +
     expect(r.body.settlement.status === 'PARCIAL' && r.body.settlement.pendingAmount == 50, 'parcial');
     r = await api('POST', `/api/commissions/settlements/${set.id}/payouts`, { amount: 50, method: 'EFECTIVO' }, admin);
     expect(r.body.settlement.status === 'PAGADA' && r.body.payouts.length === 2, 'pagada');
-    // Cada pago al odontólogo quedó como egreso de caja (Honorarios) y anular el egreso revierte el pago.
     const day = (await api('GET', '/api/cash/today', undefined, admin)).body;
     const hon = (day.detail || []).filter((d) => d.type === 'EGRESO' && String(d.concept || '').includes('liquidación N.° ' + set.id));
     expect(hon.length === 2, 'egresos de honorarios ' + hon.length);
@@ -234,7 +215,6 @@ async function completoE2E(BASE, NOTIF = BASE.replace(/:(\d+)$/, (m, p) => ':' +
     return 'S/ 40 + S/ 50 → pagada';
   });
 
-  // ---------------------------------------------------------------- HU-19 / 20 / 21 indicadores
   await check('HU-19', 'Ingresos por período con comparación y desgloses', async () => {
     const r = await api('GET', `/api/reports/income?from=${daysAgo(89)}&to=${today}`, undefined, director);
     expectStatus(r, 200, 'ingresos');
@@ -260,11 +240,9 @@ async function completoE2E(BASE, NOTIF = BASE.replace(/:(\d+)$/, (m, p) => ':' +
     return `${r.doneCount} realizados · ${r.pendingCount} pendientes · avance ${r.completionRate} %`;
   });
 
-  // ---------------------------------------------------------------- HU-22 app del paciente
   let pacToken;
   await check('HU-22', 'Activar la cuenta con código y fecha de nacimiento', async () => {
     const wrong = await api('POST', '/api/portal/auth/code', { docType: 'DNI', docNumber: dni, birthDate: '1980-01-01' });
-    // v2.19.3: un solo mensaje para documento inexistente o fecha distinta (no revela quién es paciente)
     expect(wrong.status === 400 && wrong.body.code === 'DATOS_NO_COINCIDEN' && !wrong.body.demoCode, 'fecha incorrecta: debe avisar que no coincide');
     const noDoc = await api('POST', '/api/portal/auth/code', { docType: 'DNI', docNumber: '11111111', birthDate: birth });
     expect(noDoc.status === 400 && noDoc.body.code === 'DATOS_NO_COINCIDEN', 'documento inexistente: debe avisar');
@@ -302,7 +280,6 @@ async function completoE2E(BASE, NOTIF = BASE.replace(/:(\d+)$/, (m, p) => ':' +
     expect(acc.status === 200 && acc.body.inFavor !== undefined, 'cuenta');
   });
 
-  // ---------------------------------------------------------------- HU-23 / HU-24 notificaciones
   const notifs = async () => (await api('GET', `/api/patients/${pat.id}/notifications`, undefined, recep)).body;
   const waitFor = async (pred, ms = 8000) => { const t = Date.now(); let n; while (Date.now() - t < ms) { n = await notifs(); if (pred(n)) return n; await sleep(500); } return n; };
   await check('HU-23', 'Recordatorio programado 24 h antes en el microservicio', async () => {

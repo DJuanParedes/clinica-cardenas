@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/** HU-04, HU-05 y HU-06. El acceso a la historia clínica se restringe por rol en el servidor. */
 @RestController
 @RequestMapping("/api")
 public class ClinicalController {

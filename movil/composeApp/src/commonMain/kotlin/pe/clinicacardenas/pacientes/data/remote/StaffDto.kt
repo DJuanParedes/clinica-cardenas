@@ -3,8 +3,6 @@ package pe.clinicacardenas.pacientes.data.remote
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/* Modelos del API del personal (/api). Solo los campos que usa la app; el resto se ignora. */
-
 @Serializable
 data class StaffLoginRequest(val username: String, val password: String, val code: String? = null)
 

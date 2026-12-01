@@ -16,12 +16,6 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.*;
 
-/**
- * v2.5: periodontograma (examen periodontal completo). Por pieza FDI: ausente, implante, movilidad (0–3), furca
- * (0–3, molares) y en cada cara (vestibular y palatina/lingual) tres sitios —distal, medio y mesial— con margen
- * gingival (mm; positivo = recesión), profundidad de sondaje (mm), sangrado al sondaje y placa.
- * Calcula índice de placa (O'Leary, %IP), sangrado al sondaje (%SAS), sondaje medio y sitios con bolsa (≥ 4 mm).
- */
 @Service
 public class PeriodontogramService {
 
@@ -112,7 +106,6 @@ public class PeriodontogramService {
         return get(patientId, id);
     }
 
-    /** Solo piezas FDI válidas y valores en rango; las caras de una pieza ausente no cuentan. */
     static Map<String, Tooth> normalize(Map<String, Tooth> in) {
         Map<String, Tooth> out = new LinkedHashMap<>();
         Map<String, String> e = new LinkedHashMap<>();

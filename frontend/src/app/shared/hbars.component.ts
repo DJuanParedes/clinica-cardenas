@@ -3,7 +3,6 @@ import { soles } from '../core/format';
 
 export interface HBarItem { name: string; value: number; note?: string; }
 
-/** Ranking con barras horizontales (participación de cada elemento sobre el mayor). */
 @Component({
   selector: 'app-hbars',
   standalone: true,

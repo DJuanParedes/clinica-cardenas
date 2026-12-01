@@ -1,5 +1,4 @@
 #!/bin/bash
-# Instala (o reinstala) el sistema en el servidor. Ejecutar como root:  sudo bash /opt/clinica/deploy/instalar.sh
 set -euo pipefail
 export HOME=${HOME:-/root}
 cd "$(dirname "$0")/.."
@@ -12,19 +11,14 @@ DOMINIO_AUTO="${IP//./-}.sslip.io"   # dominio gratis que apunta a la IP del ser
 
 if [ ! -f .env ]; then
   cat > .env <<ENV
-# Generado por deploy/instalar.sh el $(date '+%F %T'). No se sube a GitHub.
 DOMINIO=$DOMINIO_AUTO
 DB_PASSWORD=$(rand 24)
 DB_ROOT_PASSWORD=$(rand 24)
 JWT_SECRET=$(rand 64)
-# contraseña inicial de los usuarios del personal (cámbiala desde la web)
 APP_SEED_PASSWORD=$(rand 12)
-# en internet no se muestran los códigos de recuperación en pantalla
 APP_DEMO_MODE=false
 APP_SEED_DEMO=true
-# WhatsApp y correo reales: completar con deploy/configurar-mensajes.sh
 DESTINOS_REALES=pacientes
-# token para verificar el webhook de WhatsApp en Meta (https://DOMINIO/webhook/whatsapp)
 WA_VERIFY_TOKEN=$(rand 24)
 ENV
 fi
@@ -37,7 +31,6 @@ git config --system --add safe.directory "$DIR"  # system: también vale para el
 
 $COMPOSE up -d --build --remove-orphans
 
-# Actualización automática desde GitHub cada 5 minutos y copia de la base de datos todos los días a las 3:00 a. m.
 cat > /etc/systemd/system/clinica-actualizar.service <<UNIT
 [Unit]
 Description=Actualiza la clínica desde GitHub

@@ -6,7 +6,6 @@ import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Promociones: el precio final nunca es negativo y se redondea a céntimos. */
 class PromocionesTest {
 
     private static BigDecimal b(String v) { return new BigDecimal(v); }

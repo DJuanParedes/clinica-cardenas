@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-/** Paciente que espera un espacio en la agenda (se le avisa si alguien cancela). */
 @Entity
 @Table(name = "waitlist")
 public class WaitlistEntry {

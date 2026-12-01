@@ -12,7 +12,6 @@ import pe.clinicacardenas.files.FileService;
 import java.time.LocalDate;
 import java.util.Map;
 
-/** App del paciente: reservas, avisos, pagos en línea, documentos y encuesta. */
 @RestController
 public class PortalExtrasController {
 
@@ -44,7 +43,6 @@ public class PortalExtrasController {
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> book(Authentication auth, @RequestBody PortalExtrasService.BookRequest req,
                                     @RequestHeader(value = "Idempotency-Key", required = false) String key) {
-        // v2.12: la app reintenta las reservas hechas sin conexión; con la misma clave no se duplican.
         return idempotency.run(key, "portal.book", auth.getName(), () -> service.book(auth.getName(), req));
     }
 
@@ -100,7 +98,6 @@ public class PortalExtrasController {
         return service.rate(auth.getName(), req);
     }
 
-    /** Boleta o factura en PDF con enlace temporal firmado (se abre en el visor del teléfono). */
     @GetMapping("/api/public/invoices/{token}")
     public ResponseEntity<byte[]> invoicePdf(@PathVariable String token) {
         Long id = files.resolveId("/api/public/invoices/", token);

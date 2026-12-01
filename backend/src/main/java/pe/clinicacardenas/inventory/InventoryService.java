@@ -14,12 +14,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 
-/**
- * Inventario de materiales: stock por lotes con fecha de vencimiento (las salidas consumen primero el lote que vence
- * antes, FEFO), compras a proveedores que generan el egreso en caja, consumo automático por procedimiento, alertas
- * de stock bajo y de vencimiento. Todo cambio de stock bloquea la fila del material (SELECT … FOR UPDATE), así dos
- * personas descontando a la vez no pueden dejar el stock negativo ni perder un movimiento.
- */
 @Service
 public class InventoryService {
     private static final String AJUSTE_2 = "AJUSTE";
@@ -30,10 +24,8 @@ public class InventoryService {
     private static final String EXPIRESON = "expiresOn";
     private static final String QUANTITY = "quantity";
 
-
     public static final List<String> MOVE_KINDS = List.of(ENTRADA, SALIDA, AJUSTE_2);
     public static final List<String> CATEGORIES = List.of("INSUMO", "INSTRUMENTAL", MEDICAMENTO);
-    /** Días de anticipación para avisar que un lote está por vencer. */
     public static final int EXPIRY_WARNING_DAYS = 60;
 
     private final InventoryItemRepository items;
@@ -70,7 +62,6 @@ public class InventoryService {
         }
     }
 
-    /** v2.8: costo de lo que sale de los lotes (FEFO) y el primer lote tocado. */
     private record Take(Long lot, BigDecimal cost) {}
 
     public record SupplyRequest(Long itemId, BigDecimal quantity) {}
@@ -100,7 +91,6 @@ public class InventoryService {
                 """);
     }
 
-    /** Lotes con saldo que ya vencieron o vencen en los próximos 60 días. */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> expiring() {
         return expiringInternal();
@@ -231,7 +221,6 @@ public class InventoryService {
         return java.util.Objects.requireNonNull(kh.getKey()).longValue();
     }
 
-    /** Descuenta de los lotes: primero el que vence antes (FEFO); los vencidos no se usan en pacientes. Devuelve el primer lote tocado. */
     private Take consumeLots(InventoryItem i, BigDecimal qty, boolean allowExpired) {
         BigDecimal left = qty;
         BigDecimal cost = BigDecimal.ZERO;
@@ -250,12 +239,10 @@ public class InventoryService {
             cost = cost.add(take.multiply(uc));
             left = left.subtract(take);
         }
-        // Stock sin lote (registros antiguos): se descuenta igual del total, al costo promedio
         if (left.signum() > 0) cost = cost.add(left.multiply(averageCost(i)));
         return new Take(first, cost.setScale(2, RoundingMode.HALF_UP));
     }
 
-    /** Costo promedio actual: valor del stock / cantidad; si no hay, el último costo registrado. */
     BigDecimal averageCost(InventoryItem i) {
         List<BigDecimal> v = jdbc.queryForList("select value_after from inventory_moves where item_id = ? order by id desc limit 1", BigDecimal.class, i.id);
         if (!v.isEmpty() && v.get(0) != null && i.stock.signum() > 0 && v.get(0).signum() > 0)
@@ -263,7 +250,6 @@ public class InventoryService {
         return i.unitCost == null ? BigDecimal.ZERO : i.unitCost;
     }
 
-    /** Valor del stock antes del movimiento; sin historial, el stock actual al último costo. */
     private BigDecimal lastValue(InventoryItem i) {
         List<BigDecimal> v = jdbc.queryForList("select value_after from inventory_moves where item_id = ? order by id desc limit 1", BigDecimal.class, i.id);
         if (v.isEmpty() || v.get(0) == null)
@@ -271,7 +257,6 @@ public class InventoryService {
         return v.get(0);
     }
 
-    /** Ingreso de un lote comprado (lo usa la compra a proveedor). El material ya viene bloqueado. */
     void receive(InventoryItem i, Long purchaseId, BigDecimal q, BigDecimal unitCost, String lotCode, java.time.LocalDate expiresOn, String reason) {
         if (i.tracksExpiry && MEDICAMENTO.equals(i.category) && expiresOn == null) {
             throw ApiException.field("lines", i.name + ": los medicamentos se registran con su fecha de vencimiento.");
@@ -280,7 +265,6 @@ public class InventoryService {
         move(i, ENTRADA, q, reason, null, lot, purchaseId, null, q.multiply(unitCost == null ? BigDecimal.ZERO : unitCost).setScale(2, RoundingMode.HALF_UP), null, null);
     }
 
-    /** Entrega de una solicitud del odontólogo: salida FEFO sin usar lotes vencidos. */
     void deliver(InventoryItem i, BigDecimal q, Long requestId, String reason) {
         if (i.stock.compareTo(q) < 0) {
             throw ApiException.field(QUANTITY, "Solo hay " + i.stock.stripTrailingZeros().toPlainString() + " " + i.unit + " en stock.");
@@ -321,7 +305,7 @@ public class InventoryService {
         BigDecimal delta = switch (kind) {
             case ENTRADA -> q.abs();
             case SALIDA -> q.abs().negate();
-            default -> q.subtract(i.stock);   // AJUSTE: la cantidad es el stock contado
+            default -> q.subtract(i.stock);
         };
         if (!AJUSTE_2.equals(kind) && q.signum() < 0) throw ApiException.field(QUANTITY, "La cantidad debe ser positiva.");
         if (AJUSTE_2.equals(kind) && q.signum() < 0) throw ApiException.field(QUANTITY, "El stock contado no puede ser negativo.");
@@ -342,7 +326,6 @@ public class InventoryService {
             lot = newLot(i, null, r.lotCode(), r.expiresOn(), delta, uc);
             cost = delta.multiply(uc).setScale(2, RoundingMode.HALF_UP);
         } else if (delta.signum() < 0) {
-            // Una salida manual puede retirar lotes vencidos (para darlos de baja); el consumo clínico no.
             Take t = consumeLots(i, delta.abs(), true);
             lot = t.lot();
             cost = t.cost().negate();
@@ -356,7 +339,6 @@ public class InventoryService {
         move(i, kind, delta, reason, treatmentItemId, lotId, purchaseId, requestId, delta.multiply(averageCost(i)).setScale(2, RoundingMode.HALF_UP), null, null);
     }
 
-    /** {@code cost}: valor que entra (+) o sale (-) del inventario con este movimiento. */
     private void move(InventoryItem i, String kind, BigDecimal delta, String reason, Long treatmentItemId,
                       Long lotId, Long purchaseId, Long requestId, BigDecimal cost, Long patientId, Long procedureId) {
         BigDecimal before = lastValue(i);
@@ -375,7 +357,6 @@ public class InventoryService {
         m.requestId = requestId;
         m.totalCost = cost == null ? BigDecimal.ZERO : cost.setScale(2, RoundingMode.HALF_UP);
         m.unitCost = delta.signum() == 0 ? null : m.totalCost.abs().divide(delta.abs(), 4, RoundingMode.HALF_UP);
-        // sin stock no queda valor (evita restos por redondeo)
         m.valueAfter = i.stock.signum() <= 0 ? BigDecimal.ZERO : before.add(m.totalCost).max(BigDecimal.ZERO);
         m.patientId = patientId;
         m.procedureId = procedureId;
@@ -388,8 +369,6 @@ public class InventoryService {
     public List<InventoryMove> moves(Long id) {
         return moves.findTop50ByItemIdOrderByIdDesc(id);
     }
-
-    // ------------------------------------------------------------------ consumo por procedimiento
 
     @Transactional(readOnly = true)
     public List<Map<String, Object>> supplies() {
@@ -406,7 +385,6 @@ public class InventoryService {
                 """);
     }
 
-    /** v2.10: kit del procedimiento de un ítem del plan y catálogo de materiales, para marcar lo usado en la atención. */
     @Transactional(readOnly = true)
     public Map<String, Object> usageForm(Long treatmentItemId) {
         List<Long> proc = jdbc.queryForList("select procedure_id from treatment_items where id = ?", Long.class, treatmentItemId);
@@ -437,11 +415,9 @@ public class InventoryService {
         return suppliesInternal();
     }
 
-    /** Al marcar un procedimiento como realizado se descuentan sus materiales (una sola vez). */
     @EventListener
     public void onTreatmentDone(TreatmentItemDone e) {
         if (moves.existsByTreatmentItemIdAndKind(e.treatmentItemId(), "CONSUMO")) return;
-        // v2.10: lo que el odontólogo marcó como usado en esta atención; si no indicó nada, el kit estándar.
         List<Map<String, Object>> rows = e.used() != null
                 ? e.used().stream().filter(u -> u.itemId() != null && u.quantity() != null && u.quantity().signum() > 0)
                     .map(u -> Map.<String, Object>of("item_id", u.itemId(), QUANTITY, u.quantity())).toList()
@@ -452,7 +428,6 @@ public class InventoryService {
         for (Map<String, Object> r : rows) {
             Long itemId = ((Number) r.get("item_id")).longValue();
             BigDecimal q = new BigDecimal(String.valueOf(r.get(QUANTITY)));
-            // El stock nunca queda negativo: se descuenta lo que hay y se deja constancia de lo que faltó.
             items.lockById(itemId).ifPresent(i -> {
                 BigDecimal used = q.min(i.stock.max(BigDecimal.ZERO));
                 String why = e.description();

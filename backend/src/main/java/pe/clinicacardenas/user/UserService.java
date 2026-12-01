@@ -33,7 +33,6 @@ public class UserService {
     private static final String PHONE_2 = "phone";
     private static final String USERNAME_2 = "username";
 
-
     private static final Pattern USERNAME = Pattern.compile("^[a-zA-Z0-9._-]{3,40}$");
     private static final Pattern EMAIL = pe.clinicacardenas.common.Emails.PATTERN;
     private static final String[] COLORS = {"#00A3D4", "#F08A00", "#1E5FAE", "#7A4FC9", "#217A4A", "#C2410C"};
@@ -79,8 +78,6 @@ public class UserService {
 
     public record ScheduleBlock(int weekday, String start, String end) {}
 
-    // ------------------------------------------------------------------ consultas
-
     @Transactional(readOnly = true)
     public List<Map<String, Object>> list() {
         List<Map<String, Object>> out = new ArrayList<>();
@@ -119,8 +116,6 @@ public class UserService {
         });
         return m;
     }
-
-    // ------------------------------------------------------------------ escritura
 
     private void validate(UserRequest r, boolean creating, Long id) {
         Map<String, String> errors = new LinkedHashMap<>();
@@ -225,8 +220,6 @@ public class UserService {
         return r.accessRole() == null || r.accessRole().isBlank() || r.accessRole().equals(r.role().name()) ? null : r.accessRole();
     }
 
-    // ------------------------------------------------------------------ mi perfil (cada usuario)
-
     @Transactional
     public Map<String, Object> updateOwnProfile(ProfileRequest r) {
         User u = users.findByUsernameIgnoreCase(CurrentUser.usernameOrSystem()).orElseThrow(() -> ApiException.notFound(EL_USUARIO));
@@ -246,7 +239,6 @@ public class UserService {
         return view(u);
     }
 
-    /** Cambio de contraseña por el propio usuario: exige la actual. */
     @Transactional
     public void changeOwnPassword(PasswordChange r) {
         User u = users.findByUsernameIgnoreCase(CurrentUser.usernameOrSystem()).orElseThrow(() -> ApiException.notFound(EL_USUARIO));
@@ -279,7 +271,6 @@ public class UserService {
         }
     }
 
-    /** Horario por defecto: L-V 09:00-13:00 y 15:00-19:00, sábado 09:00-13:00. */
     public void defaultSchedule(Long dentistId) {
         for (int day = 1; day <= 5; day++) {
             schedules.save(new DentistSchedule(dentistId, day, LocalTime.of(9, 0), LocalTime.of(13, 0)));
@@ -327,7 +318,6 @@ public class UserService {
         return view(u);
     }
 
-    /** Un odontólogo con citas por atender no se desactiva: esas citas quedarían sin profesional. */
     private void ensureNoPendingAppointments(Dentist d, String action) {
         List<Appointment> pending = appointments.findPendingForDentist(d.id, Dates.now(), AppointmentStatus.PENDING);
         if (!pending.isEmpty()) {
@@ -336,8 +326,6 @@ public class UserService {
                     + "). Reprográmalas con otro odontólogo o cancélalas antes de " + action + ".");
         }
     }
-
-    // ------------------------------------------------------------------ horarios
 
     @Transactional(readOnly = true)
     public List<DentistSchedule> schedules(Long dentistId) {
@@ -360,7 +348,6 @@ public class UserService {
                 throw ApiException.badRequest(HORARIO_INVALIDO, "Usa el formato HH:mm en los horarios.");
             }
             if (!e.isAfter(s)) throw ApiException.badRequest(HORARIO_INVALIDO, "La hora de fin debe ser posterior al inicio.");
-            // Las citas empiezan en bloques de 15 minutos: un horario de 9:10 ofrecería horas que luego se rechazan.
             if (s.getMinute() % 15 != 0 || e.getMinute() % 15 != 0 || s.getSecond() != 0 || e.getSecond() != 0) {
                 throw ApiException.badRequest(HORARIO_INVALIDO, "Usa horas en bloques de 15 minutos (por ejemplo 09:00, 09:15, 13:30).");
             }
@@ -371,7 +358,6 @@ public class UserService {
             }
             parsed.add(new DentistSchedule(dentistId, b.weekday(), s, e));
         }
-        // Las citas futuras no pueden quedar fuera del nuevo horario.
         List<Appointment> outside = new ArrayList<>();
         for (Appointment a : appointments.findPendingForDentist(dentistId, Dates.now(), AppointmentStatus.PENDING)) {
             int wd = a.startAt.getDayOfWeek().getValue();

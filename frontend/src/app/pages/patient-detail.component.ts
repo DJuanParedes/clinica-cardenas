@@ -393,7 +393,6 @@ export class PatientDetailComponent implements OnChanges {
   relLabel(r?: string) { return r === 'PADRE' ? 'Padre' : r === 'MADRE' ? 'Madre' : 'Tutor legal'; }
   consentChannel(c?: string) { return c === 'APP' ? 'en la app' : c === 'PORTAL' ? 'en el portal' : 'presencial en recepción'; }
 
-  /** Documento de consentimiento listo para imprimir y firmar: datos del paciente (o su representante), texto vigente y firmas. */
   printConsent() {
     const p: any = this.p;
     if (!p) return;

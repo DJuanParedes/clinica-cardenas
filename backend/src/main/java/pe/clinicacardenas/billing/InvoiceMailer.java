@@ -14,18 +14,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-/**
- * Envía al cliente la representación impresa del comprobante por correo, con el XML firmado adjunto
- * (RS 097-2012/SUNAT: el emisor electrónico debe poner el comprobante a disposición del adquiriente).
- * En la pantalla no se muestra el XML: es un archivo técnico, el cliente recibe el documento legible.
- */
 @Service
 public class InvoiceMailer {
     private static final String TD_TD_STYLE_PADDING_6PX_TEXT_ALIGN_RIGHT = "</td><td style='padding:6px;text-align:right;border-bottom:1px solid #eee'>";
     private static final String AMOUNTINWORDS = "amountInWords";
     private static final String COMPANY = "company";
     private static final String ITEMS = "items";
-
 
     private static final Pattern EMAIL = pe.clinicacardenas.common.Emails.PATTERN;
 
@@ -37,7 +31,6 @@ public class InvoiceMailer {
     @org.springframework.beans.factory.annotation.Value("${app.notifications.clinic-phone:987 654 000}")
     private String phone;
 
-    /** PDF con formato SUNAT para descargar o imprimir desde la caja. */
     public byte[] pdf(Long id) {
         Invoice inv = billing.get(id);
         @SuppressWarnings("unchecked")

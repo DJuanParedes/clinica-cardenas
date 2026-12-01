@@ -28,7 +28,6 @@ public class InventoryMove {
     public Long requestId;
     @Column(name = "created_at")
     public LocalDateTime createdAt;
-    /** v2.8: kardex valorizado. */
     @Column(name = "unit_cost")
     public BigDecimal unitCost;
     @Column(name = "total_cost")

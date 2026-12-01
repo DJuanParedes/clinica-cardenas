@@ -12,7 +12,6 @@ import { TableSearchComponent } from '../shared/table-search.component';
 import { ModalComponent } from '../shared/modal.component';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** Caja del día: cobros (HU-13) y egresos (HU-15) del turno. */
 @Component({
     selector: 'app-cash',
     imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, IconComponent, ModalComponent, PagerComponent, TableSearchComponent],
@@ -248,7 +247,6 @@ export class CashComponent implements OnInit {
     this.loadCashAvailable(Number(d.method === 'EFECTIVO' ? d.amount : 0));
   }
 
-  /** v2.20: efectivo que debería haber en caja ese día (fondo + cobros − egresos en efectivo), para avisar antes de dejarla en negativo. */
   cashAvailable: number | null = null;
   loadCashAvailable(own = 0) {
     this.cashAvailable = null;

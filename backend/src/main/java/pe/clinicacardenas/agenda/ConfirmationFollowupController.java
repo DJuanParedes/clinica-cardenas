@@ -15,15 +15,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Citas que el paciente aún no confirma. El paciente confirma hasta 2 horas antes (app, portal o respondiendo "1");
- * pasado ese plazo la cita aparece en rojo para que recepción lo llame y registre el resultado de la llamada.
- * Se muestran las de las próximas 24 horas, primero las vencidas.
- */
 @RestController
 public class ConfirmationFollowupController {
     private static final String OVERDUE = "overdue";
-
 
     private final JdbcTemplate jdbc;
     private final AgendaService agenda;
@@ -59,7 +53,6 @@ public class ConfirmationFollowupController {
 
     public record CallResult(String result, String note) {}
 
-    /** Resultado de la llamada de recepción: confirmó, no contesta (queda la nota) o pide cambiar. */
     @jakarta.persistence.PersistenceContext
     private jakarta.persistence.EntityManager em;
 
@@ -86,7 +79,6 @@ public class ConfirmationFollowupController {
             jdbc.update("update appointments set reschedule_requested_at = ? where id = ?", Dates.now(), id);
         }
         audit.register("CITA", id, "LLAMADA", text);
-        // changeStatus guarda con JPA: se vuelca a la base antes de releer la lista con SQL en esta misma transacción.
         em.flush();
         return unconfirmed();
     }

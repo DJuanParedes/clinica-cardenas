@@ -10,7 +10,6 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
-/** Cobros en línea con Mercado Pago: caja, portal/app del paciente y el webhook público. */
 @RestController
 public class OnlineChargeController {
 
@@ -19,8 +18,6 @@ public class OnlineChargeController {
     public OnlineChargeController(OnlineChargeService service) {
         this.service = service;
     }
-
-    // ---------- caja (personal con permiso de cobro)
 
     @GetMapping("/api/cash/online/config")
     public Map<String, Object> config() {
@@ -58,8 +55,6 @@ public class OnlineChargeController {
         return service.sendWhatsapp(id);
     }
 
-    // ---------- paciente (portal web y app)
-
     public record PortalRequest(BigDecimal amount) {}
 
     @GetMapping("/api/portal/payments/online/config")
@@ -78,8 +73,6 @@ public class OnlineChargeController {
     public Map<String, Object> portalStatus(Authentication auth, @PathVariable long id) {
         return service.status(id, PortalService.patientIdFrom(auth.getName()));
     }
-
-    // ---------- webhook de Mercado Pago (público: valida firma y verifica el pago con la API)
 
     @PostMapping("/api/public/mercadopago/webhook")
     public Map<String, Object> webhook(@RequestParam(name = "type", required = false) String type,

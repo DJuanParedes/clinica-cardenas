@@ -30,13 +30,6 @@ import java.security.cert.X509Certificate;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Firma digital del comprobante como la exige SUNAT: XMLDSig enveloped, RSA-SHA256,
- * con Id "SignatureSP" dentro de ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent.
- * El certificado se configura con app.sunat.certificado (PKCS12 / .pfx). Por defecto usa un
- * certificado de demostración autofirmado: para producción reemplázalo por el certificado
- * digital tributario de la clínica.
- */
 @Component
 public class XmlSigner {
 
@@ -91,7 +84,6 @@ public class XmlSigner {
 
             String digest = ((Element) doc.getElementsByTagNameNS(XMLSignature.XMLNS, "DigestValue").item(0)).getTextContent();
 
-            // Sin acceso a DTD ni hojas de estilo externas (evita XXE al serializar el XML firmado).
             TransformerFactory tf = TransformerFactory.newInstance();
             tf.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
             tf.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "");

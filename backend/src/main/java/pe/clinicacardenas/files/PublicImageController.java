@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 
-/** Sirve las fotos de productos y odontólogos (nombre aleatorio; nunca datos de pacientes). */
 @RestController
 public class PublicImageController {
 

@@ -11,7 +11,6 @@ import org.koin.compose.koinInject
 import pe.clinicacardenas.pacientes.ui.components.PrimaryButton
 import pe.clinicacardenas.pacientes.ui.theme.Brand
 
-/** En iOS el módulo se abre en el navegador (Safari), con el mismo usuario de la web. */
 @Composable
 actual fun ClinicWebView(url: String, token: String, userJson: String, onExit: () -> Unit, modifier: Modifier) {
     val platform = koinInject<PlatformActions>()

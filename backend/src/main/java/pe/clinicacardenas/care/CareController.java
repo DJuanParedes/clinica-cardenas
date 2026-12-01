@@ -88,10 +88,6 @@ public class CareController {
         return service.satisfaction(days);
     }
 
-    /**
-     * Mensajes del paciente por WhatsApp (los reenvía el microservicio de notificaciones). "1" / "2" los resuelve la
-     * agenda; lo demás lo contesta el asistente virtual o queda para el personal (página Mensajes).
-     */
     @PostMapping("/internal/whatsapp/reply")
     public Map<String, Object> reply(@RequestHeader(value = "X-Webhook-Token", required = false) String token,
                                      @RequestBody CareService.ReplyRequest req) {

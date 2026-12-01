@@ -22,7 +22,6 @@ public class JwtService {
 
     private final SecretKey key;
     private final long expirationMinutes;
-    /** Tokens cerrados con "Cerrar sesión" (jti -> expiración). */
     private final Map<String, Instant> revoked = new ConcurrentHashMap<>();
 
     public JwtService(@Value("${app.jwt.secret}") String secret,
@@ -55,7 +54,6 @@ public class JwtService {
                 .compact();
     }
 
-    /** Devuelve los claims si el token es válido y no fue revocado; null en otro caso. */
     public Claims parse(String token) {
         try {
             Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();

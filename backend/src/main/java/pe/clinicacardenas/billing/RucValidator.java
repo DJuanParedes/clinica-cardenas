@@ -1,6 +1,5 @@
 package pe.clinicacardenas.billing;
 
-/** Validación de RUC peruano (11 dígitos, prefijo válido y dígito verificador módulo 11). */
 public final class RucValidator {
     private static final int[] WEIGHTS = {5, 4, 3, 2, 7, 6, 5, 4, 3, 2};
 

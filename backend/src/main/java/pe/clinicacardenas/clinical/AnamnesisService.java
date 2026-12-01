@@ -15,11 +15,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 
-/**
- * v2.5: anamnesis por plantillas (Odontología, Odontopediatría, Endodoncia… editables por la clínica) y signos
- * vitales. Las respuestas "Sí" en preguntas marcadas como alerta, y la presión arterial fuera de rango, se muestran
- * como alertas en la ficha antes de atender.
- */
 @Service
 public class AnamnesisService {
     private static final String ANAMNESIS = "ANAMNESIS";
@@ -29,7 +24,6 @@ public class AnamnesisService {
     private static final String DIASTOLIC = "diastolic";
     private static final String QUESTIONS = "questions";
     private static final String SYSTOLIC = "systolic";
-
 
     public static final Set<String> TYPES = Set.of("TEXT", YES_NO, CHOICE);
 
@@ -51,8 +45,6 @@ public class AnamnesisService {
 
     public record VitalsRequest(LocalDateTime takenAt, Integer systolic, Integer diastolic, Integer heartRate, Integer respRate,
                                 BigDecimal temperature, Integer spo2, BigDecimal weight, Integer height, Integer glucose, String notes) {}
-
-    // ------------------------------------------------------------------ plantillas
 
     public List<Map<String, Object>> templates(boolean all) {
         List<Map<String, Object>> rows = jdbc.queryForList("select id, code, name, specialty, questions, active, sort_order as sortOrder, updated_at as updatedAt, updated_by as updatedBy"
@@ -111,8 +103,6 @@ public class AnamnesisService {
         return templates(true).stream().filter(t -> fid.equals(((Number) t.get("id")).longValue())).findFirst().orElseThrow();
     }
 
-    // ------------------------------------------------------------------ fichas del paciente
-
     public List<Map<String, Object>> records(Long patientId) {
         List<Map<String, Object>> rows = jdbc.queryForList("""
                 select id, template_id as templateId, template_name as templateName, questions, answers, alerts,
@@ -142,7 +132,6 @@ public class AnamnesisService {
             List<Map<String, Object>> old = jdbc.queryForList("select template_id, template_name, questions, created_at, created_by from anamnesis_records where id = ? and patient_id = ?", recordId, patientId);
             if (old.isEmpty()) throw ApiException.notFound("La ficha");
             LocalDateTime created = ldt(old.get(0).get("created_at"));
-            // Lo registrado es parte de la historia clínica: se corrige el mismo día; después se crea una ficha nueva.
             if (created.toLocalDate().isBefore(Dates.today())) {
                 throw ApiException.badRequest("FICHA_CERRADA", "Esta ficha es de otro día y ya forma parte de la historia. Registra una nueva.");
             }
@@ -182,8 +171,6 @@ public class AnamnesisService {
         }
         return Map.of("records", records(patientId), "alerts", alerts(patientId));
     }
-
-    // ------------------------------------------------------------------ signos vitales
 
     public List<Map<String, Object>> vitals(Long patientId) {
         List<Map<String, Object>> rows = jdbc.queryForList("""
@@ -246,7 +233,6 @@ public class AnamnesisService {
         return vitals(patientId);
     }
 
-    /** Valores fuera de rango para un adulto (referencia: OMS / guías de manejo odontológico del paciente médicamente comprometido). */
     static List<String> flags(Map<String, Object> v) {
         List<String> f = new ArrayList<>();
         Integer s = num(v.get(SYSTOLIC));
@@ -267,9 +253,6 @@ public class AnamnesisService {
         return f;
     }
 
-    // ------------------------------------------------------------------ alertas para la ficha
-
-    /** Alertas vigentes: la última ficha de cada plantilla y los signos vitales de los últimos 30 días. */
     public List<String> alerts(Long patientId) {
         List<String> out = new ArrayList<>(jdbc.queryForList("""
                 select r.alerts from anamnesis_records r
@@ -284,8 +267,6 @@ public class AnamnesisService {
         }
         return out;
     }
-
-    // ------------------------------------------------------------------ utilidades
 
     private void exists(Long patientId) {
         Integer c = jdbc.queryForObject("select count(*) from patients where id = ?", Integer.class, patientId);

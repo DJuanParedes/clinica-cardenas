@@ -46,7 +46,6 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     List<Appointment> findByPatientIdOrderByStartAtDesc(Long patientId);
 
-    /** Citas pendientes (no cerradas) de un odontólogo desde una fecha: para no dejarlas huérfanas. */
     @Query("""
            select a from Appointment a
            where a.dentist.id = :dentistId and a.startAt >= :from

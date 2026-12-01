@@ -9,7 +9,6 @@ import { PagerComponent, pageOf } from '../shared/pager.component';
 
 import { OnlyDirective } from '../shared/only.directive';
 import { DeleteButtonComponent } from '../shared/delete-button.component';
-/** El odontólogo pide materiales; recepción los entrega desde Inventario. No ve costos ni proveedores. */
 @Component({
     selector: 'app-supply-requests',
     imports: [DeleteButtonComponent, OnlyDirective, FormsModule, IconComponent, ModalComponent, PagerComponent],

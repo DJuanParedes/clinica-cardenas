@@ -51,7 +51,6 @@ import pe.clinicacardenas.pacientes.ui.theme.Brand
 
 data class HistoryState(val loading: Boolean = true, val data: TreatmentsDto? = null, val error: String? = null)
 
-/** Mi historia: planes de tratamiento, qué se me realizó y cuándo, cuánto pagué por cada cosa y mi ficha clínica. */
 class HistoryViewModel(private val repo: ClinicRepository) : ViewModel() {
     private val _state = MutableStateFlow(HistoryState())
     val state: StateFlow<HistoryState> = _state.asStateFlow()

@@ -15,18 +15,11 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * v2.6: motor de plantillas de mensajes. Cada aviso al paciente (cita registrada, recordatorios, agradecimiento,
- * encuesta, reserva web…) sale de una plantilla editable con variables entre llaves. Al guardar se rechazan
- * variables desconocidas y botones inválidos (WhatsApp admite hasta 3 botones de 20 caracteres).
- */
 @Service
 public class MessageTemplateService {
     private static final String BUTTONS = "buttons";
     private static final String SUBJECT = "subject";
 
-
-    /** Variables que se pueden usar en cualquier plantilla y un ejemplo para la vista previa. */
     private static final Map<String, String> VARIABLES_EDIT = new LinkedHashMap<>();
     public static final Map<String, String> VARIABLES = java.util.Collections.unmodifiableMap(VARIABLES_EDIT);
     static {
@@ -118,7 +111,6 @@ public class MessageTemplateService {
         return get(code);
     }
 
-    /** Vista previa con datos de ejemplo (o el texto que se está editando, antes de guardarlo). */
     public Map<String, Object> preview(String code, String body, String subject) {
         Map<String, Object> t = get(code);
         String b = body == null ? (String) t.get("body") : body;
@@ -134,7 +126,6 @@ public class MessageTemplateService {
                 buttons((String) t.get(BUTTONS)), !Objects.equals(t.get("body"), t.get("default_body")));
     }
 
-    /** Envíos de una plantilla (o de todas): base del historial. */
     public List<Map<String, Object>> history(String code, String status, String q, int limit) {
         StringBuilder sql = new StringBuilder("""
                 select n.id, n.template_code as templateCode, n.type, n.operation, n.channel, n.destination, n.status, n.scheduled_for as scheduledFor,
@@ -171,7 +162,6 @@ public class MessageTemplateService {
         List<String> out = new ArrayList<>();
         Matcher m = VAR.matcher(text == null ? "" : text);
         while (m.find()) if (!VARIABLES.containsKey(m.group(1)) && !out.contains(m.group(1))) out.add(m.group(1));
-        // llaves con mayúsculas, espacios o tildes tampoco son variables válidas
         Matcher odd = Pattern.compile("\\{([^}]*)\\}").matcher(text == null ? "" : text);
         while (odd.find()) if (!odd.group(1).matches("[a-z_]+") && !out.contains(odd.group(1))) out.add(odd.group(1));
         return out;

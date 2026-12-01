@@ -12,7 +12,6 @@ import { PatientPickerComponent } from '../shared/patient-picker.component';
 import { OnlyDirective } from '../shared/only.directive';
 const WEEK = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
-/** HU-07 programar cita según disponibilidad · HU-08 reprogramar. */
 @Component({
     selector: 'app-appointment-new',
     imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, PatientPickerComponent],
@@ -256,7 +255,6 @@ export class AppointmentNewComponent implements OnInit {
   }
 
   private loadAppointment(id: number) {
-    // Precarga paciente, odontólogo y motivo de la cita a reprogramar.
     this.api.appointment(id).subscribe((a) => {
       this.editing = a;
       this.patient = a.patient;
@@ -304,7 +302,6 @@ export class AppointmentNewComponent implements OnInit {
   }
 
   pickDentist(d: Dentist) { this.dentist = d; this.loadSlots(); }
-  /** Al elegir paciente se recalculan los horarios: se ocultan las horas en que ya tiene cita con otro odontólogo. */
   pickPatient(p: Patient | null) { this.patient = p; this.loadSlots(); }
   pickDate(iso: string) { if (!iso || iso < this.todayIso) return; this.date = iso; this.loadSlots(); }
   pickDuration(m: number) { this.duration = m; this.loadSlots(); }

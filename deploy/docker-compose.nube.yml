@@ -1,8 +1,3 @@
-# Ajustes para el servidor en la nube (Oracle Cloud). Se usa junto con el docker-compose.yml principal:
-#   docker compose -f docker-compose.yml -f deploy/docker-compose.nube.yml up -d --build
-# - Solo la web queda pública, por HTTPS (Caddy obtiene el certificado de Let's Encrypt solo).
-# - La base de datos no se publica a internet. Los paneles se ven en https://DOMINIO/whatsapp-sim/, /sunat-sim/ y
-#   /panel-notificaciones/ con usuario y contraseña del personal; la documentación del API en /api-docs.html.
 services:
   db:
     ports: !reset []
@@ -10,20 +5,16 @@ services:
     ports: !override
       - "127.0.0.1:9082:8090"
     environment:
-      # En internet el panel (https://DOMINIO/sunat-sim/) pide usuario y contraseña del personal.
       AUTH_URL: http://backend:8080/api/auth/login
   notificaciones:
     ports: !override
       - "127.0.0.1:9083:8093"
     environment:
-      # En internet el panel (https://DOMINIO/panel-notificaciones/) pide usuario y contraseña del personal.
       AUTH_URL: http://backend:8080/api/auth/login
-  # Simulador de WhatsApp: el puerto 9084 solo en el propio servidor; desde internet, por https://DOMINIO/whatsapp-sim/
   whatsapp-sim:
     ports: !override
       - "127.0.0.1:9084:8094"
     environment:
-      # En internet el panel (https://DOMINIO/whatsapp-sim/) pide usuario y contraseña del personal.
       AUTH_URL: http://backend:8080/api/auth/login
   backend:
     environment:

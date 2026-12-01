@@ -260,7 +260,6 @@ export class OdontogramComponent implements OnChanges {
   ngOnChanges() {
     this.map.clear();
     for (const e of this.entries || []) this.map.set(e.tooth + e.face, e);
-    // Si solo hay piezas deciduas registradas, abrir en dentición decidua.
     const list = this.entries || [];
     if (list.length && list.every((e) => e.tooth >= 51)) this.setDeciduous(true);
   }
@@ -305,10 +304,9 @@ export class OdontogramComponent implements OnChanges {
     return SHAPES.molar;
   }
 
-  /** Mapea la posición dibujada a la cara anatómica según arcada y lado. */
   private facesFor(n: number, upper: boolean): { pos: Pos; face: string; d: string }[] {
     const q = Math.floor(n / 10);
-    const patientRight = q === 1 || q === 4 || q === 5 || q === 8; // se dibuja a la izquierda
+    const patientRight = q === 1 || q === 4 || q === 5 || q === 8;
     const map: Record<Pos, string> = {
       top: upper ? 'V' : 'L',
       bottom: upper ? 'L' : 'V',

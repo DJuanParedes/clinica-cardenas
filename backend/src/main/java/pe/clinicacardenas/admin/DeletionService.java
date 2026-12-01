@@ -12,14 +12,6 @@ import pe.clinicacardenas.security.CurrentUser;
 import java.util.*;
 import java.util.function.BiConsumer;
 
-/**
- * v2.11: eliminación definitiva de registros, solo para el administrador (permiso ELIMINAR_REGISTROS).
- *
- * <p>Antes de borrar se arma un plan recorriendo las llaves foráneas de la base: lo que depende del registro se borra
- * con él, las referencias opcionales se dejan en blanco y lo que la ley u otra regla obliga a conservar (comprobantes
- * enviados a SUNAT, Libro de Reclamaciones, consentimientos firmados, pagos vigentes, días de caja cerrados) impide el
- * borrado y se explica por qué. Todo lo borrado se guarda completo en deleted_records (la papelera).</p>
- */
 @Service
 public class DeletionService {
     private static final String IN = " in (";
@@ -33,11 +25,8 @@ public class DeletionService {
     private static final String TREATMENT_ITEMS = "treatment_items";
     private static final String TREATMENT_PLANS = "treatment_plans";
 
-
-    /** Una tabla que referencia a otra. */
     record Ref(String table, String column, boolean nullable) {}
 
-    /** Datos que se conservan siempre: si alguno de estos registros depende de lo que se quiere borrar, no se borra. */
     record Keep(String where, String why) {}
 
     private static final Map<String, Keep> ALWAYS_KEEP = Map.of(
@@ -53,15 +42,9 @@ public class DeletionService {
             TREATMENT_ITEMS, new Keep("invoice_id is not null", "tratamientos ya facturados")
     );
 
-    /**
-     * Referencias opcionales donde dejar el valor en blanco cambiaría su sentido (una regla de comisión o promoción
-     * sin procedimiento pasaría a valer para todos) o dejaría basura (un parentesco sin familiar, una tarea de un
-     * paciente que ya no existe): esas filas se eliminan junto con el registro.
-     */
     private static final Set<String> FORCE_CASCADE = Set.of(
             "commission_rules.procedure_id", "promotions.procedure_id", "patient_relations.related_patient_id", "tasks.patient_id");
 
-    /** Registro que el administrador puede eliminar. */
     record Entity(String key, String title, String table, String pk, String labelSql, Set<String> blockedBy,
                   BiConsumer<Object, Plan> check) {}
 
@@ -115,8 +98,6 @@ public class DeletionService {
         )) entities.put(x.key(), x);
     }
 
-    // ------------------------------------------------------------------ esquema
-
     private void loadSchema() {
         if (refs.get() != null) return;
         Map<String, List<Ref>> m = new HashMap<>();
@@ -132,12 +113,9 @@ public class DeletionService {
         refs.set(m);
     }
 
-    // ------------------------------------------------------------------ plan
-
-    /** Lo que pasaría al eliminar: qué se borra, qué queda sin referencia y qué lo impide. */
     public static class Plan {
-        final List<String[]> deletes = new ArrayList<>();      // tabla, where, parámetros (ids separados por coma)
-        final List<String[]> nulls = new ArrayList<>();        // tabla, columna, where, ids
+        final List<String[]> deletes = new ArrayList<>();
+        final List<String[]> nulls = new ArrayList<>();
         final Map<String, Long> counts = new LinkedHashMap<>();
         final Map<String, Long> unlinked = new LinkedHashMap<>();
         final List<String> blockers = new ArrayList<>();
@@ -239,8 +217,6 @@ public class DeletionService {
         return Arrays.stream(csv.split(",")).map(s -> s.matches("-?\\d+") ? (Object) Long.parseLong(s) : s).toArray();
     }
 
-    // ------------------------------------------------------------------ reglas propias
-
     private void checkPatient(Object id, Plan p) {
         long clinical = count("""
                 select (select count(*) from treatment_plans where patient_id = ?) + (select count(*) from odontogram_entries where patient_id = ?)
@@ -273,7 +249,6 @@ public class DeletionService {
         }
     }
 
-    /** v2.18: una compra se puede eliminar solo si su material no se usó; al eliminarla se descuenta el stock y se anula su egreso. */
     private void checkPurchase(Object id, Plan p) {
         if (count("select count(*) from inventory_lots where purchase_id = ? and remaining < quantity", id) > 0) {
             p.block("Parte del material de esta compra ya se usó. Registra un ajuste de stock en lugar de eliminarla.");
@@ -286,7 +261,6 @@ public class DeletionService {
         p.warn("Se descontará del stock lo que entró con esta compra y se anulará su egreso de caja.");
     }
 
-    /** Revierte el efecto de una compra antes de borrarla: stock, lotes y egreso. */
     private void reversePurchase(Object id) {
         for (Map<String, Object> lot : jdbc.queryForList("select id, item_id, quantity from inventory_lots where purchase_id = ?", id)) {
             Object itemId = lot.get("item_id");
@@ -303,7 +277,6 @@ public class DeletionService {
                  where status = 'VALIDO' and id = (select expense_id from inventory_purchases where id = ?)""", id);
     }
 
-    /** v2.19.4: una orden pagada al laboratorio no deja egresos huérfanos en caja al eliminarse. */
     private void checkLabOrder(Object id, Plan p) {
         if (count("""
                 select count(*) from lab_order_payments lp join expenses e on e.id = lp.expense_id
@@ -321,7 +294,6 @@ public class DeletionService {
                  where status = 'VALIDO' and id in (select expense_id from lab_order_payments where order_id = ?)""", id);
     }
 
-    /** v2.19.4: un material con compras registradas no se borra (se perdería el detalle de esas compras): se desactiva. */
     private void checkItem(Object id, Plan p) {
         if (count("select count(*) from inventory_lots where item_id = ? and purchase_id is not null", id) > 0) {
             p.block("Tiene compras registradas. Desactívalo para que no aparezca, o elimina primero esas compras.");
@@ -333,8 +305,6 @@ public class DeletionService {
             p.block("Ya se emitieron comprobantes con esta serie: ante SUNAT no se puede borrar, solo desactivar.");
         }
     }
-
-    // ------------------------------------------------------------------ API
 
     public List<Map<String, Object>> types() {
         List<Map<String, Object>> out = new ArrayList<>();
@@ -378,7 +348,6 @@ public class DeletionService {
         Plan p = plan(x, id);
         if (!p.blockers.isEmpty()) throw ApiException.conflict("NO_SE_PUEDE_ELIMINAR", String.join(" ", p.blockers));
 
-        // Copia completa antes de borrar.
         Map<String, Object> copy = new LinkedHashMap<>();
         for (String[] d : p.deletes) {
             copy.computeIfAbsent(d[0], k -> new ArrayList<Map<String, Object>>());
@@ -387,7 +356,6 @@ public class DeletionService {
         }
         if ("inventory_purchases".equals(x.table())) reversePurchase(id);
         if (LAB_ORDERS.equals(x.table())) voidLabPayments(id);
-        // v2.20: orden exacto del borrado y filas desvinculadas, para poder restaurar desde la papelera.
         List<Map<String, Object>> order = new ArrayList<>();
         for (String[] d : p.deletes) {
             order.add(Map.of("table", d[0], "rows", jdbc.queryForList("select * from " + d[0] + WHERE + d[1], params(d[2]))));
@@ -424,11 +392,6 @@ public class DeletionService {
         return Map.of("ok", true, "label", label, "summary", summary);
     }
 
-    /**
-     * Las citas y pacientes eliminados no deben seguir recibiendo recordatorios: se anulan los avisos pendientes y,
-     * si el microservicio ya tenía uno programado, se le pide anularlo (igual que al cancelar una cita).
-     */
-    /** Condición y parámetros de los avisos pendientes de las citas/pacientes que se eliminarían; null si no hay. */
     private Object[] pendingMessages(Plan p, String rootTable, Object rootId) {
         List<Object> appts = new ArrayList<>();
         List<Object> patients = new ArrayList<>();
@@ -479,13 +442,8 @@ public class DeletionService {
         return rows;
     }
 
-    /** Borrados que además revirtieron otras cosas (stock, egresos de caja): restaurarlos dejaría cifras dobles. */
     private static final Set<String> NOT_RESTORABLE = Set.of("inventory_purchases", "lab_orders");
 
-    /**
-     * v2.20: devuelve a su lugar lo que se eliminó (con sus mismos identificadores) y vuelve a enlazar lo que había
-     * quedado desvinculado. Si algo ya no cabe (por ejemplo, otro paciente tomó el mismo documento), no restaura nada.
-     */
     @Transactional
     public Map<String, Object> restore(long trashId) {
         List<Map<String, Object>> found = jdbc.queryForList("select * from deleted_records where id = ? for update", trashId);
@@ -509,7 +467,7 @@ public class DeletionService {
         } else {
             for (Map.Entry<String, Object> en : castMap(data.get("deleted")).entrySet()) blocks.add(Map.of("table", en.getKey(), "rows", en.getValue()));
         }
-        Collections.reverse(blocks); // se borró de los hijos al padre: se restaura del padre a los hijos
+        Collections.reverse(blocks);
         int inserted = 0;
         try {
             for (Map<String, Object> b : blocks) {
@@ -522,7 +480,7 @@ public class DeletionService {
                     List<Object> vals = new ArrayList<>();
                     for (Map.Entry<String, Object> c : row.entrySet()) {
                         String type = types.get(c.getKey().toLowerCase(Locale.ROOT));
-                        if (type == null) continue; // columna que ya no existe
+                        if (type == null) continue;
                         cols.add("`" + c.getKey() + "`");
                         vals.add(toDb(c.getValue(), type));
                     }
@@ -564,7 +522,6 @@ public class DeletionService {
         return m;
     }
 
-    /** Convierte lo que Jackson guardó (texto, número de milisegundos o arreglo) al tipo de la columna. */
     static Object toDb(Object v, String type) {
         if (v == null) return null;
         switch (type) {

@@ -28,15 +28,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.regex.Pattern;
 
-/**
- * v2.9: Libro de Reclamaciones virtual.
- * <p>
- * Cumple lo mínimo del Anexo I del DS 011-2011-PCM: datos del proveedor (razón social, RUC, dirección), número
- * correlativo y código de identificación, datos del consumidor (y del padre/madre o apoderado si es menor), bien o
- * servicio contratado, monto, tipo (reclamo o queja), detalle, pedido y observaciones del proveedor. Al registrarse
- * se envía una copia en PDF al correo del consumidor. El plazo de respuesta se cuenta en días hábiles (lunes a
- * viernes sin feriados nacionales). No se condiciona el registro a aceptar la política de privacidad.
- */
 @Service
 public class ComplaintService {
     private static final String N = " N.° ";
@@ -67,7 +58,6 @@ public class ComplaintService {
     private static final String SERVICE = "service";
     private static final String STATUS = "status";
     private static final String TERMDAYS = "termDays";
-
 
     public static final List<String> KINDS = List.of(RECLAMO, "QUEJA");
     public static final List<String> DOC_TYPES = List.of("DNI", "CE", "PASAPORTE", "RUC");
@@ -109,8 +99,6 @@ public class ComplaintService {
 
     public record RespondRequest(String response, String channel, String providerNotes, Boolean sendEmail) {}
 
-    // ------------------------------------------------------------------ datos del proveedor y plazo
-
     public int termDays() {
         try {
             return Math.max(1, Integer.parseInt(setting("reclamos_plazo_dias", "15")));
@@ -130,8 +118,6 @@ public class ComplaintService {
         m.put("nextNumber", String.format("%d-%06d", Dates.today().getYear(), nextNumber(Dates.today().getYear(), false)));
         return m;
     }
-
-    // ------------------------------------------------------------------ registro público
 
     @Transactional
     public Map<String, Object> file(FileRequest r, String ip, String agent) {
@@ -208,7 +194,6 @@ public class ComplaintService {
         long id = Objects.requireNonNull(kh.getKey()).longValue();
         String label = label(year, number);
 
-        // Tarea para recepción/dirección: vence 2 días hábiles antes del plazo legal.
         LocalDate taskDue = subtractBusinessDays(due, 2);
         if (taskDue.isBefore(now.toLocalDate())) taskDue = now.toLocalDate();
         Long taskId = tasks.insert(new TaskService.NewTask(patientId, null, "OTRO",
@@ -246,7 +231,6 @@ public class ComplaintService {
         return out;
     }
 
-    /** Consulta pública: código + número de documento. */
     public Map<String, Object> lookup(String code, String doc) {
         Map<String, Object> c = byCode(code, doc);
         Map<String, Object> out = new LinkedHashMap<>();
@@ -263,8 +247,6 @@ public class ComplaintService {
         if (ids.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "NO_ENCONTRADO", "No encontramos una hoja con ese código y documento.");
         return get(ids.get(0));
     }
-
-    // ------------------------------------------------------------------ módulo interno
 
     public List<Map<String, Object>> list(String status, Integer year, String q) {
         StringBuilder w = new StringBuilder(" where 1=1");
@@ -377,7 +359,6 @@ public class ComplaintService {
         return summary();
     }
 
-    /** Reporte para INDECOPI/SUSALUD: todas las hojas del año en CSV (separado por punto y coma, abre en Excel). */
     public String csv(int year) {
         StringBuilder sb = new StringBuilder("\uFEFFN.°;Código;Tipo;Fecha;Consumidor;Documento;Menor de edad;Apoderado;Domicilio;Teléfono;Correo;"
                 + "Servicio;Monto;Detalle;Pedido;Estado;Plazo;Respondido el;Medio;Respuesta;Observaciones del proveedor\n");
@@ -392,8 +373,6 @@ public class ComplaintService {
         }
         return sb.toString();
     }
-
-    // ------------------------------------------------------------------ PDF de la hoja
 
     public byte[] pdf(Map<String, Object> c) {
         boolean minor = Boolean.TRUE.equals(c.get(MINOR));
@@ -432,9 +411,6 @@ public class ComplaintService {
         return p.build();
     }
 
-    // ------------------------------------------------------------------ recordatorio diario
-
-    /** 8:00 de lunes a viernes: correo al aviso de la clínica con las hojas por vencer o vencidas. */
     @Scheduled(cron = "0 0 8 * * MON-FRI", zone = "America/Lima")
     public void dailyReminder() {
         String to = setting(RECLAMOS_CORREO_AVISO, "");
@@ -454,9 +430,6 @@ public class ComplaintService {
         mail.send(to, "Reclamos por vencer · " + tradeName, sb.toString());
     }
 
-    // ------------------------------------------------------------------ días hábiles
-
-    /** Feriados nacionales del Perú (fijos) más Jueves y Viernes Santo. */
     public static boolean holiday(LocalDate d) {
         Set<MonthDay> fixed = Set.of(MonthDay.of(1, 1), MonthDay.of(5, 1), MonthDay.of(6, 7), MonthDay.of(6, 29), MonthDay.of(7, 23),
                 MonthDay.of(7, 28), MonthDay.of(7, 29), MonthDay.of(8, 6), MonthDay.of(8, 30), MonthDay.of(10, 8), MonthDay.of(11, 1),
@@ -488,7 +461,6 @@ public class ComplaintService {
         return d.getDayOfWeek() != DayOfWeek.SATURDAY && d.getDayOfWeek() != DayOfWeek.SUNDAY && !holiday(d);
     }
 
-    /** El día de presentación no cuenta: se empieza a contar desde el día hábil siguiente. */
     public static LocalDate addBusinessDays(LocalDate from, int days) {
         LocalDate d = from;
         int n = 0;
@@ -508,8 +480,6 @@ public class ComplaintService {
         }
         return d;
     }
-
-    // ------------------------------------------------------------------ internos
 
     private static final String SELECT = """
             select c.*, concat(p.first_name, ' ', p.last_name) as patient_name, p.hc_number, t.status as task_status
@@ -561,7 +531,6 @@ public class ComplaintService {
         return m;
     }
 
-    /** Días hábiles que faltan (negativo si ya venció). */
     static long businessDaysBetween(LocalDate from, LocalDate to) {
         if (to.isBefore(from)) return -ChronoUnit.DAYS.between(to, from);
         long n = 0;

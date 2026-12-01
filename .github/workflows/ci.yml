@@ -1,5 +1,3 @@
-# Integración continua: en cada push y pull request se prueban el backend, la web y los microservicios,
-# y se compila el APK de la app móvil (queda como artefacto descargable en la pestaña Actions).
 name: CI
 
 on:

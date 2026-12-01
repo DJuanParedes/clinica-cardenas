@@ -24,14 +24,9 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.*;
 
-/**
- * Crea las cuentas iniciales (contraseña Clinica2026) y, si app.seed-demo-data=true,
- * pacientes y citas de demostración para que el sistema no arranque vacío.
- */
 @Component
 public class DataSeeder implements ApplicationRunner {
     private static final String CHACLACAYO = "Chaclacayo";
-
 
     private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
     private final String demoPassword;
@@ -109,7 +104,6 @@ public class DataSeeder implements ApplicationRunner {
         List<Dentist> ds = dentists.findAvailable();
         if (ds.size() < 2) return;
 
-        // Citas de hoy (si queda horario) y del siguiente día hábil.
         LocalDate today = Dates.today();
         LocalDate next = today.plusDays(1);
         if (next.getDayOfWeek() == DayOfWeek.SUNDAY) next = next.plusDays(1);
@@ -127,13 +121,11 @@ public class DataSeeder implements ApplicationRunner {
                     agenda.create(new AgendaService.AppointmentRequest(p.id, d.id, start, i % 3 == 0 ? 60 : 30,
                             reasons[(i + k) % reasons.length], null, null));
                 } catch (Exception ignored) {
-                    // horario no disponible (p. ej. sábado por la tarde): se omite
                 }
             }
             k += 3;
         }
 
-        // Atenciones pasadas para dar contexto a la ficha del paciente.
         for (int i = 0; i < 3; i++) {
             Appointment a = new Appointment();
             a.patient = ps.get(i);
@@ -152,7 +144,6 @@ public class DataSeeder implements ApplicationRunner {
             appointments.save(a);
         }
 
-        // Historia clínica, odontograma y plan de la primera paciente, registrados como el Dr. Ramos (endodoncia).
         org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
                 new org.springframework.security.authentication.UsernamePasswordAuthenticationToken("dr.ramos", null, java.util.List.of()));
         Long pid = ps.get(0).id;

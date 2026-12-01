@@ -19,18 +19,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Consulta por DNI para autocompletar el registro con datos de RENIEC, a través de un proveedor autorizado
- * (RENIEC no publica una API abierta). Funciona con cualquier proveedor que reciba el DNI en la URL y un token
- * Bearer: Decolecta (por defecto), Factiliza, apiperu.dev, etc. Siempre devuelve nombres y apellidos; si el
- * plan del proveedor también entrega fecha de nacimiento, sexo, dirección o UBIGEO, se devuelven para
- * completar esos campos. El personal revisa antes de guardar.
- * Configuración: RENIEC_API_TOKEN y, opcionalmente, RENIEC_API_URL con {dni}. Respuestas en caché 24 h.
- */
 @Service
 public class DniLookupService {
     private static final String CONSULTA_DNI = "CONSULTA_DNI";
-
 
     private static final Logger log = LoggerFactory.getLogger(DniLookupService.class);
 
@@ -83,7 +74,6 @@ public class DniLookupService {
                 throw new ApiException(HttpStatus.BAD_GATEWAY, CONSULTA_DNI, "El servicio de consulta de DNI no respondió. Escribe los nombres a mano.");
             }
             JsonNode root = json.readTree(res.body());
-            // Algunos proveedores envuelven la respuesta dentro de un objeto "data".
             JsonNode n = root.path("data").isObject() ? root.path("data") : root;
             Map<String, Object> m = parse(dni, n);
             if (m == null) throw new ApiException(HttpStatus.NOT_FOUND, "DNI_NO_ENCONTRADO", "RENIEC no tiene registrado el DNI " + dni + ". Revisa el número.");
@@ -101,7 +91,6 @@ public class DniLookupService {
         }
     }
 
-    /** Lee la respuesta de cualquiera de los proveedores habituales (los nombres de los campos varían). */
     static Map<String, Object> parse(String dni, JsonNode n) {
         String first = text(n, "first_name", "nombres", "nombre", "prenombres");
         String last1 = text(n, "first_last_name", "apellidoPaterno", "apellido_paterno", "paterno");
@@ -126,7 +115,6 @@ public class DniLookupService {
         return m;
     }
 
-    /** dd/mm/aaaa, dd-mm-aaaa o aaaa-mm-dd → aaaa-mm-dd. */
     static String isoDate(String s) {
         if (s == null || s.isBlank()) return null;
         s = s.trim();

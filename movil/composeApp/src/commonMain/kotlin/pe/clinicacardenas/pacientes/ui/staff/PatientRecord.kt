@@ -86,7 +86,6 @@ data class RecordState(
     val invoiceDone: String? = null,
 )
 
-/** Ficha del paciente en el teléfono: historia, plan y evolución, archivos (cámara) y cuenta. */
 class PatientRecordViewModel(
     private val repo: StaffRepository,
     private val session: StaffSession,
@@ -169,7 +168,6 @@ class PatientRecordViewModel(
         _state.update { it.copy(account = repo.guarded { account(id) }) }
     }
 
-    /** Boleta electrónica por el último cobro (se envía a SUNAT). */
     fun invoice() {
         val p = _state.value.detail?.patient ?: return
         val amount = _state.value.lastPayment ?: return

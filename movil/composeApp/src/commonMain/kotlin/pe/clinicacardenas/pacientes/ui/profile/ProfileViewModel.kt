@@ -16,7 +16,6 @@ import pe.clinicacardenas.pacientes.platform.PlatformActions
 data class ProfileState(val saving: String? = null, val message: String? = null, val loggingOut: Boolean = false,
     val editing: Boolean = false, val phone: String = "", val email: String = "", val errors: Map<String, String> = emptyMap(), val busy: Boolean = false)
 
-/** HU-23: el paciente elige por dónde recibir los recordatorios; también datos de contacto de la clínica. */
 class ProfileViewModel(
     private val repo: ClinicRepository,
     private val session: SessionRepository,
@@ -52,7 +51,6 @@ class ProfileViewModel(
     fun editPhone(v: String) = _state.update { it.copy(phone = v.filter(Char::isDigit).take(9)) }
     fun editEmail(v: String) = _state.update { it.copy(email = v.trim()) }
 
-    /** El paciente actualiza su celular y correo; nombre, documento y fecha de nacimiento no (vienen de su DNI). */
     fun saveContact() {
         val s = _state.value
         _state.update { it.copy(busy = true, errors = emptyMap()) }

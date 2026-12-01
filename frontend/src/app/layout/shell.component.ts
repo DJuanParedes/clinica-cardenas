@@ -10,7 +10,6 @@ import { initials } from '../core/format';
 interface NavItem { path: string; label: string; icon: string; perms: string[]; roles?: string[]; }
 interface NavGroup { title: string; items: NavItem[]; }
 
-/** Menú según los permisos del rol (HU-26). */
 const NAV: NavGroup[] = [
   { title: '', items: [
     { path: '/inicio', label: 'Inicio', icon: 'home', perms: [] },
@@ -173,7 +172,6 @@ export class ShellComponent implements OnDestroy {
   private router = inject(Router);
   private api = inject(Api);
   navOpen = false;
-  /** Mensajes de WhatsApp sin leer (insignia del menú, se actualiza cada 15 s). */
   unread = signal(0);
   dueTasks = signal(0);
   private polls = 0;
@@ -186,7 +184,6 @@ export class ShellComponent implements OnDestroy {
     return NAV.map((g) => ({ title: g.title, items: g.items.filter(ok) })).filter((g) => g.items.length);
   });
   canCreateAppointment = computed(() => !!this.auth.user() && this.auth.can('CITAS_GESTIONAR'));
-  /** v2.8: botón global "Crear" con lo que cada rol puede registrar. */
   createOpen = false;
   createItems = computed(() => {
     if (!this.auth.user()) return [];
@@ -207,7 +204,7 @@ export class ShellComponent implements OnDestroy {
   @HostListener('document:keydown.escape') escCreate() { this.createOpen = false; }
 
   constructor() {
-    this.auth.refresh(); // permisos al día (HU-26)
+    this.auth.refresh();
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => (this.navOpen = false));
     this.pollUnread();
     this.timer = setInterval(() => this.pollUnread(), 15000);

@@ -4,11 +4,9 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-/** HU-22: acceso del paciente a la aplicación móvil. */
 @Entity
 @Table(name = "patient_accounts")
 public class PatientAccount {
-    /** Prefijo del "subject" del token JWT del paciente; lo distingue de las cuentas del personal. */
     public static final String SUBJECT_PREFIX = "pac:";
 
     @Id

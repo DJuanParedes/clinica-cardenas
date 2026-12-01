@@ -19,18 +19,11 @@ import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.*;
 
-/**
- * Compras de insumos a proveedores. Una compra registra, en una sola transacción:
- * los lotes que entran (con su vencimiento y costo), el movimiento de stock y, si se pagó al contado,
- * el egreso en caja (categoría INSUMOS) con el número de factura o boleta del proveedor.
- * Si es al crédito queda "por pagar" con fecha de vencimiento y el egreso se genera cuando se paga.
- */
 @Service
 public class InventoryPurchaseService {
     private static final String FILA = "Fila ";
     private static final String DOCNUMBER = "docNumber";
     private static final String LINES = "lines";
-
 
     public static final List<String> DOC_TYPES = List.of("FACTURA", "BOLETA", "GUIA", "SIN_COMPROBANTE");
 
@@ -135,7 +128,6 @@ public class InventoryPurchaseService {
 
     public record PayRequest(String method, LocalDate paidOn) {}
 
-    /** Paga una compra al crédito: recién ahí sale el dinero de caja. */
     @Transactional
     public Map<String, Object> pay(Long id, PayRequest r) {
         Map<String, Object> p = getInternal(id);

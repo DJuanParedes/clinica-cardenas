@@ -1,8 +1,3 @@
-/**
- * Versión 2.10: categorías en citas y comisiones, consumo exacto por atención y cuadre/cierre de caja.
- * Solo local, nunca contra producción (cierra y reabre la caja de ayer, crea citas y reglas).
- * Uso: node version-2-10-e2e.js http://localhost:8080
- */
 async function v210(BASE) {
   const results = [];
   const j = async (m, u, b, t) => {

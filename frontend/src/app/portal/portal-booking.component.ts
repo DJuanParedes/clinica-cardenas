@@ -7,7 +7,6 @@ import { ToastService } from '../core/toast.service';
 import { IconComponent } from '../shared/icon.component';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** Reserva autocontenida: el servidor vuelve a validar disponibilidad y reglas al confirmar. */
 @Component({
     selector: 'app-portal-booking', imports: [OnlyDirective, FormsModule, RouterLink, IconComponent],
     template: `
@@ -25,7 +24,6 @@ import { OnlyDirective } from '../shared/only.directive';
 })
 export class PortalBookingComponent implements OnInit {
   private api = inject(Api); private router = inject(Router); private toast = inject(ToastService); private route = inject(ActivatedRoute);
-  /** Si llega ?reprogramar=ID se mueve esa cita en vez de crear otra. */
   rescheduleId: number | null = null;
   options: any; step = 1; search = ''; reason = ''; dentist: any; date = ''; slots: string[] = []; startAt = ''; loadingSlots = false; notes = ''; busy = false; error = '';
   get minDate() { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); }

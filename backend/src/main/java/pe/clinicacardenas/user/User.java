@@ -28,11 +28,9 @@ public class User {
 
     public String phone;
 
-    /** Rol de acceso personalizado (define los permisos). Si es nulo, se usan los permisos del puesto base. */
     @Column(name = "access_role_code")
     public String accessRole;
 
-    /** APP (Google Authenticator) o CORREO (código enviado al correo). Nulo = sin verificación en 2 pasos. */
     @Column(name = "two_factor_method")
     public String twoFactorMethod;
     @com.fasterxml.jackson.annotation.JsonIgnore
@@ -45,7 +43,6 @@ public class User {
     @Column(name = "email_otp_attempts")
     public int emailOtpAttempts;
 
-    /** Código del rol cuyos permisos aplican a este usuario. */
     public String effectiveRole() {
         return accessRole != null && !accessRole.isBlank() ? accessRole : role.name();
     }
@@ -61,7 +58,6 @@ public class User {
     @Column(name = "last_login_at")
     public LocalDateTime lastLoginAt;
 
-    /** Verificación en 2 pasos (TOTP). */
     @JsonIgnore
     @Column(name = "totp_secret")
     public String totpSecret;

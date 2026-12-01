@@ -42,11 +42,6 @@ import pe.clinicacardenas.pacientes.ui.home.HomeViewModel
 import pe.clinicacardenas.pacientes.ui.login.LoginViewModel
 import pe.clinicacardenas.pacientes.ui.profile.ProfileViewModel
 
-/**
- * Inyección de dependencias con Koin. Cada plataforma aporta su módulo con el motor HTTP,
- * el driver de SQLite y sus acciones nativas (PlatformActions).
- */
-/** Reloj y claves reales (en las pruebas se reemplazan por versiones controladas). */
 object SystemClock : Clock {
     override fun now(): Long = kotlin.time.Clock.System.now().toEpochMilliseconds()
 }
@@ -59,7 +54,6 @@ object RandomKeys : KeyGenerator {
 
 val appModule = module {
     single { LocalStore(get()) }
-    // Offline-first: dominio (casos de uso) ← datos (SQLDelight + REST). Las interfaces viven en el dominio.
     single { AppointmentLocalRepositoryImpl(get()) }
     single<AppointmentLocalRepository> { get<AppointmentLocalRepositoryImpl>() }
     single<AppointmentRemoteRepository> { AppointmentRemoteRepositoryImpl(get()) }
@@ -83,7 +77,6 @@ val appModule = module {
         ApiClient(get(), server = { session.serverUrl }, token = { session.token })
     }
     single { ClinicRepository(get(), get(), get(), get()) }
-    // App del personal
     single { StaffSession(get(), get()) }
     single {
         val session = get<SessionRepository>()

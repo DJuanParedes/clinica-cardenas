@@ -23,10 +23,6 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.*;
 
-/**
- * v2.7: segmentos de pacientes (filtros guardados), tareas en lote desde un segmento, saludos de cumpleaños y
- * consentimiento de publicidad.
- */
 @Service
 public class MarketingService {
     private static final String CUMPLEANOS = "CUMPLEANOS";
@@ -39,14 +35,11 @@ public class MarketingService {
     private static final String DESCRIPTION = "description";
     private static final String PHONE = "phone";
 
-
-    /** Proxy de Spring de esta misma clase: las llamadas internas por aquí sí respetan @Transactional. */
     private final org.springframework.beans.factory.ObjectProvider<MarketingService> selfProvider;
 
     private MarketingService self() {
         return selfProvider.getObject();
     }
-
 
     private static final Logger log = LoggerFactory.getLogger(MarketingService.class);
     public static final int MAX_BULK_TASKS = 500;
@@ -85,14 +78,11 @@ public class MarketingService {
 
     public record BirthdaySettings(Boolean active, String time, Boolean createTask) {}
 
-    // ------------------------------------------------------------------ segmentos
-
     public List<Long> ids(SegmentFilter f) {
         var w = (f == null ? SegmentFilter.empty() : f).where(Dates.now());
         return jdbc.queryForList("select p.id from patients p where " + w.sql() + " order by p.last_name, p.first_name", Long.class, w.args().toArray());
     }
 
-    /** Cuántos pacientes, cuántos pueden recibir una campaña y una muestra con sus datos de seguimiento. */
     @Transactional(readOnly = true)
     public Map<String, Object> preview(SegmentFilter raw) {
         SegmentFilter f = (raw == null ? SegmentFilter.empty() : raw).clean();
@@ -131,7 +121,6 @@ public class MarketingService {
         return out;
     }
 
-    /** Pacientes del grupo que pueden recibir publicidad: aceptaron, no son de demostración y tienen un canal. */
     public List<Long> reachable(List<Long> ids) {
         if (ids.isEmpty()) return List.of();
         List<Long> out = new ArrayList<>();
@@ -210,7 +199,6 @@ public class MarketingService {
         audit.register(SEGMENTO, id, "ELIMINAR", name);
     }
 
-    /** Crea la misma tarea para cada paciente del segmento (sin repetirla a quien ya la tiene pendiente). */
     @Transactional
     public Map<String, Object> bulkTasks(BulkTaskRequest r) {
         SegmentFilter given = r.filters() == null ? SegmentFilter.empty() : r.filters();
@@ -237,8 +225,6 @@ public class MarketingService {
         return Map.of("created", created, "skipped", skipped);
     }
 
-    // ------------------------------------------------------------------ consentimiento de publicidad
-
     @Transactional
     public Patient setConsent(Long patientId, ConsentRequest r) {
         Patient p = patients.findById(patientId).orElseThrow(() -> ApiException.notFound("El paciente"));
@@ -249,7 +235,6 @@ public class MarketingService {
         return p;
     }
 
-    /** Registra la aceptación (con la versión del texto) o la baja, y deja constancia en la auditoría. */
     public void applyConsent(Patient p, boolean accepted, String channel, String by, String ip) {
         if (accepted) consents.register(p, "PUBLICIDAD", channel, by, ip);
         p.marketingConsent = accepted;
@@ -257,8 +242,6 @@ public class MarketingService {
         patients.save(p);
         audit.register("PACIENTE", p.id, accepted ? "PUBLICIDAD_ACEPTA" : "PUBLICIDAD_BAJA", (accepted ? "Acepta" : "No acepta / baja de") + " promociones · " + channel);
     }
-
-    // ------------------------------------------------------------------ cumpleaños
 
     public Map<String, Object> birthdaySettings() {
         Map<String, Object> m = new LinkedHashMap<>();
@@ -285,7 +268,6 @@ public class MarketingService {
         return birthdaySettings();
     }
 
-    /** Cumpleaños del mes con si ya se saludó este año. */
     public List<Map<String, Object>> birthdays(int month) {
         if (month < 1 || month > 12) throw ApiException.field("month", "Mes no válido.");
         int year = Dates.today().getYear();
@@ -318,7 +300,6 @@ public class MarketingService {
         return out;
     }
 
-    /** Revisa cada 15 minutos (7:00 a 21:00) si ya es la hora del saludo. Las claves evitan repetirlo. */
     @Scheduled(cron = "0 */15 7-21 * * *", zone = "America/Lima")
     public void birthdayTick() {
         try {
@@ -330,7 +311,6 @@ public class MarketingService {
         }
     }
 
-    /** Envía los saludos y crea las tareas de hoy según la configuración. {@code manual}: lo pidió administración. */
     @Transactional
     public Map<String, Object> runBirthdays(boolean manual) {
         boolean send = "true".equals(setting(CUMPLEANOS_ACTIVO));
@@ -340,7 +320,6 @@ public class MarketingService {
         if (!send && !task) return Map.of("sent", 0, "tasks", 0, ACTIVE, false);
         LocalDate today = Dates.today();
         int year = today.getYear();
-        // los nacidos un 29 de febrero se saludan el 28 cuando el año no es bisiesto
         boolean feb28 = today.getMonthValue() == 2 && today.getDayOfMonth() == 28 && !today.isLeapYear();
         List<Long> ids = jdbc.queryForList("select id from patients where active = true and demo = false and ((month(birth_date) = ? and day(birth_date) = ?)"
                 + (feb28 ? " or (month(birth_date) = 2 and day(birth_date) = 29)" : "") + ")", Long.class, today.getMonthValue(), today.getDayOfMonth());
@@ -362,8 +341,6 @@ public class MarketingService {
         if (sent + created > 0 || manual) log.info("Cumpleaños de hoy: {} saludos en cola, {} tareas", sent, created);
         return Map.of("sent", sent, "tasks", created, ACTIVE, send, "birthdays", ids.size());
     }
-
-    // ------------------------------------------------------------------ utilidades
 
     String setting(String k) {
         List<String> l = jdbc.queryForList("select v from app_settings where k = ?", String.class, k);

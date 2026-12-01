@@ -46,7 +46,6 @@ data class DocumentsState(val loading: Boolean = true, val data: DocumentsDto? =
                           val consents: pe.clinicacardenas.pacientes.data.remote.ConsentsDto? = null,
                           val uploading: Long? = null, val message: String? = null)
 
-/** Boletas y facturas SUNAT, recetas, consentimientos y radiografías que la clínica compartió. */
 class DocumentsViewModel(private val repo: ClinicRepository, private val platform: PlatformActions) : ViewModel() {
     private val _state = MutableStateFlow(DocumentsState())
     val state: StateFlow<DocumentsState> = _state.asStateFlow()
@@ -65,7 +64,6 @@ class DocumentsViewModel(private val repo: ClinicRepository, private val platfor
         }
     }
 
-    /** Sube (foto o PDF) el archivo que la clínica pidió: placa, radiografía, informe… */
     fun upload(requestId: Long, source: pe.clinicacardenas.pacientes.platform.PickSource) {
         platform.pickFile(source) { f ->
             if (f == null) return@pickFile
@@ -100,7 +98,6 @@ class DocumentsViewModel(private val repo: ClinicRepository, private val platfor
         }
     }
 
-    /** Pide un enlace temporal (10 min) y lo abre en el teléfono. */
     fun open(invoiceId: Long? = null, fileId: Long? = null) {
         _state.update { it.copy(opening = true, error = null) }
         viewModelScope.launch {

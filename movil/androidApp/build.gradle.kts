@@ -1,5 +1,3 @@
-// App de Android: Application, manifiesto, íconos, versión y firma para Google Play.
-// Las pantallas, la MainActivity y la lógica están en :composeApp (librería multiplataforma compartida con iOS).
 plugins {
     alias(libs.plugins.androidApplication)
 }
@@ -26,8 +24,6 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
-    // Firma para Google Play: la llave NO se guarda en el repositorio; se pasa por variables de entorno
-    // (CLINICA_KEYSTORE, CLINICA_KEYSTORE_PASSWORD, CLINICA_KEY_ALIAS, CLINICA_KEY_PASSWORD). Ver movil/PLAY_STORE.md.
     val keystore = System.getenv("CLINICA_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
     signingConfigs {
         if (keystore != null) {

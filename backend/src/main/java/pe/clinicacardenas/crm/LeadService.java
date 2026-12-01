@@ -26,11 +26,6 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
-/**
- * v2.7: embudo de ventas. Un lead es alguien interesado (llamó, escribió por Instagram, preguntó un precio) que aún
- * no empieza su tratamiento. Etapas: NUEVO → CONTACTADO → CITA_AGENDADA → ASISTIO → GANADO, o PERDIDO.
- * Avanza solo cuando el paciente vinculado agenda su cita o es atendido.
- */
 @Service
 public class LeadService {
     private static final String ASISTIO_2 = "ASISTIO";
@@ -53,7 +48,6 @@ public class LeadService {
     private static final String SISTEMA = "sistema";
     private static final String SOURCE = "source";
     private static final String STAGE = "stage";
-
 
     private static final Logger log = LoggerFactory.getLogger(LeadService.class);
 
@@ -89,8 +83,6 @@ public class LeadService {
     public record NoteRequest(String text) {}
 
     public record LinkRequest(Long patientId) {}
-
-    // ------------------------------------------------------------------ consultas
 
     private static final String SELECT = """
             select l.*, u.full_name as assignee_name, concat(p.first_name, ' ', p.last_name) as patient_name, pr.name as procedure_name,
@@ -211,7 +203,6 @@ public class LeadService {
         return m;
     }
 
-    /** Métricas del embudo para los leads creados en los últimos {@code days} días. */
     @Transactional(readOnly = true)
     public Map<String, Object> metrics(int days) {
         int d = Math.clamp(days, 7, 365);
@@ -275,14 +266,11 @@ public class LeadService {
         return m;
     }
 
-    // ------------------------------------------------------------------ escritura
-
     @Transactional
     public Map<String, Object> create(LeadRequest r) {
         Clean c = validate(r, null);
         LocalDateTime now = Dates.now();
         String by = CurrentUser.usernameOrSystem();
-        // No se vincula solo por el celular (una familia puede compartirlo): la ficha sugiere los pacientes con ese número.
         Long id = insert(c, null, by, now);
         event(id, "CREADO", "Lead registrado · " + sourceLabel(c.source) + (c.interest == null ? "" : " · " + c.interest), by);
         if (r.followUpDate() != null) {
@@ -356,9 +344,6 @@ public class LeadService {
         return options();
     }
 
-    // ------------------------------------------------------------------ automático
-
-    /** La agenda mueve el lead: al agendar la cita → Cita agendada; al ser atendido → Asistió; si cancela → Contactado. */
     @EventListener
     public void onAppointment(AppointmentEvent e) {
         Appointment a = e.appointment();
@@ -383,7 +368,6 @@ public class LeadService {
         }
     }
 
-    /** Quien escribe por WhatsApp sin ser paciente queda como lead nuevo (si está activado y no existe ya). */
     @Transactional
     public void fromWhatsApp(String phone, String text) {
         try {
@@ -403,8 +387,6 @@ public class LeadService {
             log.warn("No se pudo crear el lead de WhatsApp: {}", ex.getMessage());
         }
     }
-
-    // ------------------------------------------------------------------ utilidades
 
     private void move(Long id, String to, String lostReason, String why, String by) {
         String from = jdbc.queryForObject("select stage from leads where id = ?", String.class, id);

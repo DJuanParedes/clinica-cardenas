@@ -10,7 +10,6 @@ import pe.clinicacardenas.pacientes.domain.repository.ReminderScheduler
 import pe.clinicacardenas.pacientes.platform.PlatformActions
 import pe.clinicacardenas.pacientes.platform.Reminder
 
-/** Implementación de los recordatorios sobre las acciones nativas de cada plataforma. */
 class ReminderSchedulerImpl(private val platform: PlatformActions) : ReminderScheduler {
 
     override fun permission(): PermissionStatus = runCatching { PermissionStatus.valueOf(platform.notificationPermission()) }

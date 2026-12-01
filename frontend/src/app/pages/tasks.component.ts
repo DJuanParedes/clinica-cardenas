@@ -9,7 +9,6 @@ import { ModalComponent } from '../shared/modal.component';
 import { TaskFormComponent } from '../shared/task-form.component';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** v2.7: bandeja de tareas (mías, sin asignar, todas) agrupadas en vencidas, hoy y próximas. */
 @Component({
     selector: 'app-tasks',
     imports: [OnlyDirective, DeleteButtonComponent, FormsModule, RouterLink, ModalComponent, TaskFormComponent],

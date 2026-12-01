@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.Map;
 
-/** HU-19, HU-20 y HU-21: indicadores gerenciales para la dirección. */
 @RestController
 @RequestMapping("/api/reports")
 @PreAuthorize("hasAuthority('REPORTES')")
@@ -42,7 +41,6 @@ public class ReportController {
         return service.treatments(from, to, dentistId);
     }
 
-    // ---------- v2.8: reporte anual descargable
     private final AnnualReportService annual;
 
     @GetMapping("/annual")

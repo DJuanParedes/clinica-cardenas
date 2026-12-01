@@ -14,7 +14,6 @@ export const guestGuard: CanActivateFn = () => {
   return auth.isLoggedIn() ? inject(Router).parseUrl(auth.home()) : true;
 };
 
-/** Protección de pantallas por permiso (HU-26). */
 export function permGuard(...perms: string[]): CanActivateFn {
   return () => {
     const auth = inject(AuthService);
@@ -23,7 +22,6 @@ export function permGuard(...perms: string[]): CanActivateFn {
   };
 }
 
-/** Protección de pantallas por rol (HU-25). */
 export function roleGuard(...roles: Role[]): CanActivateFn {
   return () => {
     const auth = inject(AuthService);
@@ -32,7 +30,6 @@ export function roleGuard(...roles: Role[]): CanActivateFn {
   };
 }
 
-/** HU-22: pantallas de la app del paciente. */
 export const portalGuard: CanActivateFn = () => {
   const portal = inject(PortalAuth);
   return portal.isLoggedIn() ? true : inject(Router).parseUrl('/app/ingresar');

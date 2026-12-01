@@ -11,7 +11,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 import java.util.Map;
 
-/** Archivos clínicos del paciente para el personal (web y app del odontólogo). */
 @RestController
 @RequestMapping("/api")
 public class FileController {

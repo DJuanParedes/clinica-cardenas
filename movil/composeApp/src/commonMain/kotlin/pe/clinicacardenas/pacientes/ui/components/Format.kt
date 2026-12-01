@@ -11,13 +11,11 @@ import pe.clinicacardenas.pacientes.ui.theme.Brand
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
-/** Formatos en español peruano, sin depender de java.text (funciona igual en iOS). */
 object Fmt {
     private val dias = listOf("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
     private val meses = listOf("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
     private val mesesCortos = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
 
-    /** Acepta "2026-11-10", "2026-11-10T09:00" o con segundos; si no se entiende, devuelve una fecha neutra en vez de cerrar la app. */
     fun parse(iso: String): LocalDateTime {
         val t = iso.trim().take(19)
         val full = if (t.length == 10) t + "T00:00" else t
@@ -30,7 +28,6 @@ object Fmt {
         return "${if (h == 0) 12 else h}:${d.minute.toString().padStart(2, '0')} ${if (d.hour < 12) "a. m." else "p. m."}"
     }
 
-    /** "Hoy", "Mañana" o "jueves 12 de noviembre". */
     fun dayLabel(iso: String): String {
         val date = parse(iso).date
         val today = Clock.System.todayIn(TimeZone.currentSystemDefault())

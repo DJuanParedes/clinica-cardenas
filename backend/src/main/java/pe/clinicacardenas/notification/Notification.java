@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-/** HU-23 / HU-24: bandeja de salida de notificaciones (patrón outbox). */
 @Entity
 @Table(name = "notifications")
 public class Notification {
@@ -15,11 +14,8 @@ public class Notification {
     public Long patientId;
     @Column(name = "appointment_id")
     public Long appointmentId;
-    /** RECORDATORIO, CAMBIO_CITA, CANCELACION, CODIGO_ACCESO */
     public String type;
-    /** ENVIAR (inmediato), PROGRAMAR (recordatorio en el microservicio), ANULAR (cancela un recordatorio programado) */
     public String operation;
-    /** WHATSAPP, EMAIL */
     public String channel;
     public String destination;
     public String subject;
@@ -28,7 +24,6 @@ public class Notification {
     public String waTemplate;
     @Column(name = "wa_params")
     public String waParams;
-    /** v2.6: plantilla de la que salió el texto y botones de respuesta rápida de WhatsApp (JSON). */
     @Column(name = "template_code")
     public String templateCode;
     @Column(name = "wa_buttons")
@@ -37,7 +32,6 @@ public class Notification {
     public String idempotencyKey;
     @Column(name = "scheduled_for")
     public LocalDateTime scheduledFor;
-    /** PENDIENTE, PROGRAMADO, ENVIADO, FALLIDO, ANULADO, DUPLICADO */
     public String status;
     public int attempts;
     @Column(name = "next_attempt_at")

@@ -22,13 +22,6 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
-/**
- * HU-16 reglas de comisión · HU-17 cálculo por odontólogo y período · HU-18 liquidación.
- *
- * Un procedimiento genera comisión para el odontólogo que lo realizó, con la regla vigente en la fecha en que
- * se realizó (la regla de ese procedimiento tiene prioridad sobre la regla general). Con base COBRADO solo se
- * comisiona cuando el procedimiento está pagado por completo. Cada procedimiento se liquida una sola vez.
- */
 @Service
 public class CommissionService {
     private static final String ANULADA = "ANULADA";
@@ -41,7 +34,6 @@ public class CommissionService {
     private static final String TREATMENTITEMID = "treatmentItemId";
     private static final String VALIDFROM = "validFrom";
     private static final String VALUE = "value";
-
 
     private final CommissionRuleRepository rules;
     private final CommissionSettlementRepository settlements;
@@ -91,8 +83,6 @@ public class CommissionService {
         if (id == null) throw ApiException.field(DENTISTID, "Selecciona al odontólogo.");
         return dentists.findById(id).orElseThrow(() -> ApiException.notFound("El odontólogo"));
     }
-
-    // ------------------------------------------------------------------ HU-16 reglas
 
     public List<CommissionRule> listRules(Long dentistId) {
         return dentistId == null ? rules.findAllByOrderByDentistIdAscValidFromDesc() : rules.findByDentistIdOrderByValidFromDesc(dentistId);
@@ -183,15 +173,12 @@ public class CommissionService {
         return rule;
     }
 
-    // ------------------------------------------------------------------ HU-17 cálculo
-
     private void checkPeriod(LocalDate from, LocalDate to) {
         if (from == null || to == null) throw ApiException.badRequest("PERIODO", "Indica el período.");
         if (to.isBefore(from)) throw ApiException.field("to", "La fecha final no puede ser anterior a la inicial.");
         if (ChronoUnit.DAYS.between(from, to) > 366) throw ApiException.field("to", "El período no puede superar un año.");
     }
 
-    /** Prioridad: regla del procedimiento puntual, luego la de su categoría, luego la general. */
     private Optional<CommissionRule> ruleFor(List<CommissionRule> rs, long procedureId, String category, LocalDate day) {
         CommissionRule byCategory = null;
         CommissionRule general = null;
@@ -294,8 +281,6 @@ public class CommissionService {
         return out;
     }
 
-    // ------------------------------------------------------------------ HU-18 liquidación
-
     @Transactional
     @SuppressWarnings("unchecked")
     public Map<String, Object> settle(SettleRequest r) {
@@ -367,7 +352,6 @@ public class CommissionService {
         }
         if (!e.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDACION", "Revisa los datos del pago.", e);
         java.util.Objects.requireNonNull(amount);
-        // El pago al odontólogo sale de caja: queda como egreso (categoría HONORARIOS) del día del pago.
         closings.ensureOpen(on);
         String concept = "Comisiones " + s.dentist.getFullName() + " · liquidación N.° " + s.id;
         var expense = cash.registerExpense(new CashService.ExpenseRequest(on, "HONORARIOS",
@@ -399,7 +383,7 @@ public class CommissionService {
             throw ApiException.conflict("LIQUIDACION_CON_PAGOS", "No se puede anular una liquidación con pagos registrados.");
         }
         if (reason == null || reason.trim().length() < 5) throw ApiException.field("reason", "Explica el motivo de la anulación.");
-        lines.deleteBySettlementId(s.id);   // libera los procedimientos para una nueva liquidación
+        lines.deleteBySettlementId(s.id);
         s.status = ANULADA;
         s.notes = (s.notes == null ? "" : s.notes + " · ") + "Anulada: " + reason.trim();
         settlements.save(s);
@@ -423,7 +407,6 @@ public class CommissionService {
         return m;
     }
 
-    /** Resumen por odontólogo: lo pendiente de pagar en liquidaciones. */
     public List<Map<String, Object>> summary() {
         List<Map<String, Object>> out = new ArrayList<>();
         for (Dentist d : dentists.findAvailable()) {

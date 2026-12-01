@@ -6,7 +6,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Map;
 
-/** Política de privacidad y términos vigentes (públicos) y consentimientos de cada paciente. */
 @RestController
 public class LegalController {
 
@@ -35,7 +34,6 @@ public class LegalController {
         return consents.attachSigned(id, file);
     }
 
-    /** Autocompletar nombres con el DNI (RENIEC, mediante un proveedor de datos abiertos). */
     @GetMapping("/api/lookup/dni/{number}")
     @PreAuthorize("hasAuthority('PACIENTES_EDITAR')")
     public Map<String, Object> lookupDni(@PathVariable String number) {

@@ -9,7 +9,6 @@ import { IconComponent } from '../shared/icon.component';
 import { LogoComponent } from '../shared/logo.component';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** HU-11 envío a SUNAT y HU-12 consulta / descarga del comprobante. */
 @Component({
     selector: 'app-invoice-detail',
     imports: [OnlyDirective, RouterLink, FormsModule, IconComponent, LogoComponent],

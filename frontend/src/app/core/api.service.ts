@@ -18,11 +18,8 @@ function params(obj: Record<string, any>): HttpParams {
 export class Api {
   private http = inject(HttpClient);
 
-  // ---------- inicio
   dashboard(): Observable<any> { return this.http.get('/api/dashboard'); }
 
-  // ---------- pacientes (HU-01, HU-02, HU-03)
-  // v2.5: ficha ampliada (captación, etiquetas, N° HC, datos fiscales, familiares)
   patientProfileOptions(): Observable<{ sources: { code: string; label: string }[]; relationships: string[]; tags: { tag: string; patients: number }[] }> {
     return this.http.get<any>('/api/patients/profile-options');
   }
@@ -33,7 +30,6 @@ export class Api {
   updateRelation(id: number, relId: number, body: any): Observable<PatientProfile> { return this.http.put<PatientProfile>(`/api/patients/${id}/relations/${relId}`, body); }
   deleteRelation(id: number, relId: number): Observable<PatientProfile> { return this.http.delete<PatientProfile>(`/api/patients/${id}/relations/${relId}`); }
 
-  // v2.5: anamnesis y signos vitales
   anamnesisTemplates(all = false): Observable<any[]> { return this.http.get<any[]>('/api/anamnesis/templates', { params: params({ all: all || undefined }) }); }
   createAnamnesisTemplate(body: any): Observable<any> { return this.http.post('/api/anamnesis/templates', body); }
   updateAnamnesisTemplate(id: number, body: any): Observable<any> { return this.http.put(`/api/anamnesis/templates/${id}`, body); }
@@ -44,13 +40,11 @@ export class Api {
   addVitals(id: number, body: any): Observable<any[]> { return this.http.post<any[]>(`/api/patients/${id}/vitals`, body); }
   deleteVitals(id: number, vitalId: number): Observable<any[]> { return this.http.delete<any[]>(`/api/patients/${id}/vitals/${vitalId}`); }
 
-  // v2.5: periodontograma
   periodontograms(id: number): Observable<any[]> { return this.http.get<any[]>(`/api/patients/${id}/periodontograms`); }
   periodontogram(id: number, examId: number): Observable<any> { return this.http.get(`/api/patients/${id}/periodontograms/${examId}`); }
   createPeriodontogram(id: number, body: any): Observable<any> { return this.http.post(`/api/patients/${id}/periodontograms`, body); }
   updatePeriodontogram(id: number, examId: number, body: any): Observable<any> { return this.http.put(`/api/patients/${id}/periodontograms/${examId}`, body); }
 
-  // v2.5: laboratorio dental
   labOptions(): Observable<any> { return this.http.get('/api/lab-options'); }
   laboratories(all = false): Observable<any[]> { return this.http.get<any[]>('/api/laboratories', { params: params({ all: all || undefined }) }); }
   createLaboratory(body: any): Observable<any> { return this.http.post('/api/laboratories', body); }
@@ -64,7 +58,6 @@ export class Api {
   labOrderStatus(id: number, body: any): Observable<any> { return this.http.post(`/api/lab-orders/${id}/status`, body); }
   payLabOrder(id: number, body: any): Observable<any> { return this.http.post(`/api/lab-orders/${id}/payments`, body); }
 
-  // v2.6: comunicación con el paciente
   messageTemplates(): Observable<{ templates: any[]; variables: string[] }> { return this.http.get<any>('/api/messaging/templates'); }
   updateTemplate(code: string, body: any): Observable<any> { return this.http.put(`/api/messaging/templates/${code}`, body); }
   restoreTemplate(code: string): Observable<any> { return this.http.post(`/api/messaging/templates/${code}/restore`, {}); }
@@ -91,11 +84,9 @@ export class Api {
       task: filters.task, next: filters.next, budget: filters.budget, debt: filters.debt || undefined, visit: filters.visit }) });
   }
 
-  // v2.8: kardex y consumo de materiales
   kardex(itemId: number, from: string, to: string): Observable<any> { return this.http.get(`/api/inventory/${itemId}/kardex`, { params: params({ from, to }) }); }
   inventoryValuation(): Observable<any> { return this.http.get('/api/inventory/valuation'); }
   inventoryConsumption(from: string, to: string, patientId?: number): Observable<any> { return this.http.get('/api/inventory/consumption', { params: params({ from, to, patientId }) }); }
-  // v2.8: ortodoncia
   orthoOptions(): Observable<any> { return this.http.get('/api/ortho/options'); }
   orthoCases(dentistId?: number): Observable<any[]> { return this.http.get<any[]>('/api/ortho/cases', { params: params({ dentistId }) }); }
   patientOrtho(pid: number): Observable<any[]> { return this.http.get<any[]>(`/api/patients/${pid}/ortho`); }
@@ -109,7 +100,6 @@ export class Api {
   orthoLink(id: number, body: any): Observable<any> { return this.http.post(`/api/ortho/cases/${id}/photos/link`, body); }
   orthoMovePhoto(id: number, photoId: number, body: any): Observable<any> { return this.http.put(`/api/ortho/cases/${id}/photos/${photoId}`, body); }
   orthoUnlink(id: number, photoId: number): Observable<any> { return this.http.delete(`/api/ortho/cases/${id}/photos/${photoId}`); }
-  // v2.8: consentimientos informados con firma a distancia
   consentTemplates(all = false): Observable<any[]> { return this.http.get<any[]>('/api/informed-consents/templates', { params: params({ all: all || undefined }) }); }
   saveConsentTemplate(id: number | null, body: any): Observable<any> { return id ? this.http.put(`/api/informed-consents/templates/${id}`, body) : this.http.post('/api/informed-consents/templates', body); }
   informedConsents(status?: string): Observable<any[]> { return this.http.get<any[]>('/api/informed-consents', { params: params({ status }) }); }
@@ -118,20 +108,17 @@ export class Api {
   cancelInformedConsent(id: number, reason: string): Observable<any> { return this.http.post(`/api/informed-consents/${id}/cancel`, { reason }); }
   publicConsent(token: string): Observable<any> { return this.http.get(`/api/public/consent/${token}`); }
   signPublicConsent(token: string, body: any): Observable<any> { return this.http.post(`/api/public/consent/${token}`, body); }
-  // v2.8: notas fijas y alertas de la ficha; reporte anual
   patientFlags(pid: number): Observable<any> { return this.http.get(`/api/patients/${pid}/flags`); }
   addPatientNote(pid: number, body: any): Observable<any> { return this.http.post(`/api/patients/${pid}/notes`, body); }
   updatePatientNote(pid: number, id: number, body: any): Observable<any> { return this.http.put(`/api/patients/${pid}/notes/${id}`, body); }
   deletePatientNote(pid: number, id: number): Observable<any> { return this.http.delete(`/api/patients/${pid}/notes/${id}`); }
   annualReport(year: number): Observable<any> { return this.http.get('/api/reports/annual', { params: params({ year }) }); }
   annualReportFile(year: number, kind: 'pdf' | 'csv'): Observable<Blob> { return this.http.get(`/api/reports/annual/${kind}`, { params: params({ year }), responseType: 'blob' }); }
-  // v2.10: cuadre y cierre de caja
   cashClosing(date: string): Observable<any> { return this.http.get('/api/cash/closing', { params: params({ date }) }); }
   closeCash(body: any): Observable<any> { return this.http.post('/api/cash/closing', body); }
   reopenCash(date: string, reason: string): Observable<any> { return this.http.post(`/api/cash/closing/${date}/reopen`, { reason }); }
   cashClosings(): Observable<any[]> { return this.http.get<any[]>('/api/cash/closings'); }
   cashClosingPdf(date: string): Observable<Blob> { return this.http.get(`/api/cash/closing/${date}/pdf`, { responseType: 'blob' }); }
-  // v2.9: libro de reclamaciones
   complaintInfo(): Observable<any> { return this.http.get('/api/public/complaints/info'); }
   fileComplaint(body: any): Observable<any> { return this.http.post('/api/public/complaints', body); }
   lookupComplaint(code: string, doc: string): Observable<any> { return this.http.get(`/api/public/complaints/${encodeURIComponent(code)}`, { params: params({ doc }) }); }
@@ -144,7 +131,6 @@ export class Api {
   complaintPdf(id: number): Observable<Blob> { return this.http.get(`/api/complaints/${id}/pdf`, { responseType: 'blob' }); }
   complaintsCsv(year: number): Observable<Blob> { return this.http.get('/api/complaints/export', { params: params({ year }), responseType: 'blob' }); }
 
-  // v2.7: tareas
   tasks(f: { scope?: string; status?: string; kind?: string; assigneeId?: number; patientId?: number; leadId?: number; q?: string }): Observable<{ items: any[]; counts: any }> {
     return this.http.get<any>('/api/tasks', { params: params(f) });
   }
@@ -156,7 +142,6 @@ export class Api {
   cancelTask(id: number, result: string): Observable<any> { return this.http.post(`/api/tasks/${id}/cancel`, { result }); }
   reopenTask(id: number): Observable<any> { return this.http.post(`/api/tasks/${id}/reopen`, {}); }
 
-  // v2.7: segmentos, campañas y cumpleaños
   segmentPreview(f: any): Observable<any> { return this.http.post('/api/marketing/segments/preview', f); }
   segments(): Observable<any[]> { return this.http.get<any[]>('/api/marketing/segments'); }
   saveSegment(id: number | null, body: any): Observable<any> { return id ? this.http.put(`/api/marketing/segments/${id}`, body) : this.http.post('/api/marketing/segments', body); }
@@ -175,7 +160,6 @@ export class Api {
     return this.http.put(`/api/patients/${patientId}/marketing-consent`, { accepted, channel });
   }
 
-  // v2.7: embudo de ventas
   leads(f: { q?: string; source?: string; assigneeId?: number; closedDays?: number }): Observable<any> { return this.http.get('/api/leads', { params: params(f) }); }
   leadMetrics(days = 90): Observable<any> { return this.http.get('/api/leads/metrics', { params: params({ days }) }); }
   lead(id: number): Observable<any> { return this.http.get(`/api/leads/${id}`); }
@@ -196,7 +180,6 @@ export class Api {
   }
   emailInvoice(id: number, email: string): Observable<any> { return this.http.post<any>(`/api/billing/invoices/${id}/email`, { email: email || null }); }
   cashDay(date: string): Observable<any> { return this.http.get<any>('/api/cash/day', { params: params({ date }) }); }
-  // inventario: lotes, compras, solicitudes
   inventoryLots(id: number): Observable<any[]> { return this.http.get<any[]>(`/api/inventory/${id}/lots`); }
   purchases(from?: string, to?: string): Observable<any[]> { return this.http.get<any[]>('/api/inventory/purchases', { params: params({ from, to }) }); }
   purchase(id: number): Observable<any> { return this.http.get<any>(`/api/inventory/purchases/${id}`); }
@@ -207,12 +190,10 @@ export class Api {
   createSupplyRequest(body: any): Observable<any> { return this.http.post<any>('/api/supply-requests', body); }
   answerSupplyRequest(id: number, body: any): Observable<any> { return this.http.post<any>(`/api/supply-requests/${id}/answer`, body); }
   cancelSupplyRequest(id: number): Observable<any> { return this.http.post<any>(`/api/supply-requests/${id}/cancel`, {}); }
-  // catálogo y promociones
   catalogProcedures(all = false): Observable<any[]> { return this.http.get<any[]>('/api/catalog/procedures', { params: params({ all: all ? 'true' : undefined }) }); }
   saveProcedure(id: number | null, body: any): Observable<any> { return id ? this.http.put<any>(`/api/catalog/procedures/${id}`, body) : this.http.post<any>('/api/catalog/procedures', body); }
   promotions(): Observable<any[]> { return this.http.get<any[]>('/api/catalog/promotions'); }
   savePromotion(id: number | null, body: any): Observable<any[]> { return id ? this.http.put<any[]>(`/api/catalog/promotions/${id}`, body) : this.http.post<any[]>('/api/catalog/promotions', body); }
-  // mi perfil y roles personalizados
   myProfile(): Observable<any> { return this.http.get<any>('/api/me/profile'); }
   updateMyProfile(body: any): Observable<any> { return this.http.put<any>('/api/me/profile', body); }
   changeMyPassword(body: any): Observable<any> { return this.http.post<any>('/api/me/password', body); }
@@ -226,7 +207,6 @@ export class Api {
   editPermission(code: string, body: { label?: string; group?: string; description?: string }): Observable<PermissionMatrix> {
     return this.http.patch<PermissionMatrix>(`/api/permissions/catalog/${code}`, body);
   }
-  // v2.11: eliminar registros (solo administrador) y papelera
   deletePreview(entity: string, id: string | number): Observable<DeletePreview> {
     return this.http.get<DeletePreview>(`/api/admin/records/${entity}/${id}/preview`);
   }
@@ -251,7 +231,6 @@ export class Api {
   patientAppointments(id: number): Observable<Appointment[]> { return this.http.get<Appointment[]>(`/api/patients/${id}/appointments`); }
   patientAudit(id: number): Observable<AuditEntry[]> { return this.http.get<AuditEntry[]>(`/api/patients/${id}/audit`); }
 
-  // ---------- agenda (HU-07, HU-08, HU-09)
   dentists(): Observable<Dentist[]> { return this.http.get<Dentist[]>('/api/dentists'); }
   slots(dentistId: number, date: string, duration: number, excludeId?: number, patientId?: number):
       Observable<{ works: boolean; blocks: Block[]; slots: Slot[]; freeCount: number; dentist: Dentist }> {
@@ -271,7 +250,6 @@ export class Api {
   }
   appointmentAudit(id: number): Observable<AuditEntry[]> { return this.http.get<AuditEntry[]>(`/api/appointments/${id}/audit`); }
 
-  // ---------- historia clínica (HU-04, HU-05, HU-06)
   history(pid: number): Observable<{ history: ClinicalHistory | null; diagnoses: Diagnosis[]; alerts: string[] }> {
     return this.http.get<any>(`/api/patients/${pid}/history`);
   }
@@ -288,12 +266,10 @@ export class Api {
   createPlan(pid: number, body: any): Observable<PlanView> { return this.http.post<PlanView>(`/api/patients/${pid}/plans`, body); }
   addPlanItem(planId: number, body: any): Observable<PlanView> { return this.http.post<PlanView>(`/api/plans/${planId}/items`, body); }
   setItemStatus(itemId: number, status: string, supplies?: { itemId: number; quantity: number }[] | null): Observable<PlanView> { return this.http.patch<PlanView>(`/api/plan-items/${itemId}`, { status, supplies: supplies ?? null }); }
-  /** v2.10: kit del procedimiento y catálogo, para indicar lo usado en la atención. */
   itemSupplies(itemId: number): Observable<{ kit: any[]; catalog: any[] }> { return this.http.get<{ kit: any[]; catalog: any[] }>(`/api/plan-items/${itemId}/supplies`); }
   addEvolution(planId: number, body: any): Observable<PlanView> { return this.http.post<PlanView>(`/api/plans/${planId}/evolutions`, body); }
   cancelPlan(planId: number): Observable<PlanView> { return this.http.post<PlanView>(`/api/plans/${planId}/cancel`, {}); }
 
-  // ---------- facturación (HU-10, HU-11, HU-12)
   company(): Observable<Company> { return this.http.get<Company>('/api/billing/company'); }
   billableItems(pid: number): Observable<any[]> { return this.http.get<any[]>(`/api/billing/patients/${pid}/billable-items`); }
   invoices(f: { q?: string; status?: string; docType?: string; from?: string; to?: string; page?: number }): Observable<Page<Invoice>> {
@@ -309,10 +285,8 @@ export class Api {
   lookupRuc(ruc: string): Observable<RucInfo> { return this.http.get<RucInfo>(`/api/billing/ruc/${ruc}`); }
   download(path: string): Observable<Blob> { return this.http.get(path, { responseType: 'blob' }); }
 
-  // ---------- usuarios (HU-25, HU-27)
   users(): Observable<any[]> { return this.http.get<any[]>('/api/users'); }
   roles(): Observable<{ code: string; label: string }[]> { return this.http.get<any[]>('/api/roles'); }
-  /** v2.10: roles asignables (sistema + creados por la clínica) con su resumen de permisos. */
   assignableRoles(): Observable<any[]> { return this.http.get<any[]>('/api/roles/assignable'); }
   createUser(body: any): Observable<any> { return this.http.post('/api/users', body); }
   updateUser(id: number, body: any): Observable<any> { return this.http.put(`/api/users/${id}`, body); }
@@ -325,20 +299,17 @@ export class Api {
     return this.http.put<any[]>(`/api/dentists/${dentistId}/schedules`, blocks);
   }
 
-  // ---------- roles y permisos (HU-26)
   permissions(): Observable<PermissionMatrix> { return this.http.get<PermissionMatrix>('/api/permissions'); }
   savePermissions(role: string, permissions: string[]): Observable<PermissionMatrix> {
     return this.http.put<PermissionMatrix>(`/api/permissions/${role}`, { permissions });
   }
 
-  // ---------- caja (HU-13, HU-14, HU-15)
   cashMeta(): Observable<{ methods: string[]; methodLabels: Record<string, string>; expenseCategories: string[] }> { return this.http.get<any>('/api/cash/meta'); }
   account(pid: number): Observable<Account> { return this.http.get<Account>(`/api/cash/patients/${pid}/account`); }
   pay(body: any, comprobante = false): Observable<{ payment: Payment; concept: string; account: Account; comprobante?: PaymentInvoice; comprobanteError?: string }> {
     return this.http.post<any>('/api/cash/payments', body, { params: { comprobante: String(comprobante) } });
   }
   paymentInvoice(paymentId: number): Observable<PaymentInvoice> { return this.http.post<PaymentInvoice>(`/api/cash/payments/${paymentId}/invoice`, {}); }
-  // Cobros en línea con Mercado Pago (tarjeta, Yape)
   portalOnlineConfig(): Observable<OnlineConfig> { return this.http.get<OnlineConfig>('/api/portal/payments/online/config'); }
   portalOnlineCreate(amount: number): Observable<OnlineCharge> { return this.http.post<OnlineCharge>('/api/portal/payments/online', { amount }); }
   portalOnlineStatus(id: number): Observable<OnlineCharge> { return this.http.get<OnlineCharge>(`/api/portal/payments/online/${id}`); }
@@ -354,7 +325,6 @@ export class Api {
   cashToday(): Observable<CashReport> { return this.http.get<CashReport>('/api/cash/today'); }
   cashReport(from: string, to: string): Observable<CashReport> { return this.http.get<CashReport>('/api/cash/report', { params: params({ from, to }) }); }
 
-  // ---------- comisiones (HU-16, HU-17, HU-18)
   commissionSummary(): Observable<any[]> { return this.http.get<any[]>('/api/commissions/summary'); }
   commissionRules(dentistId?: number): Observable<CommissionRule[]> { return this.http.get<CommissionRule[]>('/api/commissions/rules', { params: params({ dentistId }) }); }
   saveCommissionRule(id: number | null, body: any): Observable<CommissionRule> {
@@ -369,7 +339,6 @@ export class Api {
   paySettlement(id: number, body: any): Observable<any> { return this.http.post(`/api/commissions/settlements/${id}/payouts`, body); }
   annulSettlement(id: number, reason: string): Observable<any> { return this.http.post(`/api/commissions/settlements/${id}/annul`, { reason }); }
 
-  // ---------- indicadores (HU-19, HU-20, HU-21)
   incomeReport(from: string, to: string, group?: string): Observable<any> { return this.http.get('/api/reports/income', { params: params({ from, to, group }) }); }
   appointmentsReport(from: string, to: string, dentistId?: number | null, group?: string): Observable<any> {
     return this.http.get('/api/reports/appointments', { params: params({ from, to, dentistId, group }) });
@@ -378,7 +347,6 @@ export class Api {
     return this.http.get('/api/reports/treatments', { params: params({ from, to, dentistId }) });
   }
 
-  // ---------- notificaciones (HU-23, HU-24)
   notifications(status?: string, type?: string): Observable<{ counters: Record<string, number>; items: NotificationItem[]; panelUrl: string }> {
     return this.http.get<any>('/api/notifications', { params: params({ status, type }) });
   }
@@ -391,7 +359,6 @@ export class Api {
     return this.http.post<any>(`/api/appointments/${appointmentId}/remind`, {});
   }
 
-  // ---------- archivos clínicos y documentos firmados
   patientFiles(pid: number): Observable<PatientFile[]> { return this.http.get<PatientFile[]>(`/api/patients/${pid}/files`); }
   uploadFile(pid: number, file: Blob, name: string, meta: { kind: string; title?: string; note?: string; tooth?: number | null; share?: boolean }): Observable<PatientFile> {
     const fd = new FormData();
@@ -415,7 +382,6 @@ export class Api {
   voidEvolution(id: number, reason: string): Observable<any> { return this.http.post(`/api/evolutions/${id}/void`, { reason }); }
   deleteFile(id: number): Observable<any> { return this.http.delete(`/api/files/${id}`); }
 
-  // ---------- inventario
   inventory(): Observable<{ items: InventoryItem[]; lowCount: number; recent: any[] }> { return this.http.get<any>('/api/inventory'); }
   createInventoryItem(body: any): Observable<InventoryItem> { return this.http.post<InventoryItem>('/api/inventory', body); }
   updateInventoryItem(id: number, body: any): Observable<InventoryItem> { return this.http.put<InventoryItem>(`/api/inventory/${id}`, body); }
@@ -428,7 +394,6 @@ export class Api {
   supplies(): Observable<any[]> { return this.http.get<any[]>('/api/inventory/supplies'); }
   saveSupplies(procedureId: number, list: { itemId: number; quantity: number }[]): Observable<any> { return this.http.put(`/api/inventory/supplies/${procedureId}`, list); }
 
-  // ---------- seguimiento: lista de espera, cuotas, controles, satisfacción
   waitlist(): Observable<any[]> { return this.http.get<any[]>('/api/waitlist'); }
   addWaitlist(body: { patientId: number; dentistId?: number | null; reason: string; preference?: string }): Observable<any> { return this.http.post('/api/waitlist', body); }
   updateWaitlist(id: number, body: { dentistId?: number | null; reason: string; preference?: string }): Observable<any> { return this.http.put(`/api/waitlist/${id}`, body); }
@@ -442,12 +407,10 @@ export class Api {
   rescheduleRequests(): Observable<any[]> { return this.http.get<any[]>('/api/agenda/reschedule-requests'); }
   satisfaction(days = 90): Observable<any> { return this.http.get('/api/reports/satisfaction', { params: params({ days }) }); }
 
-  // ---------- verificación en 2 pasos
   totpSetup(): Observable<{ secret: string; otpauthUrl: string }> { return this.http.post<any>('/api/auth/2fa/setup', {}); }
   totpEnable(code: string): Observable<any> { return this.http.post('/api/auth/2fa/enable', { code }); }
   totpDisable(code: string): Observable<any> { return this.http.post('/api/auth/2fa/disable', { code }); }
 
-  // ---------- app del paciente (HU-22)
   portalMe(): Observable<any> { return this.http.get('/api/portal/me'); }
   portalAppointments(): Observable<{ next: PortalAppointment | null; upcoming: PortalAppointment[]; past: PortalAppointment[] }> {
     return this.http.get<any>('/api/portal/appointments');
@@ -477,7 +440,6 @@ export class Api {
   portalInvoiceLink(id: number): Observable<{ url: string }> { return this.http.get<{ url: string }>(`/api/portal/documents/invoices/${id}/link`); }
   portalFileRequests(): Observable<any[]> { return this.http.get<any[]>('/api/portal/file-requests'); }
   portalUploadRequest(id: number, file: File): Observable<any[]> { const f = new FormData(); f.append('file', file); return this.http.post<any[]>(`/api/portal/file-requests/${id}/upload`, f); }
-  // archivos solicitados y seguimiento de confirmaciones (personal)
   fileRequests(patientId: number): Observable<any[]> { return this.http.get<any[]>(`/api/patients/${patientId}/file-requests`); }
   createFileRequest(patientId: number, body: any): Observable<any[]> { return this.http.post<any[]>(`/api/patients/${patientId}/file-requests`, body); }
   cancelFileRequest(patientId: number, id: number): Observable<any[]> { return this.http.post<any[]>(`/api/patients/${patientId}/file-requests/${id}/cancel`, {}); }
@@ -485,7 +447,6 @@ export class Api {
   unconfirmed(): Observable<any> { return this.http.get('/api/agenda/unconfirmed'); }
   callResult(id: number, result: string, note: string): Observable<any> { return this.http.post(`/api/appointments/${id}/call`, { result, note }); }
 
-  // ---------- mensajes de WhatsApp y asistente virtual
   conversations(q?: string): Observable<{ items: ConversationThread[]; unread: number; attention: number; mode: string }> {
     return this.http.get<any>('/api/conversations', { params: params({ q }) });
   }
@@ -541,7 +502,6 @@ export interface Payment {
 export interface Obligation {
   treatmentItemId: number; procedure: string; category: string; tooth?: number; planId: number; planTitle: string;
   status: string; doneAt?: string; price: number; paid: number; pending: number;
-  /** Parte de lo pendiente que ya cubren los pagos a cuenta, y lo que de verdad falta cobrar. */
   coveredByCredit?: number; toPay?: number;
 }
 
@@ -633,10 +593,8 @@ export interface OnlineCharge {
   invoiceId?: number; invoice?: string; invoiceStatus?: string;
 }
 
-/** Comprobante emitido automáticamente para un cobro. */
 export interface PaymentInvoice { invoiceId: number; invoice: string; status: string; message: string; }
 
-/** [código, nombre, hijos] — departamentos → provincias → distritos (INEI). */
 export type UbigeoDist = [string, string];
 export type UbigeoProv = [string, string, UbigeoDist[]];
 export type UbigeoDep = [string, string, UbigeoProv[]];

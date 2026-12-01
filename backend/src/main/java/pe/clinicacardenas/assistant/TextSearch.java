@@ -3,11 +3,6 @@ package pe.clinicacardenas.assistant;
 import java.text.Normalizer;
 import java.util.*;
 
-/**
- * Búsqueda de texto en español para la base de conocimiento del asistente (la "R" de RAG).
- * Normaliza (minúsculas, sin tildes), quita palabras vacías, reduce cada palabra a su raíz aproximada y ordena los
- * documentos con BM25. Lógica pura, sin base de datos, para poder probarla.
- */
 public final class TextSearch {
 
     private TextSearch() {}
@@ -29,10 +24,9 @@ public final class TextSearch {
         return n.replaceAll("[^a-z0-9ñ ]+", " ").replaceAll("\\s+", " ").trim();
     }
 
-    /** Raíz aproximada: quita plurales y terminaciones frecuentes ("limpiezas" → "limpiez", "ortodoncia" → "ortodonc"). */
     static String stem(String w) {
         if (w.length() <= 4) return w;
-        if (w.endsWith("s") && w.length() > 4) w = w.substring(0, w.length() - 1);   // plural
+        if (w.endsWith("s") && w.length() > 4) w = w.substring(0, w.length() - 1);
         if (w.endsWith("e") && w.length() > 5 && (w.endsWith("ne") || w.endsWith("le") || w.endsWith("re"))) w = w.substring(0, w.length() - 1);
         for (String suf : List.of("amiento", "imiento", "mente", "acion", "icion", "cion", "ancia", "encia", "able", "ible",
                 "ista", "oso", "osa", "al", "ar", "er", "ir", "a", "o", "e")) {
@@ -50,7 +44,6 @@ public final class TextSearch {
         return out;
     }
 
-    /** BM25 (k1 = 1.4, b = 0.75). El título pesa el doble. Devuelve los mejores con puntaje mayor que cero. */
     public static List<Hit> search(List<Doc> docs, String query, int limit) {
         List<String> q = tokens(query);
         if (q.isEmpty() || docs.isEmpty()) return List.of();
@@ -85,7 +78,6 @@ public final class TextSearch {
         return hits.size() > limit ? hits.subList(0, limit) : hits;
     }
 
-    /** ¿El texto contiene alguna de estas frases? (comparación normalizada, por palabras completas). */
     public static boolean has(String normalized, String... phrases) {
         String padded = " " + normalized + " ";
         for (String p : phrases) if (padded.contains(" " + p + " ")) return true;

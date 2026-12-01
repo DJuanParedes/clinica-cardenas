@@ -14,7 +14,6 @@ import { ModalComponent } from '../shared/modal.component';
 import { OnlyDirective } from '../shared/only.directive';
 const MOVE_LABEL: Record<string, string> = { ENTRADA: 'Entrada', SALIDA: 'Salida', AJUSTE: 'Ajuste', CONSUMO: 'Consumo en tratamiento' };
 
-/** Inventario de materiales: stock, mínimos, entradas/salidas y consumo automático por procedimiento. */
 @Component({
     selector: 'app-inventory',
     imports: [OnlyDirective, DeleteButtonComponent, FormsModule, IconComponent, ModalComponent, PagerComponent, ProductThumbComponent, InventoryCostsComponent],

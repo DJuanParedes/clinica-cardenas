@@ -4,7 +4,6 @@ import { ToastService } from '../core/toast.service';
 import { apiError, dateTime, saveBlob, shortDate, soles } from '../core/format';
 import { IconComponent } from '../shared/icon.component';
 
-/** Mi historia: tratamientos (qué se hizo y cuándo), pagos, ficha, documentos firmados y archivos que pide la clínica. */
 @Component({
     selector: 'app-portal-history',
     imports: [IconComponent],

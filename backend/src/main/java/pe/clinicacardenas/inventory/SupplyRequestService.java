@@ -14,15 +14,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 
-/**
- * El odontólogo no maneja el inventario: pide lo que necesita y recepción (o quien tenga el permiso INVENTARIO)
- * lo entrega, descontándolo del stock con su lote; o lo rechaza indicando el motivo. Queda trazabilidad de quién
- * pidió, quién entregó y cuándo.
- */
 @Service
 public class SupplyRequestService {
     private static final String QUANTITY = "quantity";
-
 
     private final JdbcTemplate jdbc;
     private final InventoryItemRepository items;
@@ -40,7 +34,6 @@ public class SupplyRequestService {
 
     public record Answer(String action, BigDecimal quantity, String answer) {}
 
-    /** Catálogo mínimo para pedir: nombre, unidad y si hay stock (sin costos ni proveedores). */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> catalog() {
         return jdbc.queryForList("select id, name, unit, category, (stock > 0) as available from inventory_items where active = true order by name");
@@ -89,7 +82,6 @@ public class SupplyRequestService {
                 .stream().findFirst().orElseThrow(() -> ApiException.notFound("La solicitud"));
     }
 
-    /** Recepción entrega (descuenta stock) o rechaza. Bloquea la solicitud para que no se entregue dos veces. */
     @Transactional
     public Map<String, Object> answer(Long id, Answer a) {
         List<Map<String, Object>> rows = jdbc.queryForList("select * from supply_requests where id = ? for update", id);
@@ -117,7 +109,6 @@ public class SupplyRequestService {
         return get(id);
     }
 
-    /** El que pidió puede anular mientras no se atienda. */
     @Transactional
     public Map<String, Object> cancel(Long id) {
         int n = jdbc.update("update supply_requests set status = 'ANULADA', answered_at = ? where id = ? and status = 'PENDIENTE' and lower(requested_by) = lower(?)",

@@ -29,7 +29,6 @@
         <string>whatsapp</string>
         <string>tel</string>
     </array>
-    <!-- El servidor de la clínica corre por HTTP en la red local -->
     <key>NSAppTransportSecurity</key>
     <dict>
         <key>NSAllowsArbitraryLoads</key>

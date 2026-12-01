@@ -9,7 +9,6 @@ import pe.clinicacardenas.common.Dates;
 import java.time.LocalDate;
 import java.util.Map;
 
-/** HU-13, HU-14 y HU-15. */
 @RestController
 @RequestMapping("/api/cash")
 public class CashController {
@@ -94,8 +93,6 @@ public class CashController {
         return service.voidExpense(id, req.reason());
     }
 
-    // ---------- v2.10: cuadre y cierre de caja
-
     @GetMapping("/closing")
     @PreAuthorize("hasAnyAuthority('CAJA_CIERRE','CAJA_REPORTE')")
     public Map<String, Object> closing(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
@@ -129,7 +126,6 @@ public class CashController {
                 .contentType(org.springframework.http.MediaType.APPLICATION_PDF).body(closings.pdf(date));
     }
 
-    /** Caja del día: lo que cobró y pagó el turno. */
     @GetMapping("/today")
     @PreAuthorize("hasAnyAuthority('CAJA_COBRAR','CAJA_EGRESOS','CAJA_REPORTE')")
     public Map<String, Object> today() {
@@ -137,7 +133,6 @@ public class CashController {
         return service.report(d, d);
     }
 
-    /** Historial: la caja de cualquier día anterior (hasta un año atrás), no solo la de hoy. */
     @GetMapping("/day")
     @PreAuthorize("hasAnyAuthority('CAJA_COBRAR','CAJA_EGRESOS','CAJA_REPORTE')")
     public Map<String, Object> day(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {

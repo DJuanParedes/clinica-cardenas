@@ -14,13 +14,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Emite la boleta electrónica de un cobro de caja o de un pago en línea, sin pasar por la pantalla de comprobantes.
- * - Concepto: el procedimiento pagado (con su pieza) o "Pago a cuenta de tratamiento dental".
- * - Si el cobro cancela el saldo del procedimiento y este aún no está facturado, la línea queda vinculada a él.
- * - Idempotente: si el cobro ya tiene comprobante, lo devuelve sin emitir otro.
- * - El envío a SUNAT se intenta al final; si falla, el comprobante queda GENERADO y se reenvía desde Comprobantes.
- */
 @Service
 public class PaymentInvoiceService {
 
@@ -82,7 +75,6 @@ public class PaymentInvoiceService {
                     """, itemId);
             if (!it.isEmpty()) {
                 Map<String, Object> i = it.get(0);
-                // v2.21.2: si el procedimiento ya se facturó completo, el cobro queda en ese comprobante (no se emite otro).
                 if (i.get("invoice_id") != null) {
                     long invId = ((Number) i.get("invoice_id")).longValue();
                     List<String> st = jdbc.queryForList("select status from invoices where id = ?", String.class, invId);

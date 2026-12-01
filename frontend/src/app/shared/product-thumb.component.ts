@@ -2,7 +2,6 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 type Art = { color: string; paths: string[] };
 
-/** Imagen de un material del inventario: la foto subida o, si no tiene, un dibujo según el tipo de producto. */
 @Component({
   selector: 'app-product-thumb',
   standalone: true,

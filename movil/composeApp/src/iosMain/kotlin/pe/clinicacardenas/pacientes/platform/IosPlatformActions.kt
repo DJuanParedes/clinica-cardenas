@@ -30,7 +30,6 @@ import platform.UserNotifications.UNUserNotificationCenter
 class IosPlatformActions : PlatformActions {
     override val name = "iOS"
 
-    /** En el simulador de iOS, localhost es la propia Mac. */
     override val defaultServerUrl = "https://clinica-cardenas.chilecentral.cloudapp.azure.com"
 
     private val center get() = UNUserNotificationCenter.currentNotificationCenter()
@@ -42,7 +41,6 @@ class IosPlatformActions : PlatformActions {
 
     override fun dial(phone: String) = openUrl("tel:" + phone.filter { it.isDigit() || it == '+' })
 
-    /** iOS no permite abrir el formulario de calendario sin EventKitUI; usamos Google Calendar en el navegador. */
     override fun addToCalendar(title: String, startEpochMillis: Long, endEpochMillis: Long, location: String, details: String) {
         fun stamp(ms: Long): String {
             val t = Instant.fromEpochMilliseconds(ms).toLocalDateTime(TimeZone.UTC)
@@ -103,7 +101,6 @@ class IosPlatformActions : PlatformActions {
         center.addNotificationRequest(request, null)
     }
 
-    /** En iOS la subida de archivos se hace desde la web por ahora. */
     override fun pickFile(source: PickSource, onResult: (PickedFile?) -> Unit) = onResult(null)
 
     override fun openFile(name: String, mimeType: String, bytes: ByteArray) = Unit
@@ -116,10 +113,6 @@ class IosPlatformActions : PlatformActions {
             dispatch_async(dispatch_get_main_queue()) { onResult(ok) }
         }
     }
-
-    // ------------------------------------------------------------- permiso de notificaciones
-    // iOS muestra el diálogo una sola vez: si el usuario lo rechaza, solo se puede activar desde Ajustes,
-    // por eso cualquier rechazo se informa como DENEGADO_PARA_SIEMPRE.
 
     private var lastPermission = "NO_PREGUNTADO"
 

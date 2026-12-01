@@ -2,10 +2,6 @@ import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, ViewChil
 import { Api } from '../core/api.service';
 import { ModalComponent } from './modal.component';
 
-/**
- * Política de privacidad / términos en un modal: el botón "Acepto" se habilita solo al llegar al final del texto
- * (lectura completa antes de consentir, Ley N.° 29733). Emite la versión aceptada.
- */
 @Component({
     selector: 'app-legal-modal',
     imports: [ModalComponent],
@@ -53,7 +49,6 @@ export class LegalModalComponent implements OnChanges {
     }
   }
 
-  /** Si el texto entra completo sin desplazarse, ya está leído. */
   private checkShort() {
     setTimeout(() => {
       const el = this.box?.nativeElement;

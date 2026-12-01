@@ -16,7 +16,6 @@ import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 
-/** HU-19 ingresos por período · HU-20 citas por estado · HU-21 tratamientos realizados y pendientes. */
 @Service
 @Transactional(readOnly = true)
 public class ReportService {
@@ -38,7 +37,6 @@ public class ReportService {
     private static final String STATUS = "status";
     private static final String STATUS_REASON = "status_reason";
     private static final String TOTAL = "total";
-
 
     private final JdbcTemplate jdbc;
 
@@ -63,7 +61,6 @@ public class ReportService {
         if (ChronoUnit.DAYS.between(from, to) > 731) throw ApiException.field("to", "El período no puede superar dos años.");
     }
 
-    /** Agrupación automática: por día hasta 45 días, por semana hasta 6 meses, luego por mes. */
     public static String grouping(LocalDate from, LocalDate to, String requested) {
         if (requested != null && List.of("day", "week", MONTH).contains(requested)) return requested;
         long days = ChronoUnit.DAYS.between(from, to) + 1;
@@ -96,8 +93,6 @@ public class ReportService {
         };
     }
 
-    // ------------------------------------------------------------------ HU-19 ingresos
-
     public Map<String, Object> income(LocalDate from, LocalDate to, String group) {
         check(from, to);
         String g = grouping(from, to, group);
@@ -113,7 +108,7 @@ public class ReportService {
 
         Map<Long, String> dentistNames = dentistNames();
         BigDecimal total = BigDecimal.ZERO;
-        LinkedHashMap<LocalDate, long[]> series = emptyCounts(from, to, g, 1); // céntimos
+        LinkedHashMap<LocalDate, long[]> series = emptyCounts(from, to, g, 1);
         Map<String, BigDecimal> byMethod = new LinkedHashMap<>();
         Map<String, BigDecimal> byDentist = new LinkedHashMap<>();
         Map<String, BigDecimal> byCategory = new LinkedHashMap<>();
@@ -176,8 +171,6 @@ public class ReportService {
         return m;
     }
 
-    // ------------------------------------------------------------------ HU-20 citas
-
     private static final List<String> STATUSES = List.of("PROGRAMADA", "CONFIRMADA", "EN_ESPERA", "EN_ATENCION", ATENDIDA, CANCELADA, NO_ASISTIO);
 
     public Map<String, Object> appointments(LocalDate from, LocalDate to, Long dentistId, String group) {
@@ -193,8 +186,8 @@ public class ReportService {
         Map<Long, String> names = dentistNames();
         Map<String, Long> byStatus = new LinkedHashMap<>();
         STATUSES.forEach(s -> byStatus.put(s, 0L));
-        LinkedHashMap<LocalDate, long[]> series = emptyCounts(from, to, g, 3); // atendidas, perdidas, por atender
-        Map<Long, long[]> byDentist = new LinkedHashMap<>(); // total, atendidas, canceladas, no asistió
+        LinkedHashMap<LocalDate, long[]> series = emptyCounts(from, to, g, 3);
+        Map<Long, long[]> byDentist = new LinkedHashMap<>();
         Map<String, Long> reasons = new HashMap<>();
         List<Map<String, Object>> detail = new ArrayList<>();
         long minutes = 0;
@@ -266,8 +259,6 @@ public class ReportService {
         return m;
     }
 
-    // ------------------------------------------------------------------ HU-21 tratamientos
-
     public Map<String, Object> treatments(LocalDate from, LocalDate to, Long dentistId) {
         check(from, to);
         Map<Long, String> names = dentistNames();
@@ -295,8 +286,8 @@ public class ReportService {
                  order by tp.created_at
                 """, to.plusDays(1).atStartOfDay(), dentistId, dentistId);
 
-        Map<String, Object[]> byProc = new TreeMap<>(); // nombre -> [categoría, realizados, monto realizado, pendientes, monto pendiente]
-        Map<String, long[]> byDentist = new LinkedHashMap<>(); // realizados, pendientes
+        Map<String, Object[]> byProc = new TreeMap<>();
+        Map<String, long[]> byDentist = new LinkedHashMap<>();
         BigDecimal doneAmount = BigDecimal.ZERO;
         BigDecimal pendingAmount = BigDecimal.ZERO;
         List<Map<String, Object>> doneDetail = new ArrayList<>();

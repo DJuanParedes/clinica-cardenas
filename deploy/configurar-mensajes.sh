@@ -1,6 +1,4 @@
 #!/bin/bash
-# Pide el token de WhatsApp y la contraseña de aplicación de Gmail y los guarda en el .env del servidor.
-# Las claves se escriben sin mostrarse en pantalla. Uso:  sudo bash /opt/clinica/deploy/configurar-mensajes.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ENVF=.env

@@ -13,7 +13,6 @@ import pe.clinicacardenas.pacientes.domain.repository.AppointmentRemoteRepositor
 import pe.clinicacardenas.pacientes.domain.repository.Clock
 import pe.clinicacardenas.pacientes.domain.repository.KeyGenerator
 
-/** Base local en memoria con la misma semántica que la implementación SQLDelight. */
 class FakeLocal : AppointmentLocalRepository {
     val appointments = MutableStateFlow<List<Appointment>>(emptyList())
     val operations = MutableStateFlow<List<PendingOperation>>(emptyList())
@@ -76,7 +75,6 @@ class FakeLocal : AppointmentLocalRepository {
     override suspend fun setLastSync(at: Long) { lastSync.value = at }
 }
 
-/** Servicio remoto simulado: registra el orden de las llamadas y respeta la clave de idempotencia. */
 class FakeRemote : AppointmentRemoteRepository {
     val log = mutableListOf<String>()
     var offline = false

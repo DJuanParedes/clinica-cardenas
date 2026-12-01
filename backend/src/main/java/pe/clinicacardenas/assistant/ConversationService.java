@@ -21,12 +21,6 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
 
-/**
- * Conversaciones de WhatsApp entre la clínica y cualquier paciente, en los dos sentidos:
- *   - Lo que escribe el paciente llega por el microservicio de notificaciones. "1" / "2" los resuelve la agenda; lo
- *     demás lo contesta el asistente virtual según el parámetro asistente.modo, o lo atiende el personal.
- *   - El personal responde desde la web (página Mensajes); al escribir, el asistente se pausa en esa conversación.
- */
 @Service
 public class ConversationService {
     private static final String ASISTENTE = "ASISTENTE";
@@ -40,7 +34,6 @@ public class ConversationService {
     private static final String PATIENT_ID = "patient_id";
     private static final String RESPUESTA = "respuesta";
     private static final String UPDATE_WA_THREADS_SET_NEEDS_ATTENTION_TR = "update wa_threads set needs_attention = true where phone = ?";
-
 
     private static final Logger log = LoggerFactory.getLogger(ConversationService.class);
     public static final List<String> MODES = List.of(AUTOMATICO, "FUERA_HORARIO", "APAGADO");
@@ -81,8 +74,6 @@ public class ConversationService {
         return d.matches("9\\d{8}") ? d : null;
     }
 
-    // ------------------------------------------------------------------ parámetros
-
     public String setting(String key, String def) {
         List<String> v = jdbc.queryForList("select v from app_settings where k = ?", String.class, key);
         return v.isEmpty() ? def : v.get(0);
@@ -116,8 +107,6 @@ public class ConversationService {
         audit.register(ASISTENTE, 0L, "CONFIGURAR", "Modo " + setting(ASISTENTE_MODO, "") + " · pausa " + setting(ASISTENTE_PAUSA_MINUTOS, "") + " min");
         return settings();
     }
-
-    // ------------------------------------------------------------------ hilo y mensajes
 
     private Long patientOf(String phone) {
         List<Long> ids = jdbc.queryForList("""
@@ -173,7 +162,6 @@ public class ConversationService {
         return l;
     }
 
-    /** ¿Responde el asistente en esta conversación ahora? */
     private String silenceReason(Map<String, Object> t) {
         String mode = setting(ASISTENTE_MODO, AUTOMATICO);
         if ("APAGADO".equals(mode)) return "El asistente está apagado: responde el personal.";
@@ -192,17 +180,14 @@ public class ConversationService {
         this.booking = booking;
     }
 
-    /** Mensaje entrante del paciente (lo reenvía el microservicio de notificaciones). Devuelve la respuesta a enviar. */
     public Map<String, Object> inbound(CareService.ReplyRequest r) {
         String phone = phone(r.telefono());
         String text = r.texto() == null ? "" : r.texto().trim();
         if (phone == null || text.isEmpty()) return Map.of(ACCION, "IGNORADO");
         Map<String, Object> t = ensureThread(phone);
         storeMessage(phone, "IN", "PACIENTE", text, null, null, null, null);
-        // v2.7: quien escribe sin ser paciente entra al embudo de ventas como lead nuevo
         if (t.get(PATIENT_ID) == null) leadsProvider.ifAvailable(l -> l.fromWhatsApp(phone, text));
 
-        // Reserva por WhatsApp en curso: los números que escribe son opciones de fecha/hora, no "1 confirma / 2 reprograma".
         Long bookingPid = t.get(PATIENT_ID) == null ? null : ((Number) t.get(PATIENT_ID)).longValue();
         if (booking != null && silenceReason(t) == null && booking.active(bookingPid)) {
             String reply;
@@ -221,7 +206,6 @@ public class ConversationService {
             return out;
         }
 
-        // "1" confirma y "2" pide reprogramar: lo resuelve la agenda como siempre.
         Map<String, Object> agendaReply = care.whatsappReply(r);
         Object respuesta = agendaReply.get(RESPUESTA);
         if (respuesta != null) {
@@ -262,7 +246,6 @@ public class ConversationService {
         try { return Integer.parseInt(setting(ASISTENTE_PAUSA_MINUTOS, "120")); } catch (NumberFormatException e) { return 120; }
     }
 
-    /** El personal escribe al paciente desde la web. */
     public Map<String, Object> send(String rawPhone, SendRequest r) {
         String phone = phone(rawPhone);
         if (phone == null) throw ApiException.field("phone", "El número debe ser un celular de 9 dígitos.");
@@ -299,8 +282,6 @@ public class ConversationService {
         return Map.of("id", id, "status", status);
     }
 
-    // ------------------------------------------------------------------ consultas para la web
-
     public Map<String, Object> threads(String q) {
         String like = q == null || q.isBlank() ? null : "%" + q.trim().toLowerCase() + "%";
         List<Map<String, Object>> list = jdbc.queryForList("""
@@ -334,7 +315,6 @@ public class ConversationService {
                 select concat('m', id) as id, direction, source, body, intent, engine, status, author, created_at as at
                   from wa_messages where phone = ? order by id desc limit 300
                 """, phone));
-        // Avisos automáticos que el sistema envió por WhatsApp a ese paciente (recordatorios, cambios de cita...).
         if (t.get(PATIENT_ID) != null) {
             msgs.addAll(jdbc.queryForList("""
                     select concat('n', id) as id, 'OUT' as direction, 'SISTEMA' as source, body, type as intent, null as engine,
@@ -375,8 +355,6 @@ public class ConversationService {
         return conversation(phone);
     }
 
-    // ------------------------------------------------------------------ base de conocimiento
-
     public List<Map<String, Object>> faq() {
         return jdbc.queryForList("select id, question, answer, active, updated_at as updatedAt, updated_by as updatedBy from assistant_faq order by id");
     }
@@ -413,7 +391,6 @@ public class ConversationService {
         return faq();
     }
 
-    /** Probador de la web: qué respondería el asistente, sin enviar nada ni ejecutar acciones. */
     public Map<String, Object> test(TestRequest r) {
         if (r.text() == null || r.text().isBlank()) throw ApiException.field("text", "Escribe un mensaje de prueba.");
         long t0 = System.currentTimeMillis();

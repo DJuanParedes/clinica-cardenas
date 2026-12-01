@@ -21,23 +21,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.regex.Pattern;
 
-/**
- * Lo que el paciente puede ver y hacer sobre su propia información (Ley 29414, derecho a acceder a su historia
- * clínica; Ley 29733, derechos ARCO):
- *  - actualizar su celular y correo (nombre, documento y fecha de nacimiento no: vienen de su documento/RENIEC);
- *  - sus planes de tratamiento, lo que se le realizó cada día, lo que falta y cuánto pagó por cada cosa;
- *  - un resumen de su ficha clínica (alergias, antecedentes) y sus atenciones;
- *  - sus consentimientos (constancia en PDF y la copia firmada);
- *  - los archivos que la clínica le pidió (placa, radiografía, informe) y subirlos.
- * También lo usa el personal para pedir archivos y subirlos en nombre del paciente.
- */
 @Service
 public class PortalRecordsService {
     private static final String PACIENTE = "PACIENTE";
     private static final String BALANCE = "balance";
     private static final String EMAIL_2 = "email";
     private static final String TITLE = "title";
-
 
     private static final Pattern PHONE = Pattern.compile("^9\\d{8}$");
     private static final Pattern EMAIL = pe.clinicacardenas.common.Emails.PATTERN;
@@ -58,8 +47,6 @@ public class PortalRecordsService {
     private Patient me(String subject) {
         return patients.findById(PortalService.patientIdFrom(subject)).orElseThrow(() -> ApiException.notFound("El paciente"));
     }
-
-    // ------------------------------------------------------------------ contacto
 
     public record ContactRequest(String phone, String email) {}
 
@@ -84,8 +71,6 @@ public class PortalRecordsService {
         if (!changes.isEmpty()) audit.register(PACIENTE, p.id, "EDITAR", "El paciente actualizó su " + String.join(" y ", changes) + " desde la app");
         return Map.of("phone", p.phone, EMAIL_2, p.email == null ? "" : p.email, "message", "Datos de contacto actualizados.");
     }
-
-    // ------------------------------------------------------------------ tratamientos, ficha y pagos
 
     @Transactional(readOnly = true)
     public Map<String, Object> treatments(String subject) {
@@ -132,7 +117,6 @@ public class PortalRecordsService {
             paidAll = paidAll.add(paid);
         }
         Map<String, Object> out = new LinkedHashMap<>();
-        // v2.21.2: los pagos "a cuenta" (sin procedimiento) también reducen lo que el paciente debe.
         BigDecimal onAccount = jdbc.queryForObject("""
                 select coalesce(sum(amount), 0) from payments
                  where patient_id = ? and status = 'VALIDO' and treatment_item_id is null""", BigDecimal.class, p.id);
@@ -157,8 +141,6 @@ public class PortalRecordsService {
         return out;
     }
 
-    // ------------------------------------------------------------------ consentimientos
-
     @Transactional(readOnly = true)
     public Map<String, Object> consents(String subject) {
         Patient p = me(subject);
@@ -173,7 +155,6 @@ public class PortalRecordsService {
         return out;
     }
 
-    /** Constancia en PDF de una aceptación: qué documento, versión, cuándo, por qué canal y quién aceptó, con el texto. */
     @Transactional(readOnly = true)
     public byte[] consentPdf(String subject, Long recordId) {
         Patient p = me(subject);
@@ -203,8 +184,6 @@ public class PortalRecordsService {
                         + "ejercer sus derechos de acceso, rectificación, cancelación y oposición escribiendo a la clínica.", 8.5f, false);
         return pdf.build();
     }
-
-    // ------------------------------------------------------------------ archivos solicitados
 
     public record NewFileRequest(String title, String description, String kind, Long planId, java.time.LocalDate dueDate) {}
 
@@ -259,7 +238,6 @@ public class PortalRecordsService {
         if (rows.isEmpty()) throw ApiException.notFound("El pedido de archivo");
         Map<String, Object> fr = rows.get(0);
         if ("ANULADO".equals(fr.get("status"))) throw ApiException.conflict("ANULADO", "Ese pedido fue anulado.");
-        // Lo que sube el paciente queda compartido con él (es suyo) y visible para el odontólogo en la ficha.
         PatientFile f = files.upload(patientId, file, (String) fr.get("kind"), (String) fr.get(TITLE),
                 "Subido por " + by + " para el pedido #" + requestId, null, true);
         jdbc.update("update file_requests set status = 'RECIBIDO', file_id = ?, fulfilled_by = ?, fulfilled_at = ? where id = ?",
@@ -279,7 +257,6 @@ public class PortalRecordsService {
         return fulfill(patientId, requestId, file, CurrentUser.usernameOrSystem());
     }
 
-    /** Enlace temporal para que el paciente vea un archivo suyo (copia firmada o archivo que subió). */
     @Transactional(readOnly = true)
     public Map<String, String> fileLink(String subject, Long fileId) {
         Patient p = me(subject);

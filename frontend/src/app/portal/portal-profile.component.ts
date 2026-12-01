@@ -7,7 +7,6 @@ import { apiError } from '../core/format';
 import { IconComponent } from '../shared/icon.component';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** HU-22 / HU-23: datos del paciente y canal preferido para recordatorios. */
 @Component({
     selector: 'app-portal-profile',
     imports: [OnlyDirective, IconComponent, FormsModule],

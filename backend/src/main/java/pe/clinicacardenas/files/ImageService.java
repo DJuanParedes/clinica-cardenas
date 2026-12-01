@@ -12,11 +12,6 @@ import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-/**
- * Fotos de productos del inventario y de los odontólogos. Se guardan en la carpeta de archivos con un nombre
- * aleatorio (no adivinable) y se sirven por /api/public/images/{tipo}/{archivo} para usarlas en etiquetas img.
- * Solo se aceptan JPG, PNG o WEBP reales (se revisa la firma del archivo, no solo la extensión), hasta 4 MB.
- */
 @Service
 public class ImageService {
 
@@ -31,7 +26,6 @@ public class ImageService {
         Files.createDirectories(root.resolve("doctores"));
     }
 
-    /** Guarda la imagen y devuelve "tipo/archivo". */
     public String save(String kind, MultipartFile file) {
         checkKind(kind);
         if (file == null || file.isEmpty()) throw ApiException.field("file", "Elige una imagen.");
@@ -52,7 +46,6 @@ public class ImageService {
         }
     }
 
-    /** v2.10: guarda una imagen que ya está en memoria (fotos de ejemplo descargadas por el servidor). */
     public String saveBytes(String kind, byte[] data) {
         checkKind(kind);
         if (data == null || data.length == 0 || data.length > MAX) return null;
@@ -71,10 +64,9 @@ public class ImageService {
         if (path == null || !path.contains("/")) return;
         String[] parts = path.split("/", 2);
         if (!isKind(parts[0]) || !NAME.matcher(parts[1]).matches()) return;
-        try { Files.deleteIfExists(root.resolve(parts[0]).resolve(parts[1])); } catch (IOException ignored) { /* ya no está */ }
+        try { Files.deleteIfExists(root.resolve(parts[0]).resolve(parts[1])); } catch (IOException ignored) { }
     }
 
-    /** Archivo a servir, o null si el nombre no es válido o no existe. */
     public Path file(String kind, String name) {
         if (!isKind(kind) || name == null || !NAME.matcher(name).matches()) return null;
         Path p = root.resolve(kind).resolve(name);

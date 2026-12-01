@@ -11,11 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/**
- * Escrituras idempotentes (v2.12). La app móvil guarda sus escrituras sin conexión y las reintenta al sincronizar;
- * cada una lleva una clave única (Idempotency-Key). La primera vez se ejecuta y se guarda la respuesta; los reintentos
- * con la misma clave devuelven esa respuesta sin volver a ejecutar, así una reserva nunca se duplica.
- */
 @Service
 public class IdempotencyService {
 
@@ -50,7 +45,6 @@ public class IdempotencyService {
                     json.writeValueAsString(result), k, scope, principal);
             return result;
         } catch (RuntimeException e) {
-            // Si falló (por ejemplo el horario ya no está libre) la clave se libera: el error se informa y no se guarda.
             jdbc.update("delete from idempotency_keys where idem_key = ? and scope = ? and principal = ?", k, scope, principal);
             throw e;
         } catch (Exception e) {
@@ -59,7 +53,6 @@ public class IdempotencyService {
         }
     }
 
-    /** Las claves solo hacen falta mientras la app puede reintentar: se guardan 7 días. */
     @Scheduled(cron = "0 15 3 * * *", zone = "America/Lima")
     public void purge() {
         jdbc.update("delete from idempotency_keys where created_at < ?", Dates.now().minusDays(7));

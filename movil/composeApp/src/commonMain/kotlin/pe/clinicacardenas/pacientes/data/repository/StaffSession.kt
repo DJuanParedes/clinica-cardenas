@@ -10,10 +10,6 @@ import pe.clinicacardenas.pacientes.data.remote.StaffApi
 import pe.clinicacardenas.pacientes.data.remote.StaffLoginRequest
 import pe.clinicacardenas.pacientes.data.remote.StaffUserDto
 
-/**
- * Sesión del personal de la clínica. Guarda el token en el almacén seguro (TokenStorage) y el usuario en SQLDelight y la preferencia de
- * desbloqueo con huella. Si el servidor responde 401 (token vencido), se cierra la sesión.
- */
 class StaffSession(private val store: LocalStore, private val tokens: pe.clinicacardenas.pacientes.domain.repository.TokenStorage) {
     init {
         store.get(KEY_TOKEN)?.let { old ->
@@ -61,7 +57,6 @@ class StaffSession(private val store: LocalStore, private val tokens: pe.clinica
     }
 }
 
-/** Envoltura de StaffApi que cierra la sesión si el token venció. */
 class StaffRepository(val api: StaffApi, private val session: StaffSession) {
     suspend fun <T> guarded(block: suspend StaffApi.() -> T): T = try {
         api.block()

@@ -1,13 +1,3 @@
-/**
- * Caja y cuentas del paciente (v2.21.2): que todo lo cobrado cuadre y que no se cobre dos veces lo mismo.
- *  - En "Registrar cobro" aparecen todos los tratamientos en curso (realizados y pendientes de planes aceptados
- *    o no), con lo que falta de cada uno.
- *  - Un pago a cuenta se descuenta de lo pendiente: la caja propone y permite cobrar solo lo que falta.
- *  - El saldo del paciente, la caja del día (por medio de pago), el tablero y el reporte de ingresos cuadran.
- *  - Un cobro anulado no suma en la caja; un sobrepago se rechaza.
- * Solo local o en CI, nunca contra producción.
- * Uso: node caja-cuadre-e2e.js http://localhost:9081
- */
 async function cajaCuadre(BASE) {
   const results = [];
   const j = async (m, u, b, t) => {

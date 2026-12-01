@@ -1,6 +1,3 @@
-# Clínica Dental Cárdenas · versión completa (todas las historias de usuario)
-# Uso:  docker compose up -d --build      →  http://localhost:9081
-# Usa otros puertos y otro nombre de proyecto que el Sprint 1 (8081), así ambas versiones pueden correr a la vez.
 name: clinica-cardenas-completo
 
 services:
@@ -14,7 +11,6 @@ services:
       MYSQL_PASSWORD: ${DB_PASSWORD:-clinica}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root-clinica}
       TZ: America/Lima
-    # Ajustes para bajo consumo de memoria (~180 MB en lugar de ~450 MB)
     command:
       - --performance-schema=OFF
       - --innodb-buffer-pool-size=64M
@@ -36,8 +32,6 @@ services:
       start_period: 20s
     mem_limit: 384m
 
-  # API simulada de SUNAT: servicio SOAP billService (sendBill / getStatusCdr) y consulta RUC.
-  # Panel con los comprobantes recibidos: http://localhost:9082
   sunat-sim:
     build: ./sunat-sim
     restart: unless-stopped
@@ -51,9 +45,6 @@ services:
       - "9082:8090"
     mem_limit: 64m
 
-  # Microservicio de notificaciones por WhatsApp y correo (HU-23 / HU-24). Panel: http://localhost:9083
-  # Simulador de WhatsApp: la misma API que WhatsApp Cloud (Meta), pero ningún mensaje sale a celulares reales.
-  # Panel tipo chat para ver los mensajes y responder como paciente: http://localhost:9084
   whatsapp-sim:
     build: ./whatsapp-sim
     restart: unless-stopped
@@ -80,11 +71,9 @@ services:
       WEBHOOK_URL: http://backend:8080/api/internal/notifications/callback
       WEBHOOK_TOKEN: ${NOTIF_WEBHOOK_TOKEN:-token-webhook-clinica-cardenas}
       TZ: America/Lima
-      # WhatsApp: "simulador" (por defecto, sin Meta: http://localhost:9084) o "meta" (envío real con WA_TOKEN).
       WA_PROVEEDOR: ${WA_PROVEEDOR:-simulador}
       WA_SIM_URL: http://whatsapp-sim:8094
       WA_SIM_TOKEN: ${WA_SIM_TOKEN:-token-simulador-whatsapp}
-      # Envío real por Meta (ver README → "Mensajes reales"). Solo se usa con WA_PROVEEDOR=meta.
       WA_TOKEN: ${WA_TOKEN:-}
       WA_PHONE_NUMBER_ID: ${WA_PHONE_NUMBER_ID:-}
       WA_API_VERSION: ${WA_API_VERSION:-v21.0}
@@ -102,7 +91,6 @@ services:
       CORREOS_PERMITIDOS: ${CORREOS_PERMITIDOS:-}
       ENVIAR_A_TODOS: ${ENVIAR_A_TODOS:-false}
       DESTINOS_REALES: ${DESTINOS_REALES:-}
-      # Webhook de Meta: estados entregado/leído y respuestas "1"/"2" del paciente
       WA_VERIFY_TOKEN: ${WA_VERIFY_TOKEN:-}
       WA_APP_SECRET: ${WA_APP_SECRET:-}
     volumes:
@@ -143,9 +131,6 @@ services:
       EMPRESA_RUC: ${EMPRESA_RUC:-10102984841}
       EMPRESA_RAZON_SOCIAL: ${EMPRESA_RAZON_SOCIAL:-CLÍNICA DENTAL CÁRDENAS}
       SUNAT_MODE: ${SUNAT_MODE:-soap}
-      # Por defecto, simulador. Para SUNAT real (o un OSE) se definen en .env: SUNAT_AMBIENTE, SUNAT_URL,
-      # SUNAT_USUARIO, SUNAT_CLAVE, SUNAT_CERTIFICADO=file:/data/sunat/certificado.p12 y SUNAT_CERTIFICADO_CLAVE.
-      # El .p12 se copia a deploy/sunat/ (no entra al repositorio). Ver docs/PAGOS_Y_SUNAT_REAL.md.
       SUNAT_AMBIENTE: ${SUNAT_AMBIENTE:-BETA SIMULADO}
       SUNAT_URL: ${SUNAT_URL:-http://sunat-sim:8090/ol-ti-itcpfegem-beta/billService}
       SUNAT_CONSULTA_URL: ${SUNAT_CONSULTA_URL:-http://sunat-sim:8090/v1/ruc}
@@ -156,8 +141,6 @@ services:
       NOTIF_URL: http://notificaciones:8093
       NOTIF_PANEL_URL: http://localhost:9083
       NOTIF_WEBHOOK_TOKEN: ${NOTIF_WEBHOOK_TOKEN:-token-webhook-clinica-cardenas}
-      # Asistente virtual de WhatsApp: sin clave usa el modelo local; con ANTHROPIC_API_KEY usa Claude;
-      # con ASISTENTE_URL una API compatible con OpenAI (p. ej. Ollama: http://host.docker.internal:11434/v1)
       ASISTENTE_PROVEEDOR: ${ASISTENTE_PROVEEDOR:-}
       ASISTENTE_MODELO: ${ASISTENTE_MODELO:-}
       ASISTENTE_API_KEY: ${ASISTENTE_API_KEY:-}
@@ -183,7 +166,6 @@ services:
     ports:
       - "9081:80"
     volumes:
-      # Pruebas end-to-end ejecutables desde la consola del navegador (ver README)
       - ./pruebas:/usr/share/nginx/html/pruebas:ro
     mem_limit: 64m
 

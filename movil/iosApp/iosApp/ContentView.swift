@@ -2,7 +2,6 @@ import SwiftUI
 import UIKit
 import ComposeApp
 
-/// Contenedor de la interfaz compartida escrita en Kotlin con Compose Multiplatform.
 struct ComposeView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
         MainViewControllerKt.MainViewController()

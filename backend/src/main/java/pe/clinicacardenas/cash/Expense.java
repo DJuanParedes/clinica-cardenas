@@ -6,7 +6,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/** HU-15: egreso de caja con su concepto. */
 @Entity
 @Table(name = "expenses")
 public class Expense {
@@ -21,7 +20,6 @@ public class Expense {
     public String method;
     public String reference;
     public String supplier;
-    /** VALIDO, ANULADO */
     public String status;
     @Column(name = "void_reason")
     public String voidReason;

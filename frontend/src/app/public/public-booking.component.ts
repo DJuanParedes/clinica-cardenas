@@ -8,7 +8,6 @@ import { LegalModalComponent } from '../shared/legal-modal.component';
 import { PUBLIC_STYLES } from './public-styles';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** v2.6: enlace público para reservar cita sin cuenta (Instagram, Google, WhatsApp). */
 @Component({
     selector: 'app-public-booking',
     imports: [OnlyDirective, FormsModule, RouterLink, LogoComponent, LegalModalComponent],

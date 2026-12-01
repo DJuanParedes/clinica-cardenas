@@ -39,7 +39,6 @@ import pe.clinicacardenas.pacientes.ui.theme.Brand
 
 data class SearchState(val q: String = "", val loading: Boolean = false, val items: List<SPatientDto> = emptyList(), val error: String? = null, val searched: Boolean = false)
 
-/** Búsqueda de pacientes por DNI, nombre o apellido (con espera de 350 ms mientras se escribe). */
 class PatientSearchViewModel(private val repo: StaffRepository) : ViewModel() {
     private val _state = MutableStateFlow(SearchState())
     val state: StateFlow<SearchState> = _state.asStateFlow()

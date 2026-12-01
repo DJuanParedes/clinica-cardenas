@@ -4,10 +4,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import pe.clinicacardenas.common.Dates;
 
-/**
- * v2.19.3: una calificación baja (1 a 3 estrellas) no queda solo en la estadística: crea una tarea de alta prioridad
- * para que la clínica llame al paciente, como se le promete en el mensaje de agradecimiento.
- */
 @Component
 public class SurveyFollowUp {
     private final JdbcTemplate jdbc;

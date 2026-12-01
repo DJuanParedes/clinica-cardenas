@@ -5,7 +5,6 @@ import { AuthService } from '../core/auth.service';
 import { ITEM_LABEL, ITEM_TONE, METHOD_LABEL, dateTime, shortDate, soles } from '../core/format';
 import { IconComponent } from '../shared/icon.component';
 
-/** HU-14: saldo pendiente del paciente con el detalle de cargos y pagos. */
 @Component({
     selector: 'app-account-tab',
     imports: [RouterLink, IconComponent],

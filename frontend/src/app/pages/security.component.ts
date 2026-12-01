@@ -1,7 +1,7 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-// @ts-ignore: la librería se instala al compilar; su tipado no es necesario aquí
+// @ts-ignore
 import qrcode from 'qrcode-generator';
 import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
@@ -10,7 +10,6 @@ import { apiError } from '../core/format';
 import { IconComponent } from '../shared/icon.component';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** Verificación en 2 pasos (TOTP) para la cuenta del personal. */
 @Component({
     selector: 'app-security',
     imports: [OnlyDirective, FormsModule, IconComponent],

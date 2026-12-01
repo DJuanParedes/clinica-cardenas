@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-/** Encuesta de satisfacción de una cita atendida (1 a 5 estrellas). */
 @Entity
 @Table(name = "surveys")
 public class Survey {

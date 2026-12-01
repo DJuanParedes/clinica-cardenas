@@ -14,7 +14,6 @@ import pe.clinicacardenas.security.CurrentUser;
 import java.time.LocalTime;
 import java.util.*;
 
-/** v2.6: reglas de automatización (cuándo se envía cada aviso) editables por la clínica. */
 @Service
 public class AutomationService {
     private static final String ANTES = "ANTES";
@@ -22,7 +21,6 @@ public class AutomationService {
     private static final String HORAS = "HORAS";
     private static final String AMOUNT = "amount";
     private static final String SENDTIME = "sendTime";
-
 
     private final JdbcTemplate jdbc;
     private final AuditService audit;

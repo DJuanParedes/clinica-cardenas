@@ -37,7 +37,6 @@ import platform.Security.kSecReturnData
 import platform.Security.kSecValueData
 import pe.clinicacardenas.pacientes.domain.repository.TokenStorage
 
-/** Almacén seguro del token en iOS: el Keychain del sistema, accesible solo en este dispositivo. */
 class IosTokenStorage : TokenStorage {
     private val service = "pe.clinicacardenas.pacientes.sesion"
 

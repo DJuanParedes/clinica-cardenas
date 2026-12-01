@@ -14,7 +14,6 @@ interface Line { description: string; quantity: number; unitPrice: number; treat
 const IGV = 0.18;
 const BOLETA_LIMIT = 700;
 
-/** HU-10: generar comprobante por los servicios prestados. */
 @Component({
     selector: 'app-invoice-new',
     imports: [OnlyDirective, FormsModule, RouterLink, IconComponent, PatientPickerComponent],
@@ -230,7 +229,6 @@ export class InvoiceNewComponent implements OnInit {
     this.rucInfo = null;
     this.rucMsg = '';
     if (t === '01') {
-      // v2.5: si el paciente tiene datos fiscales, la factura sale a ese RUC
       this.customer = this.patient?.fiscalRuc
         ? { docType: '6', docNumber: this.patient.fiscalRuc, name: (this.patient.fiscalName || '').toUpperCase(), address: this.patient.fiscalAddress || '' }
         : { docType: '6', docNumber: '', name: '', address: '' };
@@ -244,7 +242,6 @@ export class InvoiceNewComponent implements OnInit {
   payer: any = null;
   customerIsPayer = false;
 
-  /** v2.17: el familiar marcado como "Responsable de pago" puede figurar como cliente del comprobante. */
   fillFromPayer() {
     const r = this.payer;
     if (!r) return;
@@ -305,7 +302,6 @@ export class InvoiceNewComponent implements OnInit {
   get rucOk(): boolean { return validRuc(this.customer.docNumber); }
   get rucHabil(): boolean { return !!this.rucInfo && this.rucInfo.estado === 'ACTIVO' && this.rucInfo.condicion === 'HABIDO'; }
 
-  /** Consulta RUC en SUNAT y completa razón social y dirección fiscal. */
   onDocNumber(v: string) {
     this.rucInfo = null;
     this.rucMsg = '';
@@ -329,8 +325,6 @@ export class InvoiceNewComponent implements OnInit {
     });
   }
 
-
-  /** Al cambiar el tipo de documento del cliente se limpia el número (DNI y RUC solo números). */
   cleanCustomerDoc() {
     const c = this.customer, t = c.docType;
     const v = (c.docNumber || '').toUpperCase().replace(/[^A-Z0-9]/g, '');

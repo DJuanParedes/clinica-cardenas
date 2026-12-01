@@ -14,7 +14,6 @@ import { OnlyDirective } from '../../shared/only.directive';
 import { VoidButtonComponent } from '../../shared/void-button.component';
 interface DraftItem { procedureId: number | null; tooth: number | null; price: number | null; }
 
-/** HU-06: plan de tratamiento y evolución por sesión. */
 @Component({
     selector: 'app-plan-tab',
     imports: [OnlyDirective, DeleteButtonComponent, VoidButtonComponent, FormsModule, IconComponent, ModalComponent, InstallmentsComponent],
@@ -292,7 +291,6 @@ export class PlanTabComponent implements OnInit {
     this.plans = this.plans.map((p) => (p.plan.id === view.plan.id ? view : p));
   }
 
-  /** v2.10: al marcar como realizado se confirma lo que realmente se usó (precargado con el kit del procedimiento). */
   use: { label: string; loading: boolean; rows: { itemId: number | null; quantity: number; unit: string; stock: number | null }[];
     catalog: any[]; done: (supplies: { itemId: number; quantity: number }[]) => void } | null = null;
 
@@ -325,7 +323,6 @@ export class PlanTabComponent implements OnInit {
   setStatus(v: PlanView, itemId: number, status: string) {
     const item = v.items.find((i) => i.id === itemId);
     if (status === 'REALIZADO' && item?.status !== 'REALIZADO') {
-      // v2.17: para marcarlo como realizado se escribe su evolución (nota clínica) en el formulario de sesión.
       const f = this.evo[v.plan.id] || (this.evo[v.plan.id] = { sessionDate: this.today, itemId: null, notes: '', markDone: false });
       f.itemId = itemId;
       f.markDone = true;

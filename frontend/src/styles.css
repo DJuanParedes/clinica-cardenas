@@ -1,11 +1,4 @@
-/* ============================================================
-   Clínica Dental Cárdenas · sistema de diseño
-   Esmalte frío + tinta petróleo. Rojo encía para lesiones,
-   azul restauración para tratamientos (convención del odontograma).
-   ============================================================ */
-
 :root {
-  /* Marca Clínica Dental Cárdenas: celeste del diente, naranja de la corona y el anillo */
   --brand: #00b0e0;
   --brand-soft: #e2f6fc;
   --orange: #f89818;
@@ -21,7 +14,6 @@
   --line: #dbe7ee;
   --line-strong: #c0d2dc;
 
-  /* azul de acción: el celeste de marca oscurecido para texto blanco legible (AA) */
   --teal: #0679ac;
   --teal-strong: #055f88;
   --teal-soft: #e2f4fb;
@@ -80,7 +72,6 @@ a:hover { text-decoration: underline; }
 
 :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
 
-/* ---------- layout de página ---------- */
 .page { padding: 28px 36px 64px; max-width: 1320px; }
 .page-head {
   display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
@@ -107,7 +98,6 @@ a:hover { text-decoration: underline; }
 .right { text-align: right; }
 .grow { flex: 1; }
 
-/* ---------- paneles ---------- */
 .panel {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -122,7 +112,6 @@ a:hover { text-decoration: underline; }
 .panel-body { padding: 18px; }
 .panel-foot { padding: 12px 18px; border-top: 1px solid var(--line); background: var(--surface-2); border-radius: 0 0 var(--radius) var(--radius); }
 
-/* ---------- botones ---------- */
 .btn {
   --bg: var(--surface); --fg: var(--ink); --bd: var(--line-strong);
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -152,7 +141,6 @@ a:hover { text-decoration: underline; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ---------- formularios ---------- */
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field > label, .label { font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
 .field .hint { font-size: 12px; color: var(--muted); }
@@ -186,7 +174,6 @@ textarea.input { height: auto; min-height: 84px; padding: 10px 12px; resize: ver
 
 .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: var(--step--1); }
 
-/* ---------- tablas ---------- */
 .table { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
 .table th {
   text-align: left; font-weight: 700; color: var(--muted);
@@ -201,7 +188,6 @@ textarea.input { height: auto; min-height: 84px; padding: 10px 12px; resize: ver
 .table tbody tr.click:hover td { background: #f4f9f8; }
 .table .num { text-align: right; }
 
-/* ---------- etiquetas de estado ---------- */
 .tag {
   display: inline-flex; align-items: center; gap: 6px;
   height: 24px; padding: 0 9px; border-radius: 999px;
@@ -217,7 +203,6 @@ textarea.input { height: auto; min-height: 84px; padding: 10px 12px; resize: ver
 .tag.green { background: var(--green-soft); color: var(--green); border-color: #bfe0ca; }
 .tag.grey { color: var(--muted); }
 
-/* ---------- avisos ---------- */
 .notice {
   display: flex; gap: 12px; align-items: flex-start;
   padding: 12px 14px; border-radius: var(--radius-s);
@@ -227,12 +212,10 @@ textarea.input { height: auto; min-height: 84px; padding: 10px 12px; resize: ver
 .notice.amber { background: var(--amber-soft); border-color: #ecd3a6; color: #6d470b; }
 .notice.teal { background: var(--teal-soft); border-color: #bfdcd8; color: var(--teal-strong); }
 
-/* ---------- vacío ---------- */
 .empty { text-align: center; padding: 48px 24px; color: var(--muted); }
 .empty h3 { color: var(--ink); margin-bottom: 6px; }
 .empty .btn { margin-top: 16px; }
 
-/* ---------- datos clave ---------- */
 .kv { display: grid; grid-template-columns: 140px 1fr; gap: 8px 16px; font-size: var(--step--1); }
 .kv dt { color: var(--muted); }
 .kv dd { margin: 0; font-weight: 500; }
@@ -259,9 +242,7 @@ textarea.input { height: auto; min-height: 84px; padding: 10px 12px; resize: ver
   .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* v2.10: tablas en celular y tablet (hasta 900 px): cada fila se vuelve una tarjeta, sin desplazamiento horizontal */
 @media (max-width: 900px) {
-  /* fila = tarjeta */
   .table:not(.keep) thead { display: none; }
   .table:not(.keep), .table:not(.keep) tbody, .table:not(.keep) tr, .table:not(.keep) td { display: block; width: 100%; }
   .table:not(.keep) tr { padding: 10px 14px; border-bottom: 1px solid var(--line); }
@@ -278,15 +259,12 @@ textarea.input { height: auto; min-height: 84px; padding: 10px 12px; resize: ver
   }
   .table:not(.keep) td:first-child { font-weight: 600; }
 }
-/* En pantallas grandes una tabla ancha se desplaza dentro de su tarjeta y nunca se sale de ella */
 .panel:has(> .table), .panel:has(> table), .card:has(> .table) { overflow-x: auto; }
 @media (max-width: 1366px) {
   .table th, .table td { padding-left: 10px; padding-right: 10px; }
 }
-/* Ningún hijo de una grilla puede empujarla más allá de la pantalla */
 .grid > *, .layout > *, .split > * { min-width: 0; }
 img, svg, video { max-width: 100%; }
-/* Rangos de fechas: los campos se encogen en vez de salirse de la tarjeta */
 .row > input[type=date].input { min-width: 0; flex: 1 1 120px; }
 
 @media (max-width: 720px) {
@@ -317,6 +295,5 @@ img, svg, video { max-width: 100%; }
 .teal-ink { color: var(--teal-strong); }
 .input.search { max-width: 360px; }
 
-/* v2.16: registros clínicos anulados (no se borran) */
 li.voided .txt { text-decoration: line-through; color: var(--muted, #6b7a82); }
 .void-note { color: #b42318; }

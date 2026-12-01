@@ -30,12 +30,6 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * v2.8: consentimientos informados con plantillas editables y firma a distancia.
- * Se envía un enlace firmado (HMAC) por WhatsApp o correo, o se abre en la tablet de la clínica; el paciente o su
- * apoderado lee el texto, escribe su nombre y DNI, marca que leyó y firma con el dedo. Se genera un PDF con la
- * firma y la constancia (fecha y hora, IP, a dónde se envió el enlace y el SHA-256 del texto) en su ficha.
- */
 @Service
 public class InformedConsentService {
     private static final String CONSENTIMIENTO = "CONSENTIMIENTO";
@@ -54,7 +48,6 @@ public class InformedConsentService {
     private static final String SIGNERDOC = "signerDoc";
     private static final String STATUS = "status";
     private static final String TITLE = "title";
-
 
     public static final List<String> VARIABLES = List.of("firmante", "documento_firmante", "condicion", PACIENTE_2, "documento",
             "odontologo", "clinica", "procedimiento", "pieza", "fecha");
@@ -91,8 +84,6 @@ public class InformedConsentService {
     public record SendRequest(Long templateId, String procedure, Integer tooth, Long dentistId, String channel) {}
 
     public record SignRequest(String signerName, String signerDoc, String relationship, Boolean accepted, String signatureJpeg) {}
-
-    // ------------------------------------------------------------------ plantillas
 
     public List<Map<String, Object>> templates(boolean onlyActive) {
         return jdbc.queryForList("""
@@ -136,8 +127,6 @@ public class InformedConsentService {
         return l.get(0);
     }
 
-    // ------------------------------------------------------------------ envío
-
     @Transactional(readOnly = true)
     public List<Map<String, Object>> forPatient(Long patientId) {
         return requests("r.patient_id = ?", patientId);
@@ -168,7 +157,6 @@ public class InformedConsentService {
         return out;
     }
 
-    /** Arma el texto con los datos del paciente y envía el enlace (o lo deja listo para la tablet). */
     @Transactional
     public Map<String, Object> send(Long patientId, SendRequest r) {
         Patient p = patients.findById(patientId).orElseThrow(() -> ApiException.notFound("El paciente"));
@@ -262,9 +250,6 @@ public class InformedConsentService {
         return requests("r.id = ?", id).get(0);
     }
 
-    // ------------------------------------------------------------------ firma pública
-
-    /** Lo que ve quien abre el enlace. Marca la primera apertura. */
     @Transactional
     public Map<String, Object> open(String token) {
         Map<String, Object> r = one(resolve(token));
@@ -341,8 +326,6 @@ public class InformedConsentService {
         audit.register(HISTORIA, p.id, CONSENTIMIENTO, "Firmó a distancia: " + r.get(TITLE) + " · " + name + " (" + REL.get(rel) + ")");
         return Map.of("message", "¡Listo! Tu consentimiento quedó firmado. La clínica ya lo tiene en tu ficha.", "signedAt", now);
     }
-
-    // ------------------------------------------------------------------ utilidades
 
     private Map<String, Object> one(Long id) {
         List<Map<String, Object>> l = jdbc.queryForList("select * from consent_requests where id = ?", id);

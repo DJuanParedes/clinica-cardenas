@@ -19,7 +19,6 @@ const TEMPLATES: Record<string, { title: string; body: string }> = {
   PRESUPUESTO: { title: 'Presupuesto de tratamiento', body: 'Detalle del tratamiento propuesto:\n- \n\nTotal: S/ \nValidez: 30 días.' },
 };
 
-/** Fotos, radiografías y documentos del paciente; consentimientos y recetas firmados en pantalla. */
 @Component({
     selector: 'app-files-tab',
     imports: [OnlyDirective, FormsModule, IconComponent, ModalComponent],
@@ -289,7 +288,6 @@ export class FilesTabComponent implements OnInit, OnDestroy {
   }
   closeViewer() { this.viewing = null; this.viewUrl = ''; }
 
-  // ---------- documento con firma
   openDoc(kind: string) {
     this.doc = { kind, title: TEMPLATES[kind].title, body: TEMPLATES[kind].body, signerName: this.patientName, share: true };
     this.docOpen = true;

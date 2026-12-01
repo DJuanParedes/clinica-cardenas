@@ -11,7 +11,6 @@ export interface AnamQuestion { id: string; section: string; label: string; type
 export interface AnamTemplate { id: number; code: string; name: string; specialty?: string; questions: AnamQuestion[]; active: boolean | number; }
 interface AnamRecord { id: number; templateId: number; templateName: string; questions: AnamQuestion[]; answers: Record<string, { value?: string; note?: string }>; alerts?: string; createdAt: string; createdBy: string; updatedAt?: string; }
 
-/** v2.5: anamnesis por plantillas. Las respuestas "Sí" marcadas como alerta suben a la ficha del paciente. */
 @Component({
     selector: 'app-anamnesis-tab',
     imports: [OnlyDirective, FormsModule, RouterLink, IconComponent],
@@ -150,7 +149,6 @@ export class AnamnesisTabComponent implements OnChanges {
   start() {
     const t = this.templates.find((x) => x.id === this.templateId);
     if (!t) return;
-    // Se precarga con la última ficha de la misma plantilla: el paciente solo confirma o corrige.
     const prev = this.records.find((r) => r.templateId === t.id);
     const answers: Record<string, { value?: string | null; note?: string }> = {};
     for (const q of t.questions) answers[q.id] = { value: prev?.answers[q.id]?.value ?? null, note: prev?.answers[q.id]?.note ?? '' };

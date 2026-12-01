@@ -24,13 +24,6 @@ import java.util.HexFormat;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Cliente de la API REST de Mercado Pago (https://api.mercadopago.com), sin SDK.
- * - Checkout Pro: crea una "preferencia" y devuelve el link donde el paciente paga con tarjeta, Yape o su cuenta.
- * - Consulta pagos por id o por external_reference (así no depende solo del webhook).
- * - Valida la firma x-signature de los webhooks (HMAC-SHA256 con la clave secreta de la aplicación).
- * Con un Access Token de prueba (TEST-…) todo funciona en el entorno de pruebas de Mercado Pago.
- */
 @Component
 public class MercadoPagoClient {
 
@@ -59,10 +52,6 @@ public class MercadoPagoClient {
         return !accessToken.isEmpty();
     }
 
-    /**
-     * Modo de pruebas. MP_MODO_PRUEBA=true|false lo fija; en "auto" se detecta: llaves TEST-… o credenciales de prueba
-     * nuevas (APP_USR-… de un usuario de prueba, etiqueta test_user en /users/me).
-     */
     public boolean testMode() {
         if ("true".equals(testModeSetting)) return true;
         if ("false".equals(testModeSetting)) return false;
@@ -85,7 +74,6 @@ public class MercadoPagoClient {
         }
     }
 
-    /** Llaves de prueba antiguas (TEST-…), las únicas que usan el link sandbox_init_point. */
     public boolean legacyTestKeys() {
         return accessToken.startsWith("TEST-");
     }
@@ -98,7 +86,6 @@ public class MercadoPagoClient {
         return call("GET", "/v1/payments/" + URLEncoder.encode(paymentId, StandardCharsets.UTF_8), null, null);
     }
 
-    /** Pagos de una referencia nuestra, el más reciente primero. */
     public JsonNode searchByReference(String externalReference) {
         return call("GET", "/v1/payments/search?sort=date_created&criteria=desc&external_reference="
                 + URLEncoder.encode(externalReference, StandardCharsets.UTF_8), null, null);
@@ -139,11 +126,6 @@ public class MercadoPagoClient {
         }
     }
 
-    /**
-     * Firma de los webhooks: x-signature = "ts=…,v1=…"; manifiesto "id:{data.id};request-id:{x-request-id};ts:{ts};"
-     * firmado con HMAC-SHA256 y la clave secreta. Sin clave configurada se acepta (el pago igual se verifica
-     * consultando a Mercado Pago, así que un aviso falso no registra nada).
-     */
     public boolean validSignature(String xSignature, String xRequestId, String dataId) {
         if (webhookSecret.isEmpty()) return true;
         if (xSignature == null || xSignature.isBlank()) return false;

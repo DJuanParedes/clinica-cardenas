@@ -3,7 +3,6 @@ package pe.clinicacardenas.billing;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/** Importe en letras para la leyenda 1000 del comprobante: "SON: CIENTO VEINTE CON 00/100 SOLES". */
 public final class AmountInWords {
 
     private static final String[] UNITS = {"", "UNO", "DOS", "TRES", "CUATRO", "CINCO", "SEIS", "SIETE", "OCHO", "NUEVE",
@@ -47,7 +46,6 @@ public final class AmountInWords {
         return UNITS[(int) n];
     }
 
-    /** "UNO" -> "UN" delante de MIL (veintiún mil, treinta y un mil). */
     private static String apocope(String s) {
         if (s.endsWith("VEINTIUNO")) return s.substring(0, s.length() - 9) + "VEINTIUN";
         if (s.endsWith("UNO")) return s.substring(0, s.length() - 3) + "UN";

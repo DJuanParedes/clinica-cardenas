@@ -8,7 +8,6 @@ import { OnlyDirective } from '../../shared/only.directive';
 const LABEL: Record<string, string> = { PAGADA: 'Pagada', PENDIENTE: 'Pendiente', VENCIDA: 'Vencida' };
 const TONE: Record<string, string> = { PAGADA: 'green', PENDIENTE: 'grey', VENCIDA: 'gum' };
 
-/** Pagos en cuotas de un plan de tratamiento (con recordatorio 3 días antes del vencimiento). */
 @Component({
     selector: 'app-installments',
     imports: [OnlyDirective, FormsModule],

@@ -7,7 +7,6 @@ import { ToastService } from '../core/toast.service';
 import { apiError, dateTime, initials } from '../core/format';
 
 import { OnlyDirective } from '../shared/only.directive';
-/** Mi perfil: cada usuario actualiza sus datos y su contraseña (exige la actual). */
 @Component({
     selector: 'app-profile',
     imports: [OnlyDirective, FormsModule, RouterLink],

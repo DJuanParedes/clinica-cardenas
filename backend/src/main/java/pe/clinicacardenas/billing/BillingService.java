@@ -29,7 +29,6 @@ public class BillingService {
     private static final String CUSTOMERDOCTYPE = "customerDocType";
     private static final String ITEMS = "items";
 
-
     private final InvoiceRepository invoices;
     private final InvoiceItemRepository invoiceItems;
     private final InvoiceSeriesRepository series;
@@ -87,10 +86,6 @@ public class BillingService {
         return series.findAll(org.springframework.data.domain.Sort.by("docType", "series"));
     }
 
-    /**
-     * Crea o edita una serie. SUNAT: boletas (03) empiezan con B y facturas (01) con F, 4 caracteres (ej. B001).
-     * Si la serie ya emitió comprobantes no se cambia el código ni el tipo: solo se activa o desactiva.
-     */
     @Transactional
     public InvoiceSeries saveSeries(Long id, SeriesRequest r) {
         InvoiceSeries s = id == null ? new InvoiceSeries() : series.findById(id).orElseThrow(() -> ApiException.notFound("La serie"));
@@ -118,9 +113,6 @@ public class BillingService {
         return series.findByActiveTrueOrderBySeriesAsc();
     }
 
-    // ------------------------------------------------------------------ HU-10 generar comprobante
-
-    /** Procedimientos realizados y aún no facturados del paciente. */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> billableItems(Long patientId) {
         List<Map<String, Object>> out = new ArrayList<>();
@@ -128,7 +120,6 @@ public class BillingService {
             if ("ANULADO".equals(p.status)) continue;
             for (TreatmentItem i : treatmentItems.findByPlanIdOrderBySortOrderAscIdAsc(p.id)) {
                 if (i.invoiceId == null && "REALIZADO".equals(i.status)) {
-                    // v2.21.2: lo ya facturado con boletas de cobros parciales no se vuelve a facturar.
                     BigDecimal already = invoicedByPayments(i.id);
                     BigDecimal remaining = i.price.subtract(already);
                     if (remaining.signum() <= 0) continue;
@@ -147,7 +138,6 @@ public class BillingService {
         return out;
     }
 
-    /** Suma de los cobros de un procedimiento que ya tienen su propia boleta vigente (emitida al cobrar). */
     BigDecimal invoicedByPayments(Long itemId) {
         BigDecimal v = jdbc.queryForObject("""
                 select coalesce(sum(py.amount), 0) from payments py join invoices i on i.id = py.invoice_id
@@ -217,7 +207,6 @@ public class BillingService {
         if (r.patientId() != null) {
             patient = patients.findById(r.patientId()).orElseThrow(() -> ApiException.notFound("El paciente"));
         }
-        // Treatment items: deben pertenecer al paciente y no estar facturados.
         List<TreatmentItem> linked = new ArrayList<>();
         for (LineRequest l : r.items()) {
             if (l.treatmentItemId() == null) { linked.add(null); continue; }
@@ -286,13 +275,11 @@ public class BillingService {
                 it.treatmentItemId = ti.id;
                 ti.invoiceId = inv.id;
                 treatmentItems.save(ti);
-                // v2.19.1: los cobros de ese procedimiento quedan amarrados al comprobante (no se anulan a escondidas).
                 jdbc.update("update payments set invoice_id = ? where treatment_item_id = ? and status = 'VALIDO' and invoice_id is null",
                         inv.id, ti.id);
             }
             saved.add(invoiceItems.save(it));
         }
-        // XML UBL 2.1 firmado digitalmente; el DigestValue de la firma es el "código hash" del comprobante.
         XmlSigner.Signed signed = signer.sign(UblBuilder.build(company, inv, saved));
         inv.xmlContent = signed.xml();
         inv.hash = signed.digestValue();
@@ -300,8 +287,6 @@ public class BillingService {
         audit.register("COMPROBANTE", inv.id, "GENERAR", inv.getFullNumber() + " · S/ " + inv.totalAmount.toPlainString());
         return detailInternal(inv.id);
     }
-
-    // ------------------------------------------------------------------ HU-11 envío a SUNAT
 
     @Transactional
     public Map<String, Object> send(Long id) {
@@ -323,11 +308,6 @@ public class BillingService {
         return detailInternal(inv.id);
     }
 
-    /**
-     * Consulta en SUNAT el estado del comprobante (getStatusCdr) y, si tiene constancia, actualiza el
-     * estado local. Útil cuando un envío quedó en ERROR porque se cortó la conexión después de que
-     * SUNAT ya lo había recibido.
-     */
     @Transactional
     public Map<String, Object> checkStatus(Long id) {
         Invoice inv = get(id);
@@ -355,7 +335,6 @@ public class BillingService {
         return m;
     }
 
-    /** Consulta RUC en el padrón de SUNAT (para autocompletar al cliente de una factura). */
     public Map<String, Object> lookupRuc(String ruc) {
         if (!RucValidator.isValid(ruc)) {
             throw ApiException.badRequest("RUC_INVALIDO", "El RUC no es válido: revisa los 11 dígitos.");
@@ -393,7 +372,6 @@ public class BillingService {
         boolean nowAccepted = "ACEPTADO".equals(inv.status) || "OBSERVADO".equals(inv.status);
         if ("07".equals(inv.docType) && nowAccepted && inv.refInvoiceId != null) annulReferenced(inv);
         if (RECHAZADO.equals(inv.status) && !RECHAZADO.equals(previous)) {
-            // libera los procedimientos para que puedan facturarse en un comprobante corregido
             for (InvoiceItem it : invoiceItems.findByInvoiceIdOrderByLineNumberAsc(inv.id)) {
                 if (it.treatmentItemId != null) {
                     treatmentItems.findById(it.treatmentItemId).ifPresent(ti -> { ti.invoiceId = null; treatmentItems.save(ti); });
@@ -405,9 +383,6 @@ public class BillingService {
                 + (res.code() == null ? "" : " (" + res.code() + ")"));
     }
 
-    // ------------------------------------------------------------------ v2.19 nota de crédito
-
-    /** Catálogo 09 de SUNAT: motivos de nota de crédito que anulan todo el comprobante. */
     public static final Map<String, String> NOTE_CODES = Map.of(
             "01", "Anulación de la operación",
             "02", "Anulación por error en el RUC",
@@ -415,10 +390,6 @@ public class BillingService {
 
     public record CreditNoteRequest(String code, String reason) {}
 
-    /**
-     * Emite una nota de crédito (tipo 07) que anula por completo un comprobante aceptado por SUNAT y la envía.
-     * Cuando SUNAT la acepta, el comprobante original queda ANULADO y se liberan sus procedimientos y cobros.
-     */
     @Transactional
     public Map<String, Object> creditNote(Long invoiceId, CreditNoteRequest r) {
         Invoice orig = get(invoiceId);
@@ -490,7 +461,6 @@ public class BillingService {
         return send(nc.id);
     }
 
-    /** La nota de crédito fue aceptada: el comprobante original queda anulado y libera procedimientos y cobros. */
     private void annulReferenced(Invoice nc) {
         invoices.findById(nc.refInvoiceId).ifPresent(orig -> {
             if ("ANULADO".equals(orig.status)) return;
@@ -506,8 +476,6 @@ public class BillingService {
             audit.register("COMPROBANTE", orig.id, "ANULADO", orig.getFullNumber() + " anulado por " + nc.getFullNumber());
         });
     }
-
-    // ------------------------------------------------------------------ HU-12 consulta
 
     public Invoice get(Long id) {
         Invoice inv = invoices.findById(id).orElseThrow(() -> ApiException.notFound("El comprobante"));

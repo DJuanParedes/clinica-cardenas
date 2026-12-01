@@ -19,7 +19,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
-/** Resumen de inicio adaptado al rol. */
 @RestController
 public class DashboardController {
 
@@ -68,7 +67,6 @@ public class DashboardController {
         m.put("statusCounts", counts);
         m.put("upcoming", upcoming);
         m.put("waiting", waiting);
-        // Citas sin confirmar en las próximas 24 h; vencidas = ya pasó el plazo de 2 h: recepción debe llamar
         String unconf = "select count(*) from appointments where status = 'PROGRAMADA' and start_at > ? and start_at <= ? and (? is null or dentist_id = ?)";
         m.put("unconfirmed24h", jdbc.queryForObject(unconf, Long.class, now, now.plusHours(24), dentistId, dentistId));
         m.put("unconfirmedOverdue", jdbc.queryForObject(unconf, Long.class, now, now.plusHours(pe.clinicacardenas.portal.PortalService.CONFIRM_HOURS), dentistId, dentistId));
@@ -78,7 +76,6 @@ public class DashboardController {
         m.put("billedMonth", invoices.sumTotal(today.withDayOfMonth(1), today));
         m.put("pendingSunat", invoices.countByStatus("GENERADO") + invoices.countByStatus("ERROR"));
         m.put("pendingTreatments", items.countByStatus("PENDIENTE") + items.countByStatus("EN_PROCESO"));
-        // Caja (HU-13 / HU-14)
         m.put("collectedToday", jdbc.queryForObject("select coalesce(sum(amount), 0) from payments where status = 'VALIDO' and paid_at >= ?",
                 java.math.BigDecimal.class, today.atStartOfDay()));
         m.put("collectedMonth", jdbc.queryForObject("select coalesce(sum(amount), 0) from payments where status = 'VALIDO' and paid_at >= ?",
@@ -87,7 +84,6 @@ public class DashboardController {
                 select greatest(coalesce((select sum(price) from treatment_items where status = 'REALIZADO'), 0)
                               - coalesce((select sum(amount) from payments where status = 'VALIDO'), 0), 0)
                 """, java.math.BigDecimal.class));
-        // Mejoras: inventario bajo, satisfacción, pedidos de reprogramación y lista de espera
         m.put("lowStock", jdbc.queryForObject("select count(*) from inventory_items where active = true and stock <= min_stock", Long.class));
         m.put("satisfaction", jdbc.queryForObject("select coalesce(round(avg(score), 2), 0) from surveys where created_at >= ?",
                 java.math.BigDecimal.class, today.minusDays(90).atStartOfDay()));

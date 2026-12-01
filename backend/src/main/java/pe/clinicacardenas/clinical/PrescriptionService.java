@@ -20,10 +20,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * v2.17: recetas estructuradas. Cada medicamento queda registrado (dosis, frecuencia, días) para consultar el
- * historial del paciente; además se genera el PDF de la receta en sus archivos. Una receta no se borra: se anula.
- */
 @RestController
 @RequestMapping("/api")
 public class PrescriptionService {

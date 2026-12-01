@@ -46,7 +46,6 @@ import pe.clinicacardenas.pacientes.ui.theme.Brand
 
 data class PromosState(val loading: Boolean = true, val items: List<PromoDto> = emptyList(), val error: String? = null)
 
-/** Módulo Promociones: campañas vigentes de la clínica con precio antes/ahora, vigencia y condiciones (Ley 29571). */
 class PromosViewModel(private val repo: ClinicRepository) : ViewModel() {
     private val _state = MutableStateFlow(PromosState())
     val state: StateFlow<PromosState> = _state.asStateFlow()

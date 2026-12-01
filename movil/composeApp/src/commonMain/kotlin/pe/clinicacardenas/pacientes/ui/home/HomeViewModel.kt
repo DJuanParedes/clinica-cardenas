@@ -25,7 +25,6 @@ import pe.clinicacardenas.pacientes.domain.usecase.ResolveFailedOperationUseCase
 import pe.clinicacardenas.pacientes.domain.usecase.ScheduleRemindersUseCase
 import pe.clinicacardenas.pacientes.domain.usecase.SyncAppointmentsUseCase
 
-/** Estado único de la pantalla principal (UiState). */
 data class HomeState(
     val loading: Boolean = true,
     val next: Appointment? = null,
@@ -45,10 +44,6 @@ data class HomeState(
     val empty: Boolean get() = next == null && upcoming.isEmpty() && past.isEmpty()
 }
 
-/**
- * Pantalla principal del paciente (MVVM). Lee las citas de la base local (nunca espera a la red para dibujar),
- * sincroniza al abrir, cada 30 s mientras haya cambios pendientes y al pulsar "Actualizar".
- */
 class HomeViewModel(
     private val observeAppointments: ObserveAppointmentsUseCase,
     private val observeSync: ObserveSyncStatusUseCase,
@@ -76,7 +71,6 @@ class HomeViewModel(
                         upcoming = upcoming,
                         past = past,
                         reminders = count,
-                        // con datos locales ya se dibuja; si la base está vacía se espera la primera sincronización
                         loading = it.loading && list.isEmpty() && it.sync.lastSyncAt == null,
                     )
                 }
@@ -141,7 +135,6 @@ class HomeViewModel(
         resolveFailed.discard(operationId)
     }
 
-    /** Recordatorios: pedir el permiso o, si se negó para siempre, abrir los ajustes del sistema. */
     fun enableReminders() {
         when (_state.value.permission) {
             PermissionStatus.DENEGADO_PARA_SIEMPRE -> reminders.openSettings()
@@ -151,7 +144,6 @@ class HomeViewModel(
 
     fun refreshPermission() = _state.update { it.copy(permission = reminders.permission()) }
 
-    /** Cancela la cita (hasta 12 h antes). Requiere conexión: es una operación que la clínica debe validar. */
     fun cancel(id: Long, reason: String) {
         _state.update { it.copy(busy = true, message = null) }
         viewModelScope.launch {
@@ -167,7 +159,6 @@ class HomeViewModel(
         }
     }
 
-    /** Encuesta de satisfacción de la última cita atendida. */
     fun sendSurvey(score: Int, comment: String) {
         val p = _state.value.survey ?: return
         _state.update { it.copy(busy = true) }

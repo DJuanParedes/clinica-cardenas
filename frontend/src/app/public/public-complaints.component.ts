@@ -7,10 +7,6 @@ import { LogoComponent } from '../shared/logo.component';
 import { PUBLIC_STYLES } from './public-styles';
 
 import { OnlyDirective } from '../shared/only.directive';
-/**
- * v2.9: Libro de Reclamaciones virtual (sin iniciar sesión). Campos del Anexo I del DS 011-2011-PCM.
- * No se pide aceptar la política de privacidad para registrar: el aviso es solo informativo.
- */
 @Component({
     selector: 'app-public-complaints',
     imports: [OnlyDirective, FormsModule, RouterLink, LogoComponent],

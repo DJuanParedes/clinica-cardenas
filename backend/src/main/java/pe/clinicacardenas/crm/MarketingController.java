@@ -20,7 +20,6 @@ public class MarketingController {
         this.campaigns = campaigns;
     }
 
-    // segmentos
     @PostMapping("/marketing/segments/preview")
     @PreAuthorize("hasAnyAuthority('MARKETING', 'TAREAS')")
     public Map<String, Object> preview(@RequestBody SegmentFilter f) { return marketing.preview(f); }
@@ -45,7 +44,6 @@ public class MarketingController {
     @PreAuthorize("hasAuthority('MARKETING') and hasAuthority('TAREAS')")
     public Map<String, Object> bulkTasks(@RequestBody MarketingService.BulkTaskRequest r) { return marketing.bulkTasks(r); }
 
-    // cumpleaños
     @GetMapping("/marketing/birthdays")
     @PreAuthorize("hasAuthority('MARKETING')")
     public Map<String, Object> birthdays(@RequestParam(required = false) Integer month) {
@@ -61,7 +59,6 @@ public class MarketingController {
     @PreAuthorize("hasAuthority('MARKETING')")
     public Map<String, Object> runBirthdays() { return marketing.runBirthdays(true); }
 
-    // campañas
     @GetMapping("/marketing/campaigns")
     @PreAuthorize("hasAuthority('MARKETING')")
     public List<Map<String, Object>> campaigns() { return campaigns.list(); }
@@ -90,7 +87,6 @@ public class MarketingController {
     @PreAuthorize("hasAuthority('MARKETING')")
     public Map<String, Object> previewCampaign(@RequestBody CampaignService.PreviewRequest r) { return campaigns.preview(r); }
 
-    // consentimiento de publicidad del paciente
     @PutMapping("/patients/{id}/marketing-consent")
     @PreAuthorize("hasAuthority('PACIENTES_EDITAR')")
     public Patient consent(@PathVariable Long id, @RequestBody MarketingService.ConsentRequest r) { return marketing.setConsent(id, r); }

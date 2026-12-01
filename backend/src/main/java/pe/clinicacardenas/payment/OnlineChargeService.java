@@ -30,14 +30,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Cobros en línea con Mercado Pago (Checkout Pro): tarjeta de crédito o débito, Yape y saldo de Mercado Pago.
- *
- * Flujo: se crea un link de pago (preferencia) por un monto → el paciente paga en la página segura de Mercado Pago
- * (el sistema nunca ve la tarjeta) → Mercado Pago avisa por webhook y, además, la pantalla consulta el estado →
- * el sistema verifica el pago directamente con la API de Mercado Pago y, si está aprobado, lo registra en caja
- * (una sola vez, aunque lleguen varios avisos).
- */
 @Service
 public class OnlineChargeService {
     private static final String COBRO_EN_LINEA = "COBRO_EN_LINEA";
@@ -49,7 +41,6 @@ public class OnlineChargeService {
     private static final String PATIENT_ID = "patient_id";
     private static final String STATUS = "status";
     private static final String TREATMENT_ITEM_ID = "treatment_item_id";
-
 
     private static final Logger log = LoggerFactory.getLogger(OnlineChargeService.class);
     private static final int MINUTES_VALID = 60;
@@ -83,7 +74,6 @@ public class OnlineChargeService {
         this.mode = mode == null ? "simulado" : mode.trim().toLowerCase();
     }
 
-    /** Mercado Pago activo: PAGOS_MODO=mercadopago y un Access Token. */
     public boolean enabled() {
         return "mercadopago".equals(mode) && mp.configured();
     }
@@ -100,8 +90,6 @@ public class OnlineChargeService {
     }
 
     public record CreateRequest(Long patientId, Long treatmentItemId, BigDecimal amount, String description) {}
-
-    // ------------------------------------------------------------------ crear el link de pago
 
     public Map<String, Object> create(CreateRequest r, String source) {
         if (!enabled()) throw ApiException.conflict("PAGOS_NO_CONFIGURADOS", (String) config().get("message"));
@@ -165,8 +153,6 @@ public class OnlineChargeService {
         Map<String, Object> payer = new LinkedHashMap<>();
         payer.put("name", p.firstName);
         payer.put("surname", p.lastName);
-        // En modo de pruebas no se envía el correo real del paciente: Mercado Pago rechaza mezclar un vendedor de prueba
-        // con un comprador real ("Una de las partes con la que intentas hacer el pago es de prueba").
         if (!mp.testMode() && p.email != null && !p.email.isBlank()) payer.put("email", p.email);
         if (!mp.testMode() && "DNI".equals(p.docType)) payer.put("identification", Map.of("type", "DNI", "number", p.docNumber));
         Map<String, Object> body = new LinkedHashMap<>();
@@ -191,8 +177,6 @@ public class OnlineChargeService {
             jdbc.update("update online_charges set status = 'CANCELADO', mp_status_detail = 'error_al_crear', updated_at = ? where id = ?", Dates.now(), id);
             throw e;
         }
-        // El link sandbox solo sirve con las llaves antiguas (TEST-…). Con las credenciales de prueba nuevas (APP_USR-…)
-        // Mercado Pago pide el init_point normal: el ambiente de prueba lo da la credencial, no el link.
         String url = mp.legacyTestKeys() && pref.hasNonNull("sandbox_init_point") ? JsonText.text(pref.get("sandbox_init_point")) : JsonText.text(pref.path("init_point"));
         jdbc.update("update online_charges set preference_id = ?, checkout_url = ?, updated_at = ? where id = ?",
                 JsonText.text(pref.path("id")), url, Dates.now(), id);
@@ -200,7 +184,6 @@ public class OnlineChargeService {
         return view(id);
     }
 
-    /** El paciente paga desde la app o el portal: hasta su saldo pendiente. */
     public Map<String, Object> createForPatient(long patientId, BigDecimal amount) {
         Object bal = cash.balance(patientId).get("balance");
         BigDecimal balance = bal instanceof BigDecimal b ? b : new BigDecimal(String.valueOf(bal));
@@ -211,9 +194,6 @@ public class OnlineChargeService {
         return create(new CreateRequest(patientId, null, amount == null ? balance : amount, "Pago de tratamiento dental"), "APP");
     }
 
-    // ------------------------------------------------------------------ estado
-
-    /** Estado del cobro; si sigue pendiente, pregunta a Mercado Pago (funciona aunque el webhook no llegue). */
     public Map<String, Object> status(long id, Long onlyPatientId) {
         Map<String, Object> c = row(id);
         if (onlyPatientId != null && ((Number) c.get(PATIENT_ID)).longValue() != onlyPatientId) throw ApiException.notFound("El cobro");
@@ -245,7 +225,6 @@ public class OnlineChargeService {
         return view(id);
     }
 
-    /** Envía el link de pago al WhatsApp del paciente. */
     public Map<String, Object> sendWhatsapp(long id) {
         Map<String, Object> c = status(id, null);
         if (!PENDIENTE.equals(c.get(STATUS))) throw ApiException.conflict("COBRO_CERRADO", "Este cobro ya no está pendiente.");
@@ -264,9 +243,6 @@ public class OnlineChargeService {
         return ids.stream().map(this::view).toList();
     }
 
-    // ------------------------------------------------------------------ webhook
-
-    /** Aviso de Mercado Pago. Nunca se confía en el contenido: se vuelve a consultar el pago a la API. */
     public void webhook(String type, String dataId, String xSignature, String xRequestId) {
         if (!mp.validSignature(xSignature, xRequestId, dataId)) {
             throw new ApiException(org.springframework.http.HttpStatus.UNAUTHORIZED, "FIRMA_INVALIDA", "Firma de Mercado Pago no válida.");
@@ -276,7 +252,6 @@ public class OnlineChargeService {
         apply(mp.payment(dataId));
     }
 
-    /** Aplica el estado de un pago de Mercado Pago a su cobro. Idempotente. */
     void apply(JsonNode pay) {
         String ref = JsonText.text(pay.path("external_reference"), "");
         if (!ref.startsWith("CC-")) return;
@@ -294,7 +269,7 @@ public class OnlineChargeService {
             List<Map<String, Object>> rows = jdbc.queryForList("select * from online_charges where id = ? for update", id);
             if (rows.isEmpty()) return;
             Map<String, Object> c = rows.get(0);
-            if (c.get("payment_id") != null) return;   // ya registrado
+            if (c.get("payment_id") != null) return;
             if (APPROVED.equals(st)) {
                 if (((BigDecimal) c.get(AMOUNT)).compareTo(paidAmount) != 0) {
                     log.warn("Cobro {}: Mercado Pago aprobó S/ {} y se esperaba S/ {}", id, paidAmount, c.get(AMOUNT));
@@ -310,7 +285,6 @@ public class OnlineChargeService {
                     reg = cash.registerPayment(new CashService.PaymentRequest(((Number) c.get(PATIENT_ID)).longValue(), itemId,
                             paidAmount, method, reference, notes));
                 } catch (ApiException e) {
-                    // El dinero ya entró: si el procedimiento se pagó por otro lado mientras tanto, queda como pago a cuenta.
                     reg = cash.registerPayment(new CashService.PaymentRequest(((Number) c.get(PATIENT_ID)).longValue(), null,
                             paidAmount, method, reference, notes + " (a cuenta: " + e.getMessage() + ")"));
                 }
@@ -330,7 +304,6 @@ public class OnlineChargeService {
                         st, detail, methodId, Dates.now(), id);
             }
         });
-        // Boleta electrónica automática del pago aprobado (si falla, el pago queda registrado y se emite desde Comprobantes).
         if (newPayment.get() != null) {
             try {
                 invoices.issueForPayment(newPayment.get());
@@ -339,8 +312,6 @@ public class OnlineChargeService {
             }
         }
     }
-
-    // ------------------------------------------------------------------ apoyo
 
     static String reference(long id) {
         return "CC-" + id;

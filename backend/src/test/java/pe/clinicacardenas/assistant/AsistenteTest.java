@@ -6,7 +6,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Asistente de WhatsApp: intención del mensaje y búsqueda en la base de conocimiento (sin base de datos). */
 class AsistenteTest {
 
     @Test

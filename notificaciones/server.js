@@ -1,38 +1,8 @@
-/*
- * Microservicio de notificaciones · Clínica Dental Cárdenas (HU-23 / HU-24, SP-02)
- * -----------------------------------------------------------------------------
- * Envía mensajes por WhatsApp (WhatsApp Cloud API de Meta) y correo electrónico (SMTP). Ver proveedores.js.
- * Si un canal no tiene credenciales, funciona en modo de prueba: el mensaje solo se ve en el panel web.
- * Todos los mensajes, reales o de prueba, aparecen en el panel.
- *
- *   POST   /v1/mensajes                 envío inmediato            { clave, canal, destino, asunto, cuerpo, tipo, referencia }
- *   POST   /v1/recordatorios            programa un envío futuro   { ...lo anterior, enviarEn (ISO-8601) }
- *   DELETE /v1/recordatorios/{clave}    anula un recordatorio programado
- *   GET    /v1/mensajes                 lista (para el panel)
- *   POST   /admin/modo                  {"modo":"normal|caido"} simula caída del servicio
- *   POST   /admin/enviar-pendientes     envía ya los recordatorios programados (demostración)
- *   POST   /admin/prueba                {canal, destino, plantilla?} envío real de prueba desde el panel
- *   POST   /v1/contactos                {pacienteId, nombre, telefono, correo, demo} o una lista: agenda de pacientes
- *   GET    /v1/contactos                agenda (número → nombre del paciente)
- *   POST   /admin/enviar                {destino, texto} mensaje de WhatsApp escrito desde el panel
- *   GET    /webhook/whatsapp            verificación del webhook de Meta (hub.verify_token = WA_VERIFY_TOKEN)
- *   POST   /webhook/whatsapp            Meta avisa: entregado / leído y mensajes que escribe el paciente
- *                                       ("1" confirma la cita, "2" pide reprogramar; se responde solo)
- *   GET    /                            panel: bandeja de WhatsApp y de correo
- *
- * Reglas:
- *   - Idempotencia: la "clave" identifica el mensaje. Si llega de nuevo, NO se reenvía: se responde duplicado=true.
- *   - Los recordatorios se envían a su hora con un planificador interno y el resultado se informa al sistema
- *     central por webhook (X-Webhook-Token). Si el webhook falla, se reintenta.
- * Node 24 + nodemailer.
- */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const prov = require('./proveedores');
-// En internet el panel se publica detrás del proxy (https://DOMINIO/panel-notificaciones/) y pide usuario del personal.
-// Las llamadas internas del backend y del simulador (sin proxy) y el webhook de Meta no piden usuario.
 const AUTH_URL = process.env.AUTH_URL || '';
 const sesionesPanel = new Map();
 async function panelAutorizado(req) {
@@ -58,7 +28,6 @@ const PORT = Number(process.env.PORT || 8093);
 const DATA_FILE = process.env.DATA_FILE || '/data/notificaciones.json';
 const WEBHOOK_URL = process.env.WEBHOOK_URL || '';
 const WEBHOOK_TOKEN = process.env.WEBHOOK_TOKEN || 'token-webhook-clinica-cardenas';
-// Respuestas del paciente por WhatsApp: se reenvían al sistema central, que confirma o marca "quiere reprogramar".
 const REPLY_URL = process.env.REPLY_URL || (WEBHOOK_URL ? new URL('/api/internal/whatsapp/reply', WEBHOOK_URL).toString() : '');
 const WA_VERIFY_TOKEN = process.env.WA_VERIFY_TOKEN || '';
 const WA_APP_SECRET = process.env.WA_APP_SECRET || '';
@@ -80,13 +49,11 @@ function save() {
 const byKey = (k) => db.mensajes.find((m) => m.clave === k);
 db.contactos = db.contactos || {};
 
-/** Agenda: cada paciente que registra la clínica se guarda con su número y su nombre (lo envía el sistema central). */
 function guardarContacto(c) {
   if (!c || !c.nombre) return null;
   const tel = prov.localPhone(c.telefono);
   const correo = c.correo && validEmail(c.correo) ? String(c.correo).trim().toLowerCase() : null;
   const datos = { pacienteId: c.pacienteId ?? c.id ?? null, nombre: String(c.nombre).trim(), telefono: tel, correo, demo: Boolean(c.demo), actualizado: now().toISOString() };
-  // si el paciente cambió de número, se quita el número anterior
   for (const [k, v] of Object.entries(db.contactos)) if (datos.pacienteId && v.pacienteId === datos.pacienteId && k !== tel) delete db.contactos[k];
   if (tel) db.contactos[tel] = datos;
   save();
@@ -95,7 +62,6 @@ function guardarContacto(c) {
 const contactoDe = (destino) => db.contactos[prov.localPhone(destino)] || Object.values(db.contactos).find((c) => c.correo && c.correo === String(destino).trim().toLowerCase()) || null;
 const now = () => new Date();
 
-// ---------------------------------------------------------------- proveedores simulados
 function normalizePhone(v) {
   const d = String(v || '').replace(/\D/g, '');
   const local = d.startsWith('51') && d.length === 11 ? d.slice(2) : d;
@@ -104,7 +70,6 @@ function normalizePhone(v) {
 }
 const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || ''));
 
-/** Entrega un mensaje: por el proveedor real si está configurado y el destino está permitido; si no, queda en el panel. */
 async function deliver(m) {
   m.intentos = (m.intentos || 0) + 1;
   if (m.canal === 'WHATSAPP') {
@@ -183,7 +148,6 @@ function create(b, scheduled) {
 const publicView = (m) => ({ id: m.id, clave: m.clave, estado: m.estado, error: m.error || null, proveedorId: m.proveedorId || null,
   programadoPara: m.programadoPara, enviadoEn: m.enviadoEn || null, real: Boolean(m.real), nota: m.nota || null });
 
-// ---------------------------------------------------------------- planificador y webhook
 async function notifyCentral(m) {
   if (!WEBHOOK_URL) return;
   try {
@@ -225,14 +189,11 @@ async function runTick(force) {
   return sent;
 }
 setInterval(() => tick().catch((e) => console.warn('planificador:', e.message)), 10_000);
-// Revisa credenciales y plantilla al arrancar y cada 30 minutos (para avisar en el panel si el token vence).
 setTimeout(() => prov.revisarProveedores(), 3_000);
 setInterval(() => prov.revisarProveedores(), 30 * 60_000);
 
-// ---------------------------------------------------------------- webhook de Meta (WhatsApp)
 const RANK = { ENVIADO: 1, ENTREGADO: 2, LEIDO: 3 };
 
-/** Meta firma cada aviso con la clave secreta de la app (X-Hub-Signature-256). Si no está configurada, se acepta. */
 function firmaValida(raw, header) {
   if (!WA_APP_SECRET) return true;
   if (!header || !header.startsWith('sha256=')) return false;
@@ -265,7 +226,7 @@ async function mensajeEntrante(msg, perfil) {
     : msg.type === 'button' ? String(msg.button && msg.button.text || '')
     : msg.type === 'interactive' ? String((msg.interactive && (msg.interactive.button_reply || msg.interactive.list_reply) || {}).title || '')
     : '[' + msg.type + ']';
-  if (db.mensajes.some((x) => x.entrante && x.proveedorId === msg.id)) return; // Meta puede reenviar el mismo aviso
+  if (db.mensajes.some((x) => x.entrante && x.proveedorId === msg.id)) return;
   const contacto = contactoDe(local);
   db.mensajes.push({
     id: db.mensajes.length + 1, clave: 'entrante-' + msg.id, canal: 'WHATSAPP', destino: local, destinoNormalizado: local, cuerpo: texto,
@@ -287,7 +248,7 @@ async function mensajeEntrante(msg, perfil) {
     const m = create({ clave: 'auto-' + msg.id, canal: 'WHATSAPP', destino: local, cuerpo: r.respuesta, tipo: 'MENSAJE',
       paciente: contacto ? { id: contacto.pacienteId, nombre: contacto.nombre, demo: contacto.demo } : null }, false);
     db.mensajes.push(m);
-    await deliver(m); // el paciente acaba de escribir: dentro de las 24 h, el texto libre sí llega
+    await deliver(m);
     save();
     console.log(`respuesta automática a ${local}: ${r.accion} → ${m.estado}`);
   }
@@ -304,7 +265,6 @@ async function avisoDeMeta(body) {
   }
 }
 
-// ---------------------------------------------------------------- panel
 function panel() {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Notificaciones · Clínica Dental Cárdenas</title>
@@ -426,7 +386,6 @@ load(); setInterval(load,5000);
 </script></body></html>`;
 }
 
-// ---------------------------------------------------------------- servidor
 function send(res, status, body, type = 'application/json; charset=utf-8') {
   res.writeHead(status, { 'Content-Type': type, 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' });
   res.end(typeof body === 'string' ? body : JSON.stringify(body));
@@ -458,11 +417,10 @@ const server = http.createServer((req, res) => {
     }
     if (p === '/webhook/whatsapp' && req.method === 'POST') {
       if (!firmaValida(Buffer.concat(chunks), req.headers['x-hub-signature-256'])) { log(401); return send(res, 401, { error: 'Firma inválida' }); }
-      send(res, 200, { ok: true }); // Meta espera respuesta rápida; se procesa después
+      send(res, 200, { ok: true });
       avisoDeMeta(body).catch((e) => console.warn('webhook Meta:', e.message));
       return;
     }
-    // Simulación local del webhook (para probar sin Meta): {telefono, texto}
     if (p === '/admin/simular-respuesta' && req.method === 'POST') {
       const tel = prov.localPhone(body && body.telefono);
       if (!tel) return send(res, 400, { error: 'Teléfono inválido' });
@@ -496,7 +454,6 @@ const server = http.createServer((req, res) => {
     }
     if (p === '/api/alertas' && req.method === 'GET') return send(res, 200, prov.listaAlertas());
     if (p === '/admin/prueba' && req.method === 'POST') {
-      // Envío real de prueba escrito a mano por el operador en el panel (por eso no aplica la lista de permitidos).
       const canal = body && body.canal;
       if (!['WHATSAPP', 'EMAIL'].includes(canal) || !body.destino) return send(res, 400, { error: 'Indica canal y destino.' });
       if (canal === 'WHATSAPP' && !prov.waActivo()) return send(res, 400, { error: 'WhatsApp no está configurado: faltan WA_TOKEN y WA_PHONE_NUMBER_ID en el archivo .env.' });

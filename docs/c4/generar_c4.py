@@ -1,4 +1,3 @@
-# Genera los diagramas C4 (niveles 1, 2 y 3 + dinámico de sincronización) con Graphviz, al estilo C4-PlantUML.
 import subprocess, textwrap
 PERSON='#08427B'; SYS='#1168BD'; EXT='#999999'; CONT='#438DD5'; COMP='#85BBF0'; DB='#438DD5'
 def esc(s): return s.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')
@@ -21,7 +20,6 @@ def render(name, body, rankdir='TB', title=''):
     for fmt in ('png','svg'):
         subprocess.run(['dot', f'-T{fmt}', '-Gdpi=170' if fmt=='png' else '-Gdpi=72', f'{name}.dot', '-o', f'{name}.{fmt}'], check=True)
 
-# ---------------- Nivel 1: contexto
 b = node('pac','Paciente','Persona','Reserva, confirma y consulta sus citas, pagos y documentos desde el teléfono.',PERSON)
 b += node('per','Personal de la clínica','Persona','Recepción, odontólogos, caja, dirección y administrador: agenda, fichas, cobros.',PERSON)
 b += node('sis','Sistema Clínica Dental Cárdenas','Sistema de software','Gestiona pacientes, citas, historia clínica, caja y comprobantes; app móvil offline-first para pacientes y personal.',SYS)
@@ -40,7 +38,6 @@ b += edge('sis','mp','Cobra en línea')
 b += edge('wa','pac','Entrega los mensajes')
 render('c4-1-contexto', b, title='Nivel 1 · Contexto — Sistema Clínica Dental Cárdenas')
 
-# ---------------- Nivel 2: contenedores
 inner = node('and','App Android','Kotlin · Compose · APK/AAB','Punto de entrada de Android: actividad, Keystore, notificaciones y cámara.',CONT)
 inner += node('ios','App iOS','Swift + framework Kotlin/Native','Punto de entrada de iOS (Xcode): Keychain y notificaciones.',CONT)
 inner += node('shared','Módulo compartido (KMP)','Kotlin Multiplatform · Compose MP · Koin','Dominio, datos y presentación comunes: casos de uso, sincronización, ViewModels.',CONT)
@@ -64,7 +61,6 @@ b += edge('api','notif','Encola avisos','HTTP · JSON')
 b += edge('notif','wa','Envía','HTTPS'); b += edge('api','sunat','Envía comprobantes','SOAP · XML firmado')
 render('c4-2-contenedores', b, title='Nivel 2 · Contenedores')
 
-# ---------------- Nivel 3: componentes del módulo compartido
 pres = node('vm','HomeViewModel / BookingViewModel','Presentación · ViewModel','StateFlow con un UiState por pantalla; llama solo a casos de uso.',COMP,dark=False)
 pres += node('ui','Pantallas Compose','Presentación · Compose MP','Dibujan el UiState: carga, contenido, vacío y error; estado de sincronización.',COMP,dark=False)
 dom = node('uc','Casos de uso','Dominio','ObserveAppointments, ConfirmAppointment, RequestAppointment, SyncAppointments, ObserveSyncStatus, ScheduleReminders.',COMP,dark=False)
@@ -84,7 +80,6 @@ b += edge('rrepo','http','Usa'); b += edge('lrepo','sq','SQL'); b += edge('http'
 b += '  lrepo -> rrepo [style=invis]; tok -> rem [style=invis]; lrepo -> tok [style=invis];\n'
 render('c4-3-componentes-app', b, title='Nivel 3 · Componentes del módulo compartido (las flechas apuntan al dominio)')
 
-# ---------------- Nivel 3: componentes del servicio
 c = node('flt','ApiVersionFilter + JwtAuthFilter','Seguridad · Servlet filter','/api/v1 → /api; valida el JWT y carga los privilegios como authorities.',COMP,dark=False)
 c += node('sec','SecurityConfig + @PreAuthorize','Seguridad · Spring Security','Rutas por rol; cada endpoint exige su privilegio (403 si falta).',COMP,dark=False)
 c += node('ctl','Controladores REST','Web · @RestController','Portal, Agenda, Pacientes, Caja, Facturación, Roles, Eliminación…',COMP,dark=False)
@@ -101,7 +96,6 @@ b += edge('svc','repo','Usa'); b += edge('repo','db','JDBC')
 b += '  idem -> err [style=invis];\n'
 render('c4-3-componentes-servicio', b, title='Nivel 3 · Componentes del servicio')
 
-# ---------------- Dinámico: sincronización offline-first
 b = node('u','Paciente','Persona','',PERSON) + node('vm','HomeViewModel','ViewModel','',COMP,dark=False)
 b += node('uc','SyncAppointmentsUseCase','Caso de uso','',COMP,dark=False) + node('l','Base local','SQLDelight','',DB,shape='cylinder')
 b += node('r','Repositorio remoto','Ktor','',COMP,dark=False) + node('s','Servicio','Spring Boot','',CONT)

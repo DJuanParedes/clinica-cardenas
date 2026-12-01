@@ -1,10 +1,3 @@
-/**
- * Pruebas del registro de pacientes según la normativa peruana:
- * - Ley 29733: sin consentimiento expreso no se registra; queda constancia (versión, canal, quién aceptó).
- * - Código Civil: menores de 18 años exigen representante legal (padre, madre o tutor) y no "contacto de emergencia".
- * - UBIGEO INEI: el distrito se guarda con su código y su departamento/provincia.
- * Uso: node registro-legal-e2e.js http://localhost:8080
- */
 async function registroLegalE2E(BASE) {
   const results = [];
   const api = async (method, path, body, token) => {
@@ -63,7 +56,6 @@ async function registroLegalE2E(BASE) {
   await check('Consulta de DNI: si no hay token, avisa sin romper el registro', async () => {
     const c = (await api('GET', '/api/lookup/dni-config', undefined, recep)).body;
     const r = await api('GET', '/api/lookup/dni/45872196', undefined, recep);
-    // con token: 200 si RENIEC lo tiene o 404 DNI_NO_ENCONTRADO si no; sin token: 503 con aviso
     expect(c.enabled ? (r.status === 200 || (r.status === 404 && r.body.code === 'DNI_NO_ENCONTRADO')) : r.status === 503, `config ${c.enabled}, respuesta ${r.status}`);
   });
   const passed = results.filter((r) => r.ok).length;

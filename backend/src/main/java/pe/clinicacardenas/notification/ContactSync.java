@@ -22,15 +22,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Agenda de WhatsApp: cuando la clínica registra o edita un paciente, su número y su nombre se guardan
- * automáticamente en el microservicio de notificaciones. Así los mensajes salen a nombre del paciente y el
- * microservicio sabe que es un paciente real (los de ejemplo, creados al instalar, tienen demo = true).
- */
 @Component
 public class ContactSync {
 
-    /** Lo publica PatientService después de guardar un paciente. */
     public record PatientSaved(Long patientId) {}
 
     private static final Logger log = LoggerFactory.getLogger(ContactSync.class);
@@ -50,7 +44,6 @@ public class ContactSync {
         this.enabled = enabled;
     }
 
-    /** Datos que el microservicio necesita de un paciente. */
     public static Map<String, Object> contact(Patient p) {
         Map<String, Object> c = new LinkedHashMap<>();
         c.put("pacienteId", p.id);
@@ -61,7 +54,6 @@ public class ContactSync {
         return c;
     }
 
-    /** Pacientes de ejemplo creados al instalar (columna demo). */
     public static boolean isDemo(Patient p) {
         return p.demo;
     }
@@ -72,7 +64,6 @@ public class ContactSync {
         patients.findById(e.patientId()).ifPresent(p -> post(List.of(contact(p))));
     }
 
-    /** Al arrancar y cada 30 minutos se envía la agenda completa (por si el microservicio se reinició sin datos). */
     @Scheduled(initialDelay = 20_000, fixedDelay = 30 * 60_000)
     public void syncAll() {
         post(patients.findAll().stream().map(ContactSync::contact).toList());

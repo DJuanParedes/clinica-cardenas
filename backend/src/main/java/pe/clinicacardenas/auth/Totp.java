@@ -5,7 +5,6 @@ import javax.crypto.spec.SecretKeySpec;
 import java.nio.ByteBuffer;
 import java.security.SecureRandom;
 
-/** Códigos de un solo uso basados en tiempo (RFC 6238), compatibles con Google Authenticator y Microsoft Authenticator. */
 public final class Totp {
 
     private static final String B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -19,7 +18,6 @@ public final class Totp {
         return base32(b);
     }
 
-    /** Acepta el código actual y el de 30 s antes o después (por diferencias de reloj). */
     public static boolean verify(String secret, String code, long epochSeconds) {
         if (secret == null || code == null) return false;
         String c = code.replaceAll("\\s", "");

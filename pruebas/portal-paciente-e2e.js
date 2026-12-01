@@ -1,8 +1,3 @@
-/**
- * Pruebas del portal y la app del paciente: datos de contacto, tratamientos y pagos, ficha, consentimientos,
- * archivos solicitados, confirmación hasta 2 h antes con seguimiento de recepción y boleta en PDF con formato SUNAT.
- * Uso (solo local): node portal-paciente-e2e.js http://localhost:8080
- */
 async function portalE2E(BASE) {
   const results = [];
   const j = async (m, u, b, t) => { const r = await fetch(BASE + u, { method: m, headers: { 'Content-Type': 'application/json', ...(t ? { Authorization: 'Bearer ' + t } : {}) }, body: b ? JSON.stringify(b) : undefined }); const x = await r.text(); try { return { s: r.status, b: JSON.parse(x) }; } catch { return { s: r.status, b: x }; } };
@@ -17,7 +12,6 @@ async function portalE2E(BASE) {
   await check('Activación: documento inexistente y fecha que no coincide se informan', async () => {
     const a = await j('POST', '/api/portal/auth/code', { docType: 'DNI', docNumber: '10000001', birthDate: '1992-04-05' });
     const b = await j('POST', '/api/portal/auth/code', { docType: 'DNI', docNumber: dni, birthDate: '1990-01-01' });
-    // v2.19.3: el mismo mensaje en ambos casos, para no revelar quién es paciente de la clínica
     expect(a.s === 400 && a.b.code === 'DATOS_NO_COINCIDEN' && b.s === 400 && b.b.code === 'DATOS_NO_COINCIDEN', `${a.s} ${b.s}`);
     const c = await j('POST', '/api/portal/auth/code', { docType: 'DNI', docNumber: dni, birthDate: '1992-04-05' });
     const act = await j('POST', '/api/portal/auth/activate', { docType: 'DNI', docNumber: dni, code: c.b.demoCode, password: 'MiClave2026', dataConsent: true });

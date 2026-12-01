@@ -5,7 +5,6 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-/** Foto intraoral, radiografía o documento de un paciente (el archivo vive en disco, aquí sus datos). */
 @Entity
 @Table(name = "patient_files")
 public class PatientFile {

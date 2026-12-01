@@ -11,7 +11,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Acciones nativas simuladas: registran lo que la app pidió al sistema. */
 class FakePlatform(var permission: String = "CONCEDIDO") : PlatformActions {
     val scheduled = mutableListOf<Reminder>()
     var settingsOpened = false
@@ -31,7 +30,6 @@ class FakePlatform(var permission: String = "CONCEDIDO") : PlatformActions {
     override fun openAppSettings() { settingsOpened = true }
 }
 
-/** Capacidad nativa de recordatorios detrás de la interfaz del dominio, con el permiso en sus tres estados. */
 class ReminderSchedulerTest {
 
     @Test

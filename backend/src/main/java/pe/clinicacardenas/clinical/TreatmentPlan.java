@@ -18,7 +18,6 @@ public class TreatmentPlan {
     public Dentist dentist;
     public String title;
     public String notes;
-    /** ACTIVO, COMPLETADO, ANULADO */
     public String status;
     @Column(name = "created_at")
     public LocalDateTime createdAt;

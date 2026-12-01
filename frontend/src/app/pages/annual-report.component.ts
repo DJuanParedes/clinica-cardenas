@@ -5,7 +5,6 @@ import { Api } from '../core/api.service';
 import { apiError, saveBlob, soles } from '../core/format';
 import { ToastService } from '../core/toast.service';
 
-/** v2.8: reporte anual de la clínica, para ver y descargar en PDF o Excel (CSV). */
 @Component({
     selector: 'app-annual-report',
     imports: [FormsModule, RouterLink],

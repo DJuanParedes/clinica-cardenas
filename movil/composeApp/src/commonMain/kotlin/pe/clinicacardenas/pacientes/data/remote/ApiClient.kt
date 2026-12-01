@@ -23,10 +23,8 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 
-/** Antepone la versión del API a las rutas /api/... */
 fun versioned(path: String): String = if (path.startsWith("/api/") && !path.startsWith("/api/v1/")) "/api/v1/" + path.removePrefix("/api/") else path
 
-/** Error del API con el mensaje del servidor (en español) y, si aplica, los campos a corregir. */
 class ApiException(
     override val message: String,
     val code: String? = null,
@@ -38,7 +36,6 @@ val ApiJson = Json {
     ignoreUnknownKeys = true
     explicitNulls = false
     isLenient = true
-    // Si el servidor manda null en un campo con valor por defecto, se usa el valor por defecto en vez de fallar.
     coerceInputValues = true
 }
 
@@ -51,7 +48,6 @@ fun createHttpClient(engine: HttpClientEngine): HttpClient = HttpClient(engine) 
     }
 }
 
-/** Ejecuta la llamada y convierte la respuesta: JSON si fue exitosa, ApiException con el mensaje del servidor si no. */
 suspend inline fun <reified T> apiCall(block: () -> HttpResponse): T {
     val res = try {
         block()
@@ -73,16 +69,11 @@ suspend inline fun <reified T> apiCall(block: () -> HttpResponse): T {
     )
 }
 
-/**
- * Cliente REST de la app del paciente (U2: conectividad y CRUD REST con Ktor).
- * El servidor es fijo (viene en el APK) y el token se lee en cada llamada.
- */
 class ApiClient(
     private val http: HttpClient,
     private val server: () -> String,
     private val token: () -> String?,
 ) {
-    /** Rutas versionadas: la app consume /api/v1 (el servicio mantiene /api sin versión solo para la web). */
     private fun url(path: String) = server().trimEnd('/') + versioned(path)
 
     private fun HttpRequestBuilder.auth() {
@@ -125,8 +116,6 @@ class ApiClient(
         }
     }
 
-    // ------------------------------------------------------------ reservas, avisos, pagos, documentos y encuesta
-
     private suspend inline fun <reified T, reified B : Any> postJson(path: String, body: B): T = call {
         http.post(url(path)) {
             auth()
@@ -147,7 +136,6 @@ class ApiClient(
         }
     }
 
-    /** Reserva idempotente: la clave hace que un reintento de la sincronización no duplique la cita. */
     suspend fun book(body: BookRequest, idempotencyKey: String? = null): MessageDto = call {
         http.post(url("/api/portal/appointments")) {
             auth()
@@ -215,7 +203,6 @@ class ApiClient(
 
     suspend fun sendSurvey(body: SurveyRequest): MessageDto = postJson("/api/portal/surveys", body)
 
-    /** Los enlaces temporales vienen como ruta; el teléfono los abre con la dirección del servidor. */
     fun absolute(path: String): String = if (path.startsWith("http")) path else url(path)
 
     suspend fun logout() {

@@ -10,7 +10,6 @@ import { IconComponent } from '../shared/icon.component';
 import { OnlyDirective } from '../shared/only.directive';
 interface Group { name: string; perms: { code: string; label: string; group: string; description?: string }[]; }
 
-/** HU-26: asignar permisos a cada rol. Se aplica en el servidor en la siguiente petición del usuario. */
 @Component({
     selector: 'app-roles',
     imports: [OnlyDirective, IconComponent, FormsModule, ModalComponent],
@@ -198,7 +197,6 @@ export class RolesComponent implements OnInit {
   nf = { name: '', baseRole: '', description: '', copyFrom: '' };
   openNew() { this.nf = { name: '', baseRole: '', description: '', copyFrom: '' }; this.newOpen = true; }
 
-  /** Puestos del sistema (el administrador no tiene variantes). */
   get baseRoles() { return (this.m?.roles || []).filter((r) => !r.custom && !r.locked); }
   isAdminOnly(code: string) { return (this.m?.adminOnly || []).includes(code); }
 

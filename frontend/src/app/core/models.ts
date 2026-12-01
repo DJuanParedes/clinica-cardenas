@@ -3,7 +3,6 @@ export type Role = 'ADMIN' | 'RECEPCION' | 'ODONTOLOGO' | 'CAJA' | 'DIRECTOR';
 export interface SessionUser {
   id: number; username: string; fullName: string; email: string;
   role: Role; roleLabel: string; dentistId?: number;
-  /** HU-26: permisos del rol, configurables por el administrador. */
   permissions: string[];
 }
 

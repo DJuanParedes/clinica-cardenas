@@ -23,7 +23,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
            """)
     List<Notification> findDue(@Param("now") LocalDateTime now, Pageable page);
 
-    /** Bloquea las filas: así la anulación no se cruza con un envío en curso del despachador. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<Notification> findByAppointmentIdAndOperationAndStatusIn(Long appointmentId, String operation, List<String> statuses);
 

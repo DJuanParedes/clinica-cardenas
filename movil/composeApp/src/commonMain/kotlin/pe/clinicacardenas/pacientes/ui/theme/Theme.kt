@@ -5,7 +5,6 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-/** Colores de la marca Clínica Dental Cárdenas: celeste del diente y naranja de la corona. */
 object Brand {
     val Celeste = Color(0xFF00B0E0)
     val Naranja = Color(0xFFF89818)

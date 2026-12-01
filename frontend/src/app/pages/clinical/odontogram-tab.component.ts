@@ -7,7 +7,6 @@ import { apiError, dateTime } from '../../core/format';
 import { OdontogramComponent } from '../../shared/odontogram.component';
 import { IconComponent } from '../../shared/icon.component';
 
-/** HU-05: diagnóstico gráfico por pieza y cara. */
 @Component({
     selector: 'app-odontogram-tab',
     imports: [OdontogramComponent, IconComponent],

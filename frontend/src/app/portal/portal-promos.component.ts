@@ -3,7 +3,6 @@ import { Api } from '../core/api.service';
 import { PortalAuth } from '../core/portal-auth.service';
 import { IconComponent } from '../shared/icon.component';
 
-/** Módulo Promociones del portal: campañas vigentes con precio antes/ahora, vigencia y condiciones (Ley 29571). */
 @Component({
     selector: 'app-portal-promos',
     imports: [IconComponent],

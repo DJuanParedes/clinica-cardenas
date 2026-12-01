@@ -7,7 +7,6 @@ import { ToastService } from '../core/toast.service';
 import { LegalModalComponent } from './legal-modal.component';
 import { CLINIC, esc, openPrintWindow, paragraphs, writePrintDoc } from '../core/print-doc';
 
-/** v2.7: consentimiento aparte para recibir promociones (campañas y cumpleaños). */
 @Component({
     selector: 'app-marketing-consent',
     imports: [FormsModule, LegalModalComponent],
@@ -60,7 +59,6 @@ export class MarketingConsentComponent {
   }
   dt = dateTime;
 
-  /** Constancia del consentimiento de promociones (Ley 29733: finalidad adicional, aceptación aparte). */
   print() {
     const p = this._p;
     if (!p) return;
@@ -101,7 +99,6 @@ export class MarketingConsentComponent {
     });
   }
 
-  /** Adjunta a la ficha la constancia firmada (queda en Archivos como consentimiento). */
   upload(ev: Event) {
     const input = ev.target as HTMLInputElement;
     const file = input.files?.[0];

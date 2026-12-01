@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { IconComponent } from './icon.component';
 
 import { OnlyDirective } from './only.directive';
-/** Caja de búsqueda estándar sobre una tabla (filtra en el navegador, sin recargar). */
 @Component({
     selector: 'app-table-search',
     imports: [OnlyDirective, FormsModule, IconComponent],

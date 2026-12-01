@@ -5,7 +5,6 @@ import pe.clinicacardenas.pacientes.domain.model.Appointment
 import pe.clinicacardenas.pacientes.domain.model.BookingRequest
 import pe.clinicacardenas.pacientes.domain.repository.AppointmentRemoteRepository
 
-/** Solicitud de reserva guardada en la cola mientras no hay conexión (se serializa en la operación pendiente). */
 @Serializable
 data class BookingPayload(
     val dentistId: Long,
@@ -24,7 +23,6 @@ fun BookingRequest.encode(): String = ApiJson.encodeToString(
     BookingPayload(dentistId, dentistName, dentistSpecialty, dentistColor, startAt, durationMin, reasonCode, reasonLabel, notes),
 )
 
-/** Implementación REST del repositorio remoto de citas (DTO → dominio, errores → DomainError). */
 class AppointmentRemoteRepositoryImpl(private val api: ApiClient) : AppointmentRemoteRepository {
 
     override suspend fun fetchAppointments(): List<Appointment> = domainCall {

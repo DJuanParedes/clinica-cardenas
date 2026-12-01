@@ -14,18 +14,10 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
-/**
- * Modo "interno" (app.sunat.mode=interno): simula la respuesta de SUNAT dentro del backend, sin red.
- * El modo predeterminado es "soap" ({@link SunatSoapGateway}) contra la API simulada de SUNAT.
- * Simula la respuesta del entorno beta de SUNAT sin salir a internet: valida el XML como lo haría
- * el servicio (estructura, emisor, totales) y devuelve una Constancia de Recepción (CDR).
- * Códigos usados: 0 aceptado; 2017/2335/3277 rechazos frecuentes del catálogo de errores.
- */
 @Component
 @ConditionalOnProperty(name = "app.sunat.mode", havingValue = "interno")
 public class SimulatedSunatGateway implements SunatGateway {
     private static final String INTERNO = "INTERNO";
-
 
     private final String companyRuc;
 
@@ -36,7 +28,7 @@ public class SimulatedSunatGateway implements SunatGateway {
     @Override
     public Response send(Invoice inv, String xml) {
         try {
-            Thread.sleep(350 + java.util.concurrent.ThreadLocalRandom.current().nextLong(450)); // latencia típica del servicio
+            Thread.sleep(350 + java.util.concurrent.ThreadLocalRandom.current().nextLong(450));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }

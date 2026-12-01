@@ -5,12 +5,6 @@ import pe.clinicacardenas.common.ApiException;
 
 import java.security.SecureRandom;
 
-/**
- * Pasarela de pagos simulada (como el entorno de pruebas de Culqi o Izipay).
- * Yape/Plin: aprueba con un código de aprobación de 6 dígitos (el "000000" se rechaza para probar el error).
- * Tarjeta: valida el número con Luhn; la tarjeta de prueba 4000 0000 0000 0002 se rechaza por fondos insuficientes.
- * Nunca se guarda el número de tarjeta: solo los últimos 4 dígitos en la referencia.
- */
 @Component
 public class SimulatedPaymentGateway {
 

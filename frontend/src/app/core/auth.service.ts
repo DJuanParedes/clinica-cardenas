@@ -56,22 +56,20 @@ export class AuthService {
     try {
       sessionStorage.removeItem(TOKEN_KEY);
       sessionStorage.removeItem(USER_KEY);
-    } catch { /* almacenamiento no disponible */ }
+    } catch { }
     this.user.set(null);
   }
 
-  /** HU-26: ¿el rol del usuario tiene alguno de estos permisos? */
   can(...perms: string[]): boolean {
     const u = this.user();
     return !!u && !!u.permissions && perms.some((p) => u.permissions.includes(p));
   }
 
-  /** Vuelve a leer el perfil: aplica al instante cambios de permisos hechos por el administrador. */
   refresh() {
     if (!this.token) return;
     this.http.get<SessionUser>('/api/auth/me').subscribe({
       next: (u) => {
-        try { sessionStorage.setItem(USER_KEY, JSON.stringify(u)); } catch { /* sin almacenamiento */ }
+        try { sessionStorage.setItem(USER_KEY, JSON.stringify(u)); } catch { }
         this.user.set(u);
       },
       error: () => {},
@@ -83,7 +81,6 @@ export class AuthService {
     return !!u && roles.includes(u.role);
   }
 
-  /** Pantalla inicial según el rol. */
   home(): string {
     return '/inicio';
   }
